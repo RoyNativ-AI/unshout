@@ -1,4 +1,4 @@
-<img alt="Unshout" src="docs/logo.gif" width="240">
+![Unshout](docs/logo.gif)
 
 # Interfaces that look designed, not generated
 
