@@ -66,7 +66,12 @@ async function loadChromium() {
 async function launch(chromium) {
   const custom = process.env.CHROME_PATH;
   if (custom && !existsSync(custom)) fail(`CHROME_PATH does not exist: ${custom}`);
-  return chromium.launch(custom ? { executablePath: custom } : { channel: "chrome" });
+  const start = () => chromium.launch(custom ? { executablePath: custom } : { channel: "chrome" });
+  // Chrome sometimes quits while starting when several copies start together, so it gets a second try.
+  return start().catch(async () => {
+    await new Promise((done) => setTimeout(done, 1_000));
+    return start();
+  });
 }
 
 const SAME_IN_BOTH = {
