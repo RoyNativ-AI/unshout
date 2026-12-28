@@ -1,10 +1,10 @@
 ---
-name: minimal-ui
+name: unshout
 description: Designs and cleans up interfaces so they look minimal, native and deliberate instead of AI-generated. Covers dropdowns, bottom sheets, cards with equal text, glass controls, Apple components, fonts, Hebrew without mirroring, and iOS-like motion, link previews and general UI best practice, and checks the rendered screen with a script. Use when building, redesigning, polishing or reviewing any app screen, landing page or component, or when the user says a UI looks generic, AI-made or cluttered.
 license: CC-BY-4.0 for text, MIT for code
 ---
 
-# Minimal UI
+# Unshout
 
 Build the smallest interface that does the job, finish every part of it, and prove it in a real browser.
 

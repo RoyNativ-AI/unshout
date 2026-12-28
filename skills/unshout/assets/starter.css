@@ -1,4 +1,4 @@
-/* Minimal UI starter. Copy it into a web project that has no design system yet, then change the tokens. */
+/* Unshout starter. Copy it into a web project that has no design system yet, then change the tokens. */
 
 :root {
   color-scheme: light;
@@ -51,6 +51,12 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
 }
 
 body {
@@ -1157,6 +1163,12 @@ textarea {
   text-decoration: none;
   cursor: pointer;
   transition: opacity 0.25s ease-out;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--hover);
+  }
 }
 
 .row:active {

@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img alt="Minimal UI" src="docs/logo-light.svg" height="56">
+  <img alt="Unshout" src="docs/logo-light.svg" height="56">
 </picture>
 
 # Interfaces that look designed, not generated
@@ -8,37 +8,33 @@
 A skill for your coding agent. It brings 36 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
-  <img alt="Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode." src="docs/cover-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
+  <img alt="The same account screen before and after. Before: gradients, emoji and uneven cards. After: one calm form. The checker finds 27 errors before and none after." src="docs/before-after-light.png">
 </picture>
 
 ```
-/plugin install minimal-ui --marketplace RoyNativ-AI/minimal-ui
+/plugin install unshout --marketplace RoyNativ-AI/unshout
 ```
 
 Then ask as usual: "design a settings page", "clean up this screen". The skill turns on by itself.
 
-## Before and after
+## What the checker says
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
-  <img alt="The same account screen before and after. Before: gradients, emoji and uneven cards. After: one calm form." src="docs/before-after-light.png">
-</picture>
-
-Both pages are in [examples](examples), with the same details on each. The first one was written to show the usual habits. This is what the checker says about them:
+Both screens above are in [examples](examples), with the same details on each. The first one was written to show the usual habits. This is the result for each:
 
 ```
-$ node skills/minimal-ui/scripts/check.mjs examples/before.html
+$ node skills/unshout/scripts/check.mjs examples/before.html
 error   A11  Gradient background
 error   A20  Long dash in the text, use a period, a comma or a regular hyphen
 error   A31  One button is left alone on the last line
 error   A5   Matching text in 3 sibling cards has different line counts: 1, 2, 1
 error   C15  Text contrast is 2.48, it needs 4.5
 error   C17  Emoji in the interface
+error   C41  Colored stripe on the side
 ...
-23 errors, 6 warnings
+27 errors, 6 warnings
 
-$ node skills/minimal-ui/scripts/check.mjs examples/after.html
+$ node skills/unshout/scripts/check.mjs examples/after.html
 0 errors, 0 warnings
 ```
 
@@ -53,7 +49,14 @@ Most generated screens look fine until you press something. Here the parts behin
 - **File upload** by pressing and by dragging, with a clear state for each step.
 - **Dropdowns, forms, sheets and errors** in the same language.
 
-They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/minimal-ui/assets/example.html) to try them.
+They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/unshout/assets/example.html) to try them.
+
+## Light and dark, always both
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
+  <img alt="Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode." src="docs/cover-light.png">
+</picture>
 
 ## Animations that explain the product
 
@@ -80,13 +83,13 @@ The skill also teaches the agent to explain a product with a small moving illust
 | Hebrew runs right to left, the logo stays in place | Translating is not mirroring |
 | On Apple devices, real system components | An imitation always feels off |
 
-All of them are in [core.md](skills/minimal-ui/references/core.md), with ways to check them.
+All of them are in [core.md](skills/unshout/references/core.md), with ways to check them. Another 70 short ones, about habits that make a screen look generated, are in [ai-tells.md](skills/unshout/references/ai-tells.md).
 
 ## Check any page
 
 ```bash
 npm install playwright-core
-node skills/minimal-ui/scripts/check.mjs http://localhost:3000
+node skills/unshout/scripts/check.mjs http://localhost:3000
 ```
 
 It opens the page at four widths, in light and dark mode. Add `--click "<selector>"` to check an open popup, or `--shots <folder>` to save screenshots. It needs Chrome. The exit code is 1 when there are errors, so it also fits in CI.
@@ -96,7 +99,7 @@ A clean result means that nothing measurable is wrong. It does not mean that the
 ## Real company logos
 
 ```bash
-node skills/minimal-ui/scripts/logo.mjs openai aws whatsapp --out logos
+node skills/unshout/scripts/logo.mjs openai aws whatsapp --out logos
 ```
 
 It fetches the real files from [SVGL](https://svgl.app) and [gilbarbara/logos](https://github.com/gilbarbara/logos), in light and dark versions when they exist. The logos belong to their companies, so follow their brand rules.
@@ -106,10 +109,10 @@ It fetches the real files from [SVGL](https://svgl.app) and [gilbarbara/logos](h
 Copy the skill for all your projects:
 
 ```bash
-git clone https://github.com/RoyNativ-AI/minimal-ui && mkdir -p ~/.claude/skills && cp -R minimal-ui/skills/minimal-ui ~/.claude/skills/
+git clone https://github.com/RoyNativ-AI/unshout && mkdir -p ~/.claude/skills && cp -R unshout/skills/unshout ~/.claude/skills/
 ```
 
-For another agent, give it the `skills/minimal-ui` folder and ask it to follow `SKILL.md`.
+For another agent, give it the `skills/unshout` folder and ask it to follow `SKILL.md`.
 
 ## Contribute
 
@@ -124,4 +127,4 @@ The tests use a real browser and the real logo services.
 
 ## License and credit
 
-Code is MIT and text is CC BY 4.0, see [LICENSE.md](LICENSE.md). Parts of the text are adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This project is not affiliated with or endorsed by its author. Icons are from [Phosphor](https://phosphoricons.com).
+Code is MIT and text is CC BY 4.0, see [LICENSE.md](LICENSE.md). Parts of the text are adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Some rule topics come from the video series [How to unslop your UI](https://x.com/gkurttech/status/2136014514784989589) by Gokhan Kurt ([@gkurttech](https://x.com/gkurttech)). They were read through two MIT summaries, [unslop-your-ui-skill](https://github.com/andreasviner/unslop-your-ui-skill) and [unslop-your-ui](https://github.com/yanlkm/unslop-your-ui). This project is not affiliated with or endorsed by any of them. Icons are from [Phosphor](https://phosphoricons.com).

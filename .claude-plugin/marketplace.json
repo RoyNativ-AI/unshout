@@ -1,10 +1,10 @@
 {
-  "name": "minimal-ui",
+  "name": "unshout",
   "owner": { "name": "RoyNativ-AI" },
   "description": "Makes interfaces minimal, native and finished, with ready components and a browser check.",
   "plugins": [
     {
-      "name": "minimal-ui",
+      "name": "unshout",
       "source": "./",
       "description": "Makes interfaces minimal, native and finished, with ready components and a browser check."
     }

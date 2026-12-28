@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const script = join(here, "../skills/minimal-ui/scripts/check.mjs");
+const script = join(here, "../skills/unshout/scripts/check.mjs");
 const run = (...args) =>
   new Promise((done) => {
     execFile(process.execPath, [script, ...args], { cwd: join(here, "..") }, (error, stdout, stderr) =>
@@ -56,6 +56,11 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("A30", "long"), "a wrapping headline was not reported");
     assert.ok(reported("A31", "dropped"), "a lonely button was not reported");
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
+    assert.ok(reported("C41", "stripe"), "a side stripe was not reported");
+    assert.ok(reported("C8", "hype"), "a hype word was not reported");
+    assert.ok(reported("C53", "reveal"), "a hidden section was not reported");
+    assert.ok(reported("C66", "amount"), "a badly aligned amount was not reported");
+    assert.ok(reported("C45", "arrow"), "an arrow on a button was not reported");
     assert.ok(reported("A36", "date"), "a browser date field was not reported");
     assert.ok(reported("A35", "file"), "a plain file button was not reported");
     assert.ok(reported("A32", "cut"), "a cut off button was not reported");

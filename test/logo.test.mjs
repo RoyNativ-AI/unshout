@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const script = fileURLToPath(new URL("../skills/minimal-ui/scripts/logo.mjs", import.meta.url));
+const script = fileURLToPath(new URL("../skills/unshout/scripts/logo.mjs", import.meta.url));
 const run = (...args) =>
   new Promise((done) => {
     execFile(process.execPath, [script, ...args], (error, stdout, stderr) => done({ status: error ? error.code : 0, stdout, stderr }));

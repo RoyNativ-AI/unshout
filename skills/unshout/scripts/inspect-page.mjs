@@ -433,6 +433,58 @@ export function inspectPage({ isPhone }) {
     }
   }
 
+  function checkSideStripes() {
+    const MIN_STRIPE = 3;
+    for (const element of visible) {
+      if (element.closest("blockquote, pre, code, [aria-current], [aria-selected='true']")) continue;
+      const style = getComputedStyle(element);
+      const [left, right, top] = [style.borderLeftWidth, style.borderRightWidth, style.borderTopWidth].map(parseFloat);
+      const isStripe = Math.max(left, right) >= MIN_STRIPE && Math.min(left, right) < MIN_STRIPE && top < MIN_STRIPE;
+      const channels = (left > right ? style.borderLeftColor : style.borderRightColor).match(/[\d.]+/g)?.map(Number) ?? [];
+      const isColored = channels[3] !== 0 && Math.max(...channels.slice(0, 3)) - Math.min(...channels.slice(0, 3)) > 30;
+      if (isStripe && isColored && element.getBoundingClientRect().height > 24) add("error", "C41", element, "Colored stripe on the side");
+    }
+  }
+
+  function checkButtonArrows() {
+    for (const button of visible.filter((element) => element.matches("button, [role='button'], a"))) {
+      const text = button.textContent.trim();
+      if (/\p{L}.*[→➜➔⟶]$/u.test(text) && !/^(next|continue|הבא)/i.test(text)) add("warning", "C45", button, "Arrow at the end of a button");
+    }
+  }
+
+  function checkHypeWords() {
+    const HYPE = /\b(supercharg\w*|seamless(ly)?|effortless(ly)?|unleash\w*|revolutioni[sz]\w*|game-changing|cutting-edge|next-generation|world-class|state-of-the-art|ai-powered)\b/i;
+    for (const element of visible) {
+      const word = ownText(element).match(HYPE)?.[0];
+      if (word && !element.closest("blockquote, pre, code")) add("warning", "C8", element, `Hype word "${word}", say what the product does`);
+    }
+  }
+
+  // Sections that wait for a scroll script stay invisible when the script is slow, blocked or removed.
+  function checkHiddenSections() {
+    for (const element of document.body.querySelectorAll("*")) {
+      const style = getComputedStyle(element);
+      if (style.opacity !== "0" || !["static", "relative"].includes(style.position)) continue;
+      if (element.closest("dialog, [popover], [aria-hidden='true'], svg, label")) continue;
+      const isSection = element.getBoundingClientRect().height > 60 && element.innerText?.trim();
+      if (isSection) add("error", "C53", element, "Content is invisible until a script fades it in");
+    }
+  }
+
+  function checkNumberColumns() {
+    const isAmount = (cell) => /^[-+]?[$€£₪]?\s?\d[\d,]*(\.\d+)?\s?[$€£₪%]?$/.test(cell.innerText.trim()) && /[$€£₪%.,]/.test(cell.innerText);
+    for (const table of visible.filter((element) => element.matches("table"))) {
+      const cells = [...table.querySelectorAll("tbody td")].filter(isAmount);
+      const isAtEnd = (cell) => {
+        const { textAlign, direction } = getComputedStyle(cell);
+        return textAlign === "end" || textAlign === (direction === "rtl" ? "left" : "right");
+      };
+      const wrong = cells.find((cell) => !isAtEnd(cell));
+      if (wrong) add("warning", "C66", wrong, "Amounts in a table should line up at the end of the column");
+    }
+  }
+
   function checkDateFields() {
     for (const input of visible.filter((element) => element.matches("input[type='date'], input[type='datetime-local'], input[type='month'], input[type='week']"))) {
       add("warning", "A36", input, "The browser's own date field is showing, use a calendar in the style of the product");
@@ -526,6 +578,11 @@ export function inspectPage({ isPhone }) {
   checkOneLineLabels();
   checkFileButtons();
   checkDateFields();
+  checkSideStripes();
+  checkButtonArrows();
+  checkHypeWords();
+  checkHiddenSections();
+  checkNumberColumns();
   checkTapTargets();
   return findings;
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { chromium } from "playwright-core";
 
-const example = new URL("../skills/minimal-ui/assets/example.html", import.meta.url).href;
+const example = new URL("../skills/unshout/assets/example.html", import.meta.url).href;
 
 describe("starter components", { concurrency: 3 }, () => {
   let browser;
