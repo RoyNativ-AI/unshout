@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bad</title>
+<style>
+body{margin:0;font:16px sans-serif;background:#fff}
+header{display:flex;justify-content:space-between;padding:16px}
+.hero{background:linear-gradient(90deg,#8b5cf6,#3b82f6);padding:16px}
+.eyebrow{text-transform:uppercase;letter-spacing:.2em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.chips{display:grid;grid-template-columns:90px 90px;gap:8px}
+.typed{letter-spacing:.1em}
+.neon{background:#b6f04a}
+.faint{color:#bbb}
+.wide{width:1600px;height:8px;background:#eee}
+.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.9}}
+h2{font-weight:900}
+</style></head>
+<body>
+<header><div class="logo">Acme</div><button aria-label="Menu"><svg width="20" height="20"><line/><line/><line/></svg></button></header>
+<div class="hero"><p class="eyebrow">Features</p><h2>Launch 🚀</h2></div>
+<div class="cards">
+<div><h3>Short</h3><p>One line</p></div>
+<div><h3>Short</h3><p>This card has far more text than the others, so it takes many more lines than they do at every width we test here, even on a large desktop screen.</p></div>
+<div><h3>Short</h3><p>One line</p></div>
+</div>
+<div class="chips"><button>Short</button><button>A much longer suggestion that wraps</button></div>
+<p class="dash">Describe it — play it</p>
+<p class="neon">Bright</p>
+<div class="auth"><button>Sign in</button><button>Sign up</button></div>
+<button class="provider">Connect WhatsApp</button>
+<button class="nameless"><svg width="16" height="16"></svg></button>
+<ul class="uneven"><li style="display:flex;height:50px">One</li><li style="display:flex;height:80px">Two</li></ul>
+<input class="mail" aria-label="Mail" onblur="this.insertAdjacentHTML('afterend', '<button class=late>' + this.value + '</button>')">
+<div class="icons"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 12h16"/></svg><svg class="heavy" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12h16"/></svg></div>
+<div class="bare" role="listbox" aria-label="Fruit"><div role="option">Apple pie</div><div role="option">Banana</div><div role="option">Cherry</div></div>
+<h1 class="long">A main heading with far too many words to fit on a phone</h1>
+<div class="dropped" style="display:flex;flex-wrap:wrap;width:220px"><button style="width:100px">One</button><button style="width:100px">Two</button><button style="width:100px">Three</button></div>
+<label class="wrapped" style="display:block;width:120px">The full name of your company</label>
+<button class="cut" style="width:90px;overflow:hidden;white-space:nowrap">Save all of my changes</button>
+<p class="typed">THE GAME STUDIO</p>
+<p class="lonely">These words fill the first line<br>alone</p>
+<p class="faint">Hard to read</p>
+<select><option>One</option></select>
+<span class="pulse">Always moving</span>
+<div class="wide"></div>
+</body></html>

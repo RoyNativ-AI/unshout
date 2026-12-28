@@ -1,0 +1,295 @@
+# Core rules
+
+These win over every other rule in this skill. Add new rules at the end with the next number, and never renumber old ones.
+
+## A1. Style the whole dropdown
+AI styles the closed field and forgets the part that opens. A dropdown is done only when all of this is designed:
+- the trigger, and the open panel with its surface, border, radius and spacing
+- option states: hover, keyboard focus, selected, disabled
+- long lists that scroll, long labels, empty and loading states
+- the panel stays inside the screen and is never cut off by its container
+
+Never leave the browser's default menu next to designed components.
+
+## A2. Everything is responsive to the phone
+Every screen and component works at phone width. No sideways scroll, no cut content, no tiny tap targets.
+
+## A3. On a phone, popups open from the bottom
+Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs.
+
+## A4. One component, used everywhere
+Before building a component, search the project for one that does the job, then use or extend it.
+Never make a second version for another page. A fix in one place must reach every page.
+
+## A5. Cards carry the same amount of text
+Cards in one group have the same number of lines in the title and in the text, at every width.
+Fix it by rewriting the copy, not by cutting it off or forcing a height. Prefer few words. AI tends to over-explain.
+
+## A6. The menu icon is two lines, not three
+Two horizontal lines, the lower one shorter.
+
+## A7. Controls are Apple-style glass
+Everything that floats above content is translucent glass: round buttons, capsules, the floating chat input, the bottom bar, menus and sheets.
+- The content behind shows through blurred, so the layer feels like it sits above the page.
+- A thin light edge, brighter at the top, defines the shape. No colored glow and no heavy shadow.
+- Content itself (text, lists, cards, form fields in the page) sits on solid surfaces, so it stays readable. Never stack glass on glass.
+- Text and icons on glass keep enough contrast over any content that scrolls behind them.
+- Native apps follow A8. On the web use `backdrop-filter` blur with a tinted translucent fill.
+- Fall back to a solid surface when blur is unsupported or the user asked for reduced transparency.
+
+## A8. On Apple platforms, use Apple's own components
+In an iOS, iPadOS or macOS app, original system components are required, not lookalikes. They bring the glass, motion, sizes and accessibility settings with them.
+
+| Need | Use (SwiftUI) |
+| --- | --- |
+| Popup from the bottom | `sheet` with `presentationDetents` |
+| Dropdown | `Menu` or `Picker` |
+| Bottom bar | `TabView` |
+| Top actions | `NavigationStack` with `toolbar` |
+| Settings and grouped rows | `Form` or `List` with the inset grouped style |
+| Glass button | `.buttonStyle(.glass)`, `.glassProminent` for the one main action |
+| Icons | SF Symbols |
+
+- Build custom only when no system component does the job. Then use `glassEffect`, and wrap neighbours in `GlassEffectContainer`.
+- Do not paint custom backgrounds on system bars and sheets. They cover the glass.
+- React Native: native components first, and `expo-glass-effect` for glass. It needs iOS 26 and falls back to a plain view, so design that fallback.
+- Web and Android: Apple's components do not exist there. Use one accessible library and follow A7 for the look. Do not ship SF Symbols or the SF fonts there, since Apple licenses them for its own platforms.
+
+Sources: [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass), [Applying Liquid Glass to custom views](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views), [Expo GlassEffect](https://docs.expo.dev/versions/latest/sdk/glass-effect/).
+
+## A9. The font is a decision, not a default
+Choose the font before designing the screen, and write one sentence on why it fits this product. "It was already there" is not a reason.
+
+- An existing brand font wins.
+- Apple apps use the system font (San Francisco) with the system text styles, so text follows the user's size setting.
+- On the web, English is one of two families, picked by the product's character:
+  - **Instrument Sans**: the default. Apps, dashboards, forms, anything with a lot of text.
+  - **Bricolage Grotesque**: products and landing pages that need a bold personality, mainly in large headlines.
+- Hebrew is **Rubik**, with either one.
+- One family per language. Another one only with a clear job, like a mono for code, or Bricolage Grotesque headlines over Instrument Sans text.
+- Test the font with real content: the longest headline, numbers, small text, and every language in the product.
+- Neither English family contains Hebrew, so always name Rubik right after it in the font stack. Never let the browser pick the fallback, and check that Hebrew and Latin look the same size side by side.
+- Two or three weights. Size and color make the hierarchy before weight does.
+- Load only the weights in use, and prevent the text from jumping when the font arrives.
+- Check that the license allows this use.
+
+## A10. Hebrew changes the text direction, not the whole interface
+A right-to-left language is not a reason to mirror the product. AI flips everything, and the logo ends up on the right.
+- The logo, menu button, navigation, sidebar and action buttons stay where they are in the English version.
+- Only the text runs right to left. Paragraphs, headings and typed text take their direction from their own language (`dir="auto"` on the text block, not `dir="rtl"` on the whole page).
+- Short titles in a list keep the list's edge, as in the reference menu.
+- A field meant only for Hebrew gets `dir="rtl"`, because with `dir="auto"` an empty field starts on the left.
+- Numbers, Latin words and signs inside Hebrew are isolated with `<bdi>`, so nothing jumps to the wrong side.
+- Set `lang` on Hebrew content, so fonts and screen readers handle it correctly.
+- Apple's components mirror by themselves in Hebrew, so set the layout direction to left to right there on purpose and keep the text direction natural.
+
+Type, punctuation, numbers and copy for Hebrew are in [hebrew.md](hebrew.md).
+
+## A11. Minimal, with no gradients
+The reference screens set the level: black, white, greys and at most one accent color.
+- No gradients anywhere: backgrounds, buttons, text, borders, icons, charts or logos.
+- No glows, color blobs, patterns or decorative shapes.
+- Every element must have a job. If the screen works without it, remove it.
+- Empty space is part of the design. Do not fill it.
+- Glass (A7) is blur and translucency only, never a color gradient.
+- Two things are not decoration and stay allowed: the thin light edge on glass, and content fading out under floating controls. Make that fade with `mask-image`, or use `.top-fade` from the starter.
+
+## A12. Explain the product with abstract UI animations
+Show how the system works with a small, minimal illustration of its interface that moves. Use it instead of screenshots, stock art or long text.
+**Think before drawing.** A generic "card appears, check mark pops" animation is AI slop too. Write these four lines first:
+1. The idea: what this product does that is worth seeing, in one sentence.
+2. The transformation: what turns into what. The same shapes should become the result, instead of one picture fading into another.
+3. The moment: the one second people will remember.
+4. The swap test: if the animation would fit another product, find a better idea.
+
+Offer two or three ideas in words, pick one with the user, and only then build it. Check it frame by frame, including the pause and the return to the start.
+
+- Draw a simplified interface: grey lines for text, plain rounded shapes for cards and buttons, thin borders. No photos, no full app screens.
+- One animation tells one action, in 2 to 4 steps, starting from the user's first action and ending with the result.
+- Only the thing that matters gets the accent color or real words. Everything else stays grey.
+- Movement is calm and short, with a pause at the end so the result can be read. It may loop only while it is on screen.
+- Build it in code (SVG or CSS), so it stays sharp, light and matches the product's colors and font.
+- With reduced motion on, show the final frame as a still.
+- Use it on landing pages, onboarding, empty states and feature cards. Not inside a working screen, where it distracts from the task.
+
+## A13. The close button has its own row
+In a popup or sheet, the X sits alone in the top row, on the right. The title, or the avatar and name, starts on the next row, never beside the X.
+- This keeps long titles from wrapping around the button.
+- The X never covers text and never scrolls away.
+- A short list of choices, such as an open dropdown, has a title on a phone but needs no X. Choosing or tapping outside closes it.
+
+## A14. A phone screen has a menu button or an X, never both
+- A main screen has the menu button on the left. A focused screen, such as one chat, has an X on the right and no back arrow.
+- The logo appears only inside the open menu: logo on the left, X on the right.
+- No header bar and no line under it. Round buttons float, and the page fades out under them.
+- On desktop the logo is at the top left. Show the main destinations in a sidebar or a top row when there is room, and use the menu button only when there is not.
+- In a native Apple app, the system back button stays for screens opened deeper in a stack, see A8.
+
+## A15. Buttons in one panel are a set
+- Same height and same size in the same panel.
+- On a phone they fill the width and stack with a small gap. Two equal choices sit side by side at equal width.
+- At most one filled button per panel. The others are outlined.
+- When the panel confirms a deletion, nothing is filled: the safe choice is outlined, and the destructive one is outlined with red text.
+
+## A16. Errors and waiting talk like a person
+- An error says what happened and what to do next, with a button that does it. Never only "Something went wrong" or a code.
+- Show it as a small calm card: a short title, one line and its buttons. No long red block.
+- Red is for destructive actions and real errors, not for a passing problem.
+- Waiting shows real progress in words, such as "Reading your file". Never invent progress.
+- Empty screens and disabled buttons explain themselves.
+
+## A17. Chat is text on a page
+- One large, roomy message box, with no box inside a box.
+- The assistant's answers are plain text with no avatar. The user's messages are in a bubble.
+- Suggestions are quiet and stay inside the chat, not stacked above the message box.
+- On a phone the chat is a full screen with one background and no frame.
+
+## A18. Icons, never emoji
+No emoji anywhere in the interface: headings, buttons, menus, badges, empty states, errors or messages the product writes.
+- Use a line icon from the product's one icon set, see A28.
+- Do not swap every emoji for an icon. If it added nothing, remove it.
+- Text that people type themselves may contain emoji and stays as they wrote it.
+
+## A19. The last line is never a single word
+A heading or description must not end with one word alone on its last line, at any width.
+- Shorten or reword the text first. A description that needs three lines on a phone is usually too long anyway.
+- Then add `text-wrap: balance` to headings and short centered text, and `text-wrap: pretty` to longer text.
+- Do not force it with `<br>`, which breaks at other widths.
+
+## A20. No long dashes
+Never use the long dash (U+2014) or the medium dash (U+2013) in any text the product shows, in any language. They are a clear sign of AI writing.
+- Use a period, a comma or parentheses. Often two short sentences are better.
+- For ranges write `9 to 5`, or use a regular hyphen: `9-5`.
+- The same goes for page titles, placeholders, emails and messages the product writes.
+
+## A21. No neon
+No acid or glowing colors: lime, cyan, hot pink, electric green or anything that seems to emit light.
+- Start in black, white and greys. The main button is white on dark screens and black on light ones.
+- Then choose one accent for the product, see A23.
+- An old neon brand color does not come back through icons, headlines, focus rings or tinted backgrounds. Ask before keeping it in the logo.
+
+## A22. One action, one button
+Two buttons that lead to the same place become one. The common case is `Sign in` beside `Sign up`: show one `Sign in` button, and let the next screen handle new accounts.
+- The same goes for a link and a button with the same target, or two names for one action.
+- Before removing one, check that a new user can still finish the task through the other.
+
+## A23. One accent color, chosen with thought
+Every product gets one accent that belongs to it. It is a decision with reasons, not a default blue or purple.
+1. **Product first.** What the product does, who it is for, and what the color should make people feel or do.
+2. **Then trends.** Look up this year's color forecasts, such as Pantone and WGSN with Coloro, and note the date and source. Trends break a tie between good options. They never pick the color alone.
+3. **Then the field.** Avoid the color that direct competitors already own.
+4. **Offer three or four options** on the real screen, with a recommendation and one reason each. The user picks.
+5. **Tune it for the screen.** Soften it on dark backgrounds, reach 4.5:1 for text on it, and keep it clearly different from the error red.
+
+If the user already said to go ahead, or there is no network, choose one yourself, and say which color, why, and that trends were not checked. Leave it as one token, so it is easy to replace.
+
+Use it in two places: one part of the logo, and the one action that matters most on the screen. The same shade in both places, so the product is recognizable. Light and dark mode may each have their own shade of it, so it stays readable. Everything else stays black, white and grey.
+
+## A24. Outside services show their real logo
+Whenever the interface names an outside service as something to connect, choose or sign in with, its logo sits beside the name. WhatsApp gets the WhatsApp logo, and the same goes for Google, Slack, Stripe or any other provider.
+- Get the logo with `node <skill folder>/scripts/logo.mjs openai aws whatsapp --out <folder>`. It looks in [SVGL](https://svgl.app), which has light and dark versions, and then in [gilbarbara/logos](https://github.com/gilbarbara/logos). If neither has it, use the company's own brand page. Never draw a logo from memory, and never use a generic icon or an emoji in its place.
+- Keep the logo's own shape and colors. Prefer the full color file, since sets such as Simple Icons reduce every logo to one color.
+- Use the light file in light mode and the dark file in dark mode. If a logo has one file and disappears on dark, put it on a small white rounded tile, and do the same for all the logos in that list. This is the one exception to A21 and A23. If the brand offers a one-color version, that is fine too, as long as every logo in the list uses the same style.
+- All logos in a list have the same box size and the same gap to the name.
+- Logos go where the user picks or recognizes a service: integration lists, connect buttons, sign in buttons, connection status. A service mentioned inside a sentence needs no logo.
+- Show only services that really work with the product, and follow the brand's usage rules.
+
+## A25. Motion feels like default iOS
+Motion is almost invisible: it shows that a tap was received or where something came from. If removing it loses nothing, remove it.
+
+**Buttons**
+- Pressed: the button dims at once to about 70% opacity, then fades back in 0.25s. No bounce, lift, glow, ripple or sliding arrow.
+- Hover, with a mouse only: a small background change in 0.15s.
+- Waiting: a spinner appears beside a word that says what is happening, such as `Saving`. Never an empty button with only a spinner. An icon button swaps its icon for the spinner. The button keeps its size, and so do its neighbours.
+- Done: the icon changes in place, such as copy to a check mark, and then changes back.
+
+**Headings**
+- In an app screen headings do not animate in. On iOS the large title only shrinks into the top bar while scrolling.
+- On a landing page the main heading may enter once: it rises 8px and fades in, with at most 0.08s between its lines. Only the first screen does this, never every section on scroll.
+- No typing effect, no letter by letter, no words that swap, no blur.
+
+**Menus, sheets and screens**
+- A menu grows from its button. A sheet rises from the bottom and follows the finger. A deeper screen comes from the side. Closing goes back the same way.
+
+**Values**
+- In Apple apps keep the system motion: `withAnimation` with no custom curve, and system buttons, sheets and navigation.
+- On the web use one spring everywhere, with no bounce. This matches a SwiftUI spring of 0.5s and bounce 0:
+```css
+--spring: linear(0, 0.131, 0.358, 0.562, 0.715, 0.821, 0.890, 0.934, 0.960, 0.977, 0.986, 0.992, 1);
+transition: transform 0.6s var(--spring), opacity 0.25s ease-out;
+```
+- Animate only `transform` and `opacity`. The whole entrance is over in under a second, and nobody has to wait for it before tapping.
+- With `prefers-reduced-motion: reduce`, remove movement and keep at most a short fade.
+- To check: record the first second and look at the frames, then repeat with reduced motion on.
+
+## A26. A shared link looks finished
+Every public page has its own title, description and cover image, so a link sent on WhatsApp, iMessage, Slack or LinkedIn shows a proper preview.
+- **Title:** the product or page name and what it does, short enough not to be cut. **Description:** one plain sentence. Both follow the copy rules, with no emoji and no long dash.
+- **Cover:** 1200 by 630, under 600KB, PNG or JPG. Minimal: the product's background, the logo or one short line, and at most one real picture from the product. Text must be readable when the cover is the width of a chat bubble. Keep important parts away from the edges, since some apps crop.
+- **Pages people share get their own cover,** such as a game, an article or a profile: its real name and picture, not the general one.
+- **Tags:** `description`, `og:title`, `og:description`, `og:type`, `og:url`, `og:image` with its width, height and alt, and `twitter:card` set to `summary_large_image`. The image address is a full `https://` one. The tags are in the HTML the server sends, near the top.
+- Private pages behind a sign in get a general preview that reveals nothing. The script skips pages marked `noindex`, so check those by hand.
+- To check: the script finds missing tags. After publishing, send the link to yourself on WhatsApp and look. Apps keep old previews, so use a new image address when the cover changes.
+
+Sources: [WhatsApp link previews](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews), [Open Graph](https://ogp.me/), [Facebook image sizes](https://developers.facebook.com/docs/sharing/webmasters/images/).
+
+## A27. Light and dark mode, always both
+Every product ships with both modes from the first version, and both are designed, not one designed and one inverted.
+- Follow the device setting by default. If there is a switch, it has three choices, System, Light and Dark, and it lives in settings.
+- Name colors by their job, such as background, surface, text, quiet text, line and accent, and give each a value per mode. No fixed color inside a component.
+- Light: white or nearly white background, dark grey text, thin grey lines. Dark: nearly black background, off-white text, and surfaces that get lighter as they come forward, since shadows do not show.
+- The main button flips: black on light screens, white on dark ones, unless it has the accent color.
+- Logos, icons, images, charts, the browser bar and third party screens such as sign in work in both. Video and photo overlays may stay dark in both.
+- No flash of the wrong mode while the page loads.
+- In Apple apps use the system's semantic colors, which change by themselves.
+- To check: the script opens every width in both modes and reports a page that looks the same in both. Look at both sets of screenshots.
+
+## A28. One thin icon set
+Icons are quiet, thin and drawn as one family. Never draw icons by hand and never mix libraries.
+- **On the web and Android: [Phosphor](https://phosphoricons.com), weight Light.** It is free under the MIT license. In React use `@phosphor-icons/react` and set the weight once with its `IconContext`.
+- **In Apple apps: SF Symbols,** weight light or regular, matched to the text beside it.
+- **A project that already has a set keeps it,** at its thinnest readable line, such as 1.5 in Lucide or Tabler.
+- The line looks equally thick everywhere. Phosphor Light at 24px and Regular at 18px both give a line of about 1.1px, so use Regular for small arrows.
+- Two sizes at most: 24px for actions and rows, 18px for arrows and icons inside text.
+- Outline only. The filled version marks just the selected tab, see B7.
+- One color, the color of the text beside it. No colored icons and no circle or tinted square behind them.
+- Pick the simplest drawing that is still clear, and use the same icon for the same action everywhere. In running text, buttons and headings, leave the icon out if the word is enough. Lists follow A29.
+- The menu button stays the two lines of A6, and brand logos follow A24.
+
+## A29. Lists have fitting icons
+A dropdown, menu or settings list is not a bare column of words. Every row starts with a small icon that helps the eye find it.
+- All rows in a list have one, or none do. They sit in one column, and the text starts at one line.
+- The icon says something about that row. The same icon repeated on every row, or a dot, does not count.
+- **What to use:** an icon from the set (A28) for actions and places, a real logo for companies (A24), a photo or initial for people, a color dot for colors, and a small preview for themes and layouts.
+- **Languages** get a letter from their own script, such as `A`, `א` or `あ`. Not a flag, since a language is not a country.
+- Lists of plain numbers, dates or times, and a history of past chats, stay as text.
+- To check: the script warns about a list of choices with no icons, and about a list where only some rows have one.
+
+## A30. A headline fits on one line
+On a phone, the main heading is one line. If it wraps, make the words fewer before making the text smaller.
+- The title of an app screen is one or two words, such as `Settings`.
+- A landing page may use two lines only when each line is its own short sentence. Never three.
+- To check: the script warns when the main heading wraps at 320 or 375.
+
+## A31. No button is left alone on a second line
+Buttons that belong together form a clean shape at every width.
+- On a phone: two side by side at equal width, four as two by two, three stacked. On desktop: one row.
+- The set never wraps by accident, with one button dropping under the others.
+- The same goes for chips and filters. If they do not fit, let the row scroll sideways or show fewer.
+
+## A32. Text in a button or label is always one line
+Never two lines, at any width and in any language. This covers buttons, field labels, chips, tabs and badges.
+- **If it does not fit:** first use fewer words, such as `Save` and not `Save all of my changes`. Then give it more room, by stacking the buttons at full width or putting the label above the field.
+- Do not cut the text with three dots, and do not make it smaller to squeeze it in.
+- An explanation goes in the small grey text under the field (B26), never in the label.
+- For an agreement checkbox, the label is short, such as `I accept the terms`, and the details are behind the link.
+- Check the longest language too. A label that fits in English may not fit in German.
+- To check: the script reports a button or label that wraps or is cut off, at every width.
+
+## A33. Never a popup on top of a popup
+Only one popup, sheet or side menu is open at a time.
+- **A next step or a confirmation:** the content changes inside the same popup, with a back button. Or the first one closes, and only then the second opens.
+- **A choice inside a popup:** a small list attached to its field, not another sheet from the bottom.
+- **After an action:** the popup closes and a short message appears on the page.
+- A welcome message, a cookie notice and an offer never appear together. Show the one that matters, and keep the others for later.
+- To check: the script reports two popups open at once. Open every button inside a popup to be sure.

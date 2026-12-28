@@ -1,0 +1,8 @@
+{
+  "name": "minimal-ui-skill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}

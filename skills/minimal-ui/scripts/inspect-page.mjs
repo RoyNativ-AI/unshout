@@ -1,0 +1,514 @@
+// Runs inside the page, so it must stay self-contained: no imports or outside variables.
+export function inspectPage({ isPhone }) {
+  const MIN_TAP_SIZE = 44;
+  const findings = [];
+  const add = (level, rule, element, message) => findings.push({ level, rule, where: describe(element), message });
+
+  const describe = (element) => {
+    const parts = [];
+    for (let node = element; node && node !== document.documentElement && parts.length < 3; node = node.parentElement) {
+      const name = node.localName;
+      if (node.id) {
+        parts.unshift(`${name}#${node.id}`);
+        break;
+      }
+      const firstClass = typeof node.className === "string" ? node.className.trim().split(/\s+/)[0] : "";
+      const twins = node.parentElement ? [...node.parentElement.children].filter((other) => other.localName === name) : [];
+      const position = twins.length > 1 ? `:nth-of-type(${twins.indexOf(node) + 1})` : "";
+      parts.unshift(`${name}${firstClass ? `.${firstClass}` : ""}${position}`);
+    }
+    return parts.join(" > ") || "html";
+  };
+
+  const isVisible = (element) => {
+    const box = element.getBoundingClientRect();
+    return box.width > 1 && box.height > 1 && element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  };
+  const ownText = (element) =>
+    [...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join(" ").trim();
+  const visible = [...document.body.querySelectorAll("*")].filter(isVisible);
+  const isDecorative = (element) => Boolean(element.closest("[aria-hidden='true']"));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  const toRgba = (color) => {
+    pen.clearRect(0, 0, 1, 1);
+    pen.fillStyle = color;
+    pen.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  const blend = ([r, g, b, a], under) => [r, g, b].map((channel, i) => channel * a + under[i] * (1 - a));
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.map((value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  // OKLab lightness and chroma: bright and very saturated colors are the ones that look like neon.
+  const isNeon = (color) => {
+    const [red, green, blue, alpha] = toRgba(color);
+    if (alpha < 0.5) return false;
+    const [r, g, b] = [red, green, blue].map((value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const chroma = Math.hypot(
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    );
+    return chroma > 0.28 || (lightness > 0.8 && chroma > 0.15);
+  };
+
+  // Returns null when the backdrop cannot be known from styles alone, such as an image or glass.
+  const backdropOf = (element) => {
+    const layers = [];
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.backgroundImage !== "none" || (style.backdropFilter && style.backdropFilter !== "none")) return null;
+      if (Number(style.opacity) < 1) return null;
+      const color = toRgba(style.backgroundColor);
+      if (color[3] > 0) layers.push(color);
+      if (color[3] === 1) break;
+      if (style.position === "fixed" || style.position === "absolute") return null;
+    }
+    return layers.reduceRight((under, layer) => blend(layer, under), [255, 255, 255]);
+  };
+
+  const lineCount = (element) => {
+    const boxes = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(walker.currentNode);
+      boxes.push(...[...range.getClientRects()].filter(({ width }) => width > 0));
+    }
+    const lines = [];
+    for (const box of boxes.sort((a, b) => a.top - b.top)) {
+      const last = lines.at(-1);
+      const middle = (box.top + box.bottom) / 2;
+      if (last && middle < last.bottom) last.bottom = Math.max(last.bottom, box.bottom);
+      else lines.push({ bottom: box.bottom });
+    }
+    return lines.length;
+  };
+
+  function checkOverflow() {
+    const limit = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= limit + 1) return;
+    const clipped = (element) => {
+      for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+        if (getComputedStyle(node).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    const wide = visible.filter((element) => element.getBoundingClientRect().right > limit + 1 && !clipped(element));
+    // Other elements stretch along with the one that causes it, so name only the innermost one that reaches furthest.
+    const reach = (element) => element.getBoundingClientRect().right;
+    const furthest = Math.max(...wide.map(reach));
+    const cause = wide.filter((element) => reach(element) > furthest - 1).findLast((element) => getComputedStyle(element).position !== "fixed");
+    add("error", "A2", cause ?? document.body, "The page scrolls sideways because this is wider than the screen");
+  }
+
+  function checkCards() {
+    const headingsAndText = "h1, h2, h3, h4, h5, h6, p";
+    const textsIn = (card) => {
+      const texts = [...card.querySelectorAll(headingsAndText)].filter(isVisible);
+      return texts.length || !card.matches("button, a") ? texts : [card];
+    };
+    for (const parent of visible) {
+      const { display } = getComputedStyle(parent);
+      if (!/grid|flex/.test(display) && !parent.matches("ul, ol")) continue;
+      const texts = [...parent.children].filter(isVisible).map(textsIn).filter((list) => list.length > 0);
+      if (texts.length < 2) continue;
+      const shape = (list) => list.map((element) => element.localName).join();
+      if (texts.some((list) => shape(list) !== shape(texts[0]))) continue;
+      texts[0].forEach((first, index) => {
+        const counts = texts.map((list) => lineCount(list[index]));
+        if (new Set(counts).size > 1) {
+          add("error", "A5", first, `Matching text in ${texts.length} sibling cards has different line counts: ${counts.join(", ")}`);
+        }
+      });
+    }
+  }
+
+  const wordBoxes = (element) => {
+    const boxes = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      for (const match of walker.currentNode.textContent.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(walker.currentNode, match.index);
+        range.setEnd(walker.currentNode, match.index + match[0].length);
+        boxes.push(range.getBoundingClientRect());
+      }
+    }
+    return boxes.filter(({ width }) => width > 0);
+  };
+
+  function checkLastLines() {
+    const MIN_WORDS = 4;
+    const MAX_LINES = 4;
+    for (const element of visible) {
+      if (!element.matches("h1, h2, h3, h4, h5, h6, p") && !(ownText(element) && getComputedStyle(element).display === "block")) continue;
+      if (isDecorative(element)) continue;
+      const words = wordBoxes(element);
+      if (words.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
+      const [previous, last] = words.slice(-2);
+      if ((last.top + last.bottom) / 2 > previous.bottom) add("error", "A19", element, "The last line is a single word");
+    }
+  }
+
+  function checkMenuIcons() {
+    for (const button of visible.filter((element) => element.matches("button, [role='button'], summary, a"))) {
+      const icon = button.querySelector("svg");
+      if (!icon) continue;
+      const label = `${button.getAttribute("aria-label") ?? ""} ${button.title} ${icon.getAttribute("class") ?? ""}`;
+      if (!/\bmenu\b|hamburger/i.test(label)) continue;
+      const lines = icon.querySelectorAll("line, rect, path");
+      const strokes = lines.length === 1 ? (lines[0].getAttribute("d")?.match(/m/gi)?.length ?? 1) : lines.length;
+      if (strokes === 3) add("error", "A6", button, "The menu icon has three lines, use two");
+    }
+  }
+
+  function checkSheets() {
+    if (!isPhone) return;
+    for (const dialog of visible.filter((element) => element.matches("dialog[open], [role='dialog'], [role='alertdialog']"))) {
+      const box = dialog.getBoundingClientRect();
+      if (Math.abs(box.bottom - innerHeight) > 24) {
+        add("error", "A3", dialog, "On a phone this popup should open from the bottom of the screen");
+      }
+    }
+  }
+
+  function checkStackedPopups() {
+    const isSheet = (element) => isPhone && element.matches("[popover]:popover-open") && element.getBoundingClientRect().width > innerWidth * 0.9;
+    const popups = visible.filter((element) => element.matches("dialog[open], [role='dialog'], [role='alertdialog']") || isSheet(element));
+    const overlap = (first, second) => {
+      const [a, b] = [first.getBoundingClientRect(), second.getBoundingClientRect()];
+      const isSameBox = first.contains(second) && Math.abs(a.width - b.width) < 40 && Math.abs(a.height - b.height) < 40;
+      return !isSameBox && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    };
+    const covering = popups.find((popup, index) => popups.slice(0, index).some((earlier) => overlap(earlier, popup)));
+    if (covering) add("error", "A33", covering, "Two popups are open on top of each other, show one at a time");
+  }
+
+  function checkCloseButtons() {
+    for (const dialog of visible.filter((element) => element.matches("dialog[open], [role='dialog'], [role='alertdialog']"))) {
+      const title = [...dialog.querySelectorAll("h1, h2, h3, h4, h5, h6, [role='heading']")].find(isVisible);
+      const close = [...dialog.querySelectorAll("button, [role='button']")].find((button) => {
+        const name = `${button.getAttribute("aria-label") ?? ""} ${button.title} ${button.textContent}`.trim();
+        return isVisible(button) && /^(close|dismiss|סגירה|סגור|[x×✕✖])(?![a-zא-ת])/i.test(name);
+      });
+      if (!close) continue;
+      const closeBox = close.getBoundingClientRect();
+      const dialogBox = dialog.getBoundingClientRect();
+      if (closeBox.left + closeBox.width / 2 < dialogBox.left + dialogBox.width / 2) {
+        add("warning", "A13", close, "The close button is on the left, it belongs on the right");
+      }
+      if (!title) continue;
+      if (title.getBoundingClientRect().top < closeBox.bottom - 1) {
+        add("error", "A13", close, "The close button shares a row with the title, give it a row of its own above");
+      }
+    }
+  }
+
+  function checkLogo() {
+    if (document.documentElement.dir === "rtl" || document.body.dir === "rtl") {
+      add("error", "A10", document.body, "The whole page is set to right-to-left. Set the direction on text blocks only");
+    }
+    const logo = visible.find((element) =>
+      element.matches("header [class*='logo' i], header img[alt*='logo' i], nav [class*='logo' i], [data-logo], header a[href='/']"),
+    );
+    if (!logo) return;
+    const box = logo.getBoundingClientRect();
+    if (box.left > innerWidth / 2) add("error", "A10", logo, "The logo sits on the right side of the header");
+  }
+
+  function checkStyles() {
+    for (const element of visible) {
+      const style = getComputedStyle(element);
+      const layers = [style, getComputedStyle(element, "::before"), getComputedStyle(element, "::after")];
+      if (layers.some((layer, i) => (i === 0 || layer.content !== "none") && /gradient\(/.test(layer.backgroundImage))) {
+        add("error", "A11", element, "Gradient background");
+      }
+      const colors = [style.backgroundColor];
+      if (ownText(element) || element.localName === "svg") colors.push(style.color);
+      if (parseFloat(style.borderTopWidth) > 0) colors.push(style.borderTopColor);
+      if (colors.some(isNeon)) add("error", "A21", element, "Neon color");
+      if (element.localName === "select" && style.appearance !== "base-select") {
+        add("warning", "A1", element, "Native select: the browser draws its open menu, so it does not match the design");
+      }
+      if (/^h[1-6]$/.test(element.localName) && Number(style.fontWeight) > 700) {
+        add("warning", "C21", element, `Heading weight is ${style.fontWeight}`);
+      }
+      const animations = element.getAnimations().filter((animation) => animation.effect?.getTiming().iterations === Infinity);
+      if (animations.length && !isDecorative(element)) add("warning", "C33", element, "Animation that never stops");
+    }
+  }
+
+  function checkText() {
+    for (const element of visible) {
+      const text = ownText(element);
+      if (!text || isDecorative(element)) continue;
+      const style = getComputedStyle(element);
+      const size = parseFloat(style.fontSize);
+      if (/\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u.test(text)) add("error", "C17", element, "Emoji in the interface");
+      const isUppercase = style.textTransform === "uppercase" || (/\p{Lu}{2,}.*\s.*\p{Lu}{2,}/u.test(text) && !/\p{Ll}/u.test(text));
+      if (isUppercase && parseFloat(style.letterSpacing) > size * 0.04) {
+        add("error", "C3", element, "Uppercase label with wide letter spacing");
+      }
+      if (element.closest(":disabled, [aria-disabled='true']")) continue;
+      const backdrop = backdropOf(element);
+      if (!backdrop) continue;
+      const ink = blend(toRgba(style.color), backdrop);
+      const [light, dark] = [luminance(ink), luminance(backdrop)].sort((a, b) => b - a);
+      const contrast = (light + 0.05) / (dark + 0.05);
+      const isLarge = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+      const needed = isLarge ? 3 : 4.5;
+      if (contrast < needed) add("error", "C15", element, `Text contrast is ${contrast.toFixed(2)}, it needs ${needed}`);
+    }
+  }
+
+  function checkDashes() {
+    const LONG_DASH = /[\u2013\u2014]/;
+    if (LONG_DASH.test(document.title)) add("error", "A20", document.documentElement, "Long dash in the page title");
+    for (const element of visible) {
+      if (LONG_DASH.test(ownText(element)) || LONG_DASH.test(element.getAttribute("placeholder") ?? "")) {
+        add("error", "A20", element, "Long dash in the text, use a period, a comma or a regular hyphen");
+      }
+    }
+  }
+
+  function checkTwinActions() {
+    const actions = visible.filter((element) => element.matches("a, button, [role='button']"));
+    const named = (pattern) => actions.find((element) => pattern.test(element.textContent.trim()));
+    const signIn = named(/^(sign in|log ?in|התחברות|כניסה)$/i);
+    const signUp = named(/^(sign up|register|create (an )?account|הרשמה)$/i);
+    if (signIn && signUp && signIn.parentElement === signUp.parentElement) {
+      add("warning", "A22", signUp, "Sign in and sign up sit side by side, one button is enough");
+    }
+  }
+
+  // Looks only at short labels such as "WhatsApp" or "Continue with Google", not at names inside sentences.
+  function checkProviderLogos() {
+    const PROVIDERS =
+      "whatsapp|telegram|slack|discord|messenger|instagram|facebook|linkedin|tiktok|youtube|google|gmail|google (?:calendar|drive|sheets)|" +
+      "apple|microsoft|outlook|microsoft teams|github|gitlab|notion|figma|trello|asana|jira|linear|airtable|zapier|hubspot|salesforce|" +
+      "intercom|zendesk|shopify|stripe|paypal|dropbox|zoom|twilio|mailchimp|openai|anthropic";
+    const LABEL = new RegExp(`^(?:(?:continue|sign in|log in|connect|connect to|connect with) (?:with )?|(?:התחברות|חיבור) (?:עם |ל-?))?(?:${PROVIDERS})$`, "i");
+    const isPicture = (element) => {
+      const { backgroundImage, maskImage } = getComputedStyle(element);
+      return element.matches("img, svg, picture") || `${backgroundImage} ${maskImage}`.includes("url(");
+    };
+    for (const element of visible) {
+      if (!LABEL.test(ownText(element).trim()) || element.closest("nav, footer, select")) continue;
+      const box = element.closest("button, a, li, article, tr, [class*='card']") ?? element.parentElement;
+      const title = element.closest("dialog, [role='dialog']")?.querySelector("h1, h2, h3");
+      const nearby = [box, ...box.querySelectorAll("*"), ...(title ? [...title.children, ...title.parentElement.children] : [])];
+      if (!nearby.some((item) => isPicture(item) && !item.closest("[data-close]"))) {
+        add("error", "A24", element, "An outside service is named without its logo");
+      }
+    }
+  }
+
+  function checkLinkPreview() {
+    const root = document.documentElement;
+    const content = (name) => document.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.content.trim();
+    if (/noindex/i.test(content("robots") ?? "")) return;
+    const missing = ["description", "og:title", "og:description", "og:url", "og:image"].filter((name) => !content(name));
+    if (missing.length) add("error", "A26", root, `A shared link has no full preview, missing: ${missing.join(", ")}`);
+    const image = content("og:image");
+    if (image && !/^https?:\/\//i.test(image)) add("error", "A26", root, "og:image must be a full address starting with https://");
+  }
+
+  function checkMotion() {
+    const readRules = (sheet) => {
+      try {
+        return [...sheet.cssRules];
+      } catch {
+        return []; // Sheets from other origins cannot be read.
+      }
+    };
+    const respectsSetting = [...document.styleSheets].flatMap(readRules).some((rule) => rule.cssText.includes("prefers-reduced-motion"));
+    const moving = visible.filter((element) => getComputedStyle(element).animationName !== "none");
+    if (moving.length && !respectsSetting) add("warning", "A25", moving[0], "Animations ignore the reduced motion setting");
+  }
+
+  function checkAccess() {
+    const zoom = document.querySelector("meta[name='viewport']")?.content ?? "";
+    const limit = Number(/maximum-scale\s*=\s*([\d.]+)/i.exec(zoom)?.[1] ?? Infinity);
+    if (limit < 2 || /user-scalable\s*=\s*(no|0)/i.test(zoom)) add("error", "D22", document.documentElement, "Zooming is blocked");
+    for (const image of visible.filter((element) => element.matches("img:not([alt])"))) add("error", "D19", image, "Image without alt text");
+    for (const control of visible.filter((element) => element.matches("button, a[href], input:not([type='hidden']), select, textarea"))) {
+      const label = [
+        control.getAttribute("aria-label"),
+        control.getAttribute("aria-labelledby"),
+        control.title,
+        control.matches("button, a") ? control.textContent : control.type === "submit" || control.type === "button" ? control.value : "",
+        ...[...(control.labels ?? [])].map((element) => element.textContent),
+        ...[...control.querySelectorAll("img[alt], svg title, [aria-label]")].map((element) => element.alt || element.textContent || element.ariaLabel),
+      ];
+      if (!label.some((text) => text?.trim())) add("error", "D19", control, "Control without a name for screen readers");
+    }
+  }
+
+  function checkRows() {
+    for (const list of visible.filter((element) => element.matches("ul, ol"))) {
+      const rows = [...list.children].filter(isVisible);
+      const isRow = (item) => getComputedStyle(item).display === "flex" || (item.children.length === 1 && item.firstElementChild.matches("button, a"));
+      if (rows.length < 2 || !rows.every(isRow)) continue;
+      const heights = rows.map((row) => Math.round(row.getBoundingClientRect().height));
+      if (Math.max(...heights) - Math.min(...heights) > 4) add("warning", "B17", list, `Rows have different heights: ${heights.join(", ")}`);
+    }
+  }
+
+  function checkIcons() {
+    const isIcon = (svg) => {
+      const { width, height } = svg.getBoundingClientRect();
+      return width <= 32 && height <= 32 && svg.viewBox.baseVal?.width > 0;
+    };
+    const icons = visible.filter((element) => element.localName === "svg" && isIcon(element));
+    const drawing = (svg) => {
+      const lines = [...svg.querySelectorAll("path, line, polyline, circle, rect")].map((shape) => getComputedStyle(shape));
+      const stroked = lines.find(({ stroke }) => stroke !== "none");
+      if (stroked) return { svg, line: (parseFloat(stroked.strokeWidth) * svg.getBoundingClientRect().width) / svg.viewBox.baseVal.width };
+      // Phosphor draws its lines as filled shapes on a 256 grid. Other filled drawings may be brand logos.
+      return svg.viewBox.baseVal.width === 256 ? { svg, phosphor: true } : null;
+    };
+    const drawings = icons.map(drawing).filter(Boolean);
+    const stroked = drawings.filter(({ line }) => line);
+    const other = drawings.find(({ phosphor }) => phosphor);
+    if (stroked.length && other) add("warning", "A28", stroked[0].svg, "Icons from two different sets on one screen");
+    const thin = Math.min(...stroked.map(({ line }) => line));
+    const thick = stroked.find(({ line }) => line > thin + 0.4);
+    if (thick) add("warning", "A28", thick.svg, `Icon lines have different weights: ${thin.toFixed(1)}px and ${thick.line.toFixed(1)}px`);
+  }
+
+  function checkListIcons() {
+    const MIN_ROWS = 3;
+    const hasIcon = (row) => [...row.querySelectorAll("svg, img, picture, [aria-hidden='true']")].some((item) => {
+      const [icon, box] = [item.getBoundingClientRect(), row.getBoundingClientRect()];
+      return icon.width > 0 && icon.left + icon.width / 2 < box.left + box.width / 2;
+    });
+    const isPlainValue = (row) => /^[\d\s:.,/%+-]+$/.test(row.textContent.trim());
+    for (const list of visible.filter((element) => element.matches("[role='listbox'], [role='menu'], dialog nav"))) {
+      const rows = [...list.querySelectorAll("[role='option'], [role^='menuitem'], a")];
+      if (rows.length < MIN_ROWS || rows.every(isPlainValue)) continue;
+      const count = rows.filter(hasIcon).length;
+      if (count === 0) add("warning", "A29", list, "A list of choices without icons");
+      else if (count < rows.length) add("warning", "A29", list, `Only ${count} of ${rows.length} rows have an icon`);
+    }
+  }
+
+  function checkHeadline() {
+    if (!isPhone) return;
+    for (const heading of visible.filter((element) => element.localName === "h1")) {
+      const splitOnPurpose = [...heading.children].some((child) => child.localName === "br" || getComputedStyle(child).display === "block");
+      const lines = lineCount(heading);
+      if (lines > (splitOnPurpose ? 2 : 1)) add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
+    }
+  }
+
+  function checkLonelyButtons() {
+    for (const parent of visible) {
+      const items = [...parent.children].filter(isVisible);
+      if (items.length < 3 || !items.every((item) => item.matches("button, a, [role='button']"))) continue;
+      const perLine = new Map();
+      for (const item of items) {
+        const { top, height } = item.getBoundingClientRect();
+        const middle = Math.round((top + height / 2) / 4);
+        perLine.set(middle, (perLine.get(middle) ?? 0) + 1);
+      }
+      const counts = [...perLine.values()];
+      if (counts.length > 1 && counts[0] > 1 && counts.at(-1) === 1) add("error", "A31", parent, "One button is left alone on the last line");
+    }
+  }
+
+  function checkOneLineLabels() {
+    const looksLikeButton = (link) => {
+      const { display, borderTopWidth, backgroundColor } = getComputedStyle(link);
+      return display !== "inline" && (parseFloat(borderTopWidth) > 0 || !/^(transparent|rgba\(.*, 0\))$/.test(backgroundColor));
+    };
+    const hasOwnText = (element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    const isCut = (element) => getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
+    for (const control of visible) {
+      const isLabel = control.matches("button, [role='button'], [role='tab'], label") || (control.localName === "a" && looksLikeButton(control));
+      if (!isLabel) continue;
+      // In a card that can be pressed, only the title counts. The description may wrap.
+      const text = [control, ...control.querySelectorAll("*")].find((element) => !element.closest("select, svg") && hasOwnText(element) && isVisible(element));
+      if (!text) continue;
+      const lines = lineCount(text);
+      if (lines > 1) add("error", "A32", control, `The text takes ${lines} lines, use fewer words or give it more room`);
+      // A dropdown shows a value chosen by the user, which may be long.
+      else if (!control.matches("[aria-haspopup], [role='combobox']") && (isCut(text) || isCut(control))) add("error", "A32", control, "The text is cut off, use fewer words or give it more room");
+    }
+  }
+
+  function checkTapTargets() {
+    if (!isPhone) return;
+    for (const element of visible.filter((node) => node.matches("button, [role='button'], summary, select, nav a"))) {
+      const box = element.getBoundingClientRect();
+      // An absolutely placed ::before or ::after may make the tap area larger than what is seen.
+      const layers = ["::before", "::after"].map((layer) => getComputedStyle(element, layer)).filter(({ content, position }) => content !== "none" && position === "absolute");
+      const largest = (side) => Math.max(box[side], ...layers.map((layer) => parseFloat(layer[side]) || 0));
+      const [width, height] = [largest("width"), largest("height")];
+      if (width < MIN_TAP_SIZE - 0.5 || height < MIN_TAP_SIZE - 0.5) {
+        add("warning", "A2", element, `Tap target is ${Math.round(width)} by ${Math.round(height)}, aim for ${MIN_TAP_SIZE}`);
+      }
+    }
+  }
+
+  function checkButtonSets() {
+    for (const parent of visible.filter((element) => element.closest("dialog, [role='dialog'], [role='alertdialog'], form"))) {
+      const buttons = [...parent.children].filter(isVisible);
+      if (buttons.length < 2 || !buttons.every((child) => child.matches("button, [role='button']") && child.textContent.trim())) continue;
+      const boxes = buttons.map((button) => button.getBoundingClientRect());
+      const differs = (side) => Math.max(...boxes.map((box) => box[side])) - Math.min(...boxes.map((box) => box[side])) > 1;
+      if (differs("height") || differs("width")) add("warning", "A15", parent, "Buttons in this panel have different sizes");
+    }
+  }
+
+  function checkInputs() {
+    if (!isPhone) return;
+    const typed = "input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea, select";
+    for (const field of visible.filter((element) => element.matches(typed))) {
+      const size = parseFloat(getComputedStyle(field).fontSize);
+      if (size < 16) add("error", "A2", field, `Field text is ${size}px, iPhones zoom in below 16px`);
+    }
+  }
+
+  checkOverflow();
+  checkCards();
+  checkLastLines();
+  checkMenuIcons();
+  checkSheets();
+  checkStackedPopups();
+  checkCloseButtons();
+  checkButtonSets();
+  checkInputs();
+  checkLogo();
+  checkStyles();
+  checkText();
+  checkDashes();
+  checkTwinActions();
+  checkProviderLogos();
+  checkLinkPreview();
+  checkMotion();
+  checkAccess();
+  checkRows();
+  checkIcons();
+  checkListIcons();
+  checkHeadline();
+  checkLonelyButtons();
+  checkOneLineLabels();
+  checkTapTargets();
+  return findings;
+}

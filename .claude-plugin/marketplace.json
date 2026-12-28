@@ -1,0 +1,12 @@
+{
+  "name": "minimal-ui",
+  "owner": { "name": "RoyNativ-AI" },
+  "description": "Makes interfaces minimal, native and finished, with ready components and a browser check.",
+  "plugins": [
+    {
+      "name": "minimal-ui",
+      "source": "./",
+      "description": "Makes interfaces minimal, native and finished, with ready components and a browser check."
+    }
+  ]
+}
