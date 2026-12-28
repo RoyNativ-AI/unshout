@@ -914,8 +914,8 @@ textarea {
   top: 0;
   z-index: 1;
   display: flex;
-  justify-content: flex-end;
   margin-inline: -12px;
+  direction: ltr; /* the X stays on the left in Hebrew too (A13) */
   pointer-events: none;
 }
 
@@ -929,14 +929,10 @@ textarea {
   background: color-mix(in srgb, var(--raised) 90%, var(--text));
 }
 
-.menu-top .icon-button {
-  border-color: transparent;
-  background: var(--glass-fill);
-}
-
 .sheet-body {
   display: grid;
   gap: 20px;
+  padding-top: 12px;
 }
 
 .sheet-actions {
@@ -1003,15 +999,11 @@ textarea {
     min-height: 52px;
   }
 
-  .sheet-top {
-    justify-content: space-between;
-  }
-
   .handle {
     display: grid;
     flex: 1;
     place-items: start center;
-    margin-inline-start: 44px;
+    min-height: 28px;
     touch-action: none;
   }
 
@@ -1064,8 +1056,25 @@ textarea {
 .menu-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-inline-start: 12px;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+/* A way to close for keyboards and screen readers. It shows only when it is focused (A13). */
+.menu-close:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.menu-close:focus-visible {
+  width: 100%;
+  margin-top: 8px;
 }
 
 .menu nav {
@@ -1285,6 +1294,7 @@ textarea {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
+  direction: ltr;
   margin-inline: -4px;
   padding-block: 16px 8px;
   background: var(--sheet-surface);
@@ -1300,6 +1310,7 @@ textarea {
   font-weight: 600;
   text-align: center;
   text-overflow: ellipsis;
+  unicode-bidi: plaintext;
   white-space: nowrap;
 }
 
@@ -1310,14 +1321,6 @@ textarea {
 
 .sheet-page[data-moved="back"] .screen {
   --from: -32px;
-}
-
-[dir="rtl"] .sheet-page .screen {
-  --from: -32px;
-}
-
-[dir="rtl"] .sheet-page[data-moved="back"] .screen {
-  --from: 32px;
 }
 
 @keyframes screen-in {

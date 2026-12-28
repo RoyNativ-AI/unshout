@@ -79,11 +79,11 @@ describe("starter components", { concurrency: 3 }, () => {
     }
   });
 
-  test("the sheet closes with Escape, the X and a tap outside", async () => {
+  test("the sheet closes with Escape, its own button and a tap outside", async () => {
     const page = await open(375);
     const closers = [
       () => page.keyboard.press("Escape"),
-      () => page.locator("#delete [aria-label=Close]").click(),
+      () => page.locator("#delete .button").first().click(),
       () => page.mouse.click(180, 60),
     ];
     for (const close of closers) {
@@ -94,6 +94,18 @@ describe("starter components", { concurrency: 3 }, () => {
       assert.ok(!(await isOpen(page)));
       await settled(page);
     }
+  });
+
+  test("the menu has no visible X, and the keyboard still reaches a close button", async () => {
+    const page = await open(375);
+    await page.locator("[data-open=menu]").click();
+    await settled(page);
+    const close = page.locator("#menu .menu-close");
+    assert.ok((await close.boundingBox()).width <= 1);
+    for (let press = 0; press < 4 && !(await close.evaluate((button) => button === document.activeElement)); press++) await page.keyboard.press("Tab");
+    assert.ok((await close.boundingBox()).width > 100);
+    await page.keyboard.press("Enter");
+    assert.ok(!(await page.locator("#menu").evaluate((menu) => menu.open)));
   });
 
   test("a long drag closes the sheet and a short one does not", async () => {

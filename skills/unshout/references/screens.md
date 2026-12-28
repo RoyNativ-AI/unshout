@@ -27,7 +27,7 @@ Sizes are estimates measured from the screenshots.
 - B14. Main actions float at the bottom, in thumb reach, and the list fades out beneath them.
 
 ## Settings and lists
-- B15. The top row of a sheet holds a round close button on the right and at most one action opposite. The title comes in the row below, see A13.
+- B15. The top row of a tall sheet holds a round X on the left, a small centered title, and at most one action on the right, see A13.
 - B16. Rows are grouped in rounded cards by topic, with a clear gap between groups (about 32pt).
 - B17. Rows in a list have the same height (about 56pt) and icons sit in one column.
 - B18. Dividers start where the text starts, not under the icon.
@@ -45,9 +45,9 @@ Measured from the account screen of an AI app on iPhone.
 - B28. A long value such as an ID goes under its label in small grey text, with only a copy icon at the end of the row.
 - B29. An action that stands alone, such as `Sign out`, is one row in its own card.
 - B30. The photo or initial is large and centered, with its edit button right under it.
-- B31. Settings and account open as a tall sheet over the app, see A37. A screen opened deeper inside settings has a round back button on the left and a short centered title in the same row. The X rule in A13 is for closing, not for going back.
+- B31. Settings and account open as a tall sheet over the app, see A37. A screen opened deeper inside settings has a round back button where the X was, and a short centered title.
 - B32. Use a separate field with a border only when it stands alone, holds long text, or sits on a sign in screen. Never mix both styles in one form.
 
 ## Defaults
-- B21. The close button is on the right, see A13 and A14.
+- B21. The first screen of a tall popup has an X on the left. Deeper screens have a back arrow in the same place, see A13 and A14.
 - B22. A short greeting is allowed only on an empty chat screen, without an emoji.

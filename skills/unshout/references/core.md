@@ -116,16 +116,22 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - With reduced motion on, show the final frame as a still.
 - Use it on landing pages, onboarding, empty states and feature cards. Not inside a working screen, where it distracts from the task.
 
-## A13. The close button has its own row
-In a popup or sheet, the X sits alone in the top row, on the right. The title, or the avatar and name, starts on the next row, never beside the X.
-- This keeps long titles from wrapping around the button.
-- The X never covers text and never scrolls away.
-- The one exception is a tall sheet with a back button, see A37. Its small centered title shares the row, since a one word title cannot wrap.
-- A short list of choices, such as an open dropdown, has a title on a phone but needs no X. Choosing or tapping outside closes it.
+## A13. A tall popup has an X on the left, a small popup has none
+**Small popups have no X.** The menu, a dropdown and a short question close without one:
+- Pressing outside, pressing Escape or dragging the sheet down closes them. Choosing a row closes them too.
+- A question has its own way out, a button such as `Keep project` or `Cancel`. An X beside it says the same thing twice (A22).
+- For people who use a screen reader, a menu keeps a close button that appears only on keyboard focus.
+
+**Tall popups have an X.** When the popup covers most of the screen, such as settings or a form, there is hardly any outside to press:
+- A round X sits in the top left corner, and a short title is centered in the same row, small and medium weight, about 17px.
+- The right corner is free for at most one more action, such as an info button. Otherwise it stays empty, so the title is really in the middle.
+- A large title never shares the row with the X. A long one moves to the next row.
+- The X never covers text and never scrolls away. Hebrew does not move it (A10).
+- To check: the script reports an X in a small popup, an X on the right, and a title beside the X that is large or not centered.
 
 ## A14. A phone screen has a menu button or an X, never both
-- A main screen has the menu button on the left. A focused screen, such as one chat, has an X on the right and no back arrow. Settings and account screens are sheets and follow A37.
-- The logo appears only inside the open menu: logo on the left, X on the right.
+- A main screen has the menu button on the left. A focused screen, such as one chat, has an X in the same place and no back arrow. Settings and account screens are sheets and follow A37.
+- The logo appears only inside the open menu: on the left, in line with the icons below it. The menu has no X, see A13.
 - No header bar and no line under it. Round buttons float, and the page fades out under them.
 - On desktop the logo is at the top left. Show the main destinations in a sidebar or a top row when there is room, and use the menu button only when there is not.
 - In a native Apple app, the system back button stays for screens opened deeper in a stack, see A8.
@@ -338,7 +344,7 @@ Most generated date filters stop at "Last 30 days". A real one covers the whole 
 ## A37. Settings and account open over the app, not as a page
 Account, settings, profile and similar side trips are a tall sheet that rises over the screen the user came from. They are not a page of their own.
 - A little of the app stays visible above the sheet, and the top corners are large and round. This says "you are still here, and closing brings you back".
-- **The title is small.** One or two words, about 17px and medium weight, centered in the top row beside a round back button. Never a huge headline: the user just pressed `Account` and knows where they are.
+- **The title is small.** One or two words, about 17px and medium weight, centered in the top row, with a round X on the left. Never a huge headline: the user just pressed `Account` and knows where they are.
 - The content starts right away: the photo or initial, then the grouped cards from [screens.md](screens.md).
 - The sheet is solid, one step lighter than the page behind it, and its cards are one step lighter again. Glass is for small floating parts.
 - A deeper screen replaces the content of the same sheet, from the side, with its own small title and a back button (A33). Going back shows the new value in the row that was pressed.

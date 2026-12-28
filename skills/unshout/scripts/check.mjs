@@ -141,7 +141,7 @@ function merge(results) {
 }
 
 const options = readOptions();
-const browser = await launch(await loadChromium());
+const browser = await launch(await loadChromium()).catch((error) => fail(`Could not start the browser: ${error.message}`));
 let findings;
 try {
   const results = await Promise.all(

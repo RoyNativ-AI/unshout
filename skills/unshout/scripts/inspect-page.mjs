@@ -216,14 +216,23 @@ export function inspectPage({ isPhone }) {
         return isVisible(button) && /^(close|dismiss|סגירה|סגור|[x×✕✖])(?![a-zא-ת])/i.test(name);
       });
       if (!close) continue;
+      const isSmall = dialog.getBoundingClientRect().height < innerHeight * 0.6 && !dialog.querySelector("input, textarea, select, [role='combobox']");
+      const isIcon = !/\p{L}{2}/u.test(close.innerText);
+      if (isPhone && isSmall && isIcon) add("warning", "A13", dialog, "A small popup needs no X, pressing outside or its own button closes it");
       const closeBox = close.getBoundingClientRect();
       const dialogBox = dialog.getBoundingClientRect();
-      if (closeBox.left + closeBox.width / 2 < dialogBox.left + dialogBox.width / 2) {
-        add("warning", "A13", close, "The close button is on the left, it belongs on the right");
+      if (closeBox.left + closeBox.width / 2 > dialogBox.left + dialogBox.width / 2) {
+        add("warning", "A13", close, "The close button is on the right, it belongs on the left");
       }
       if (!title) continue;
-      if (title.getBoundingClientRect().top < closeBox.bottom - 1) {
-        add("error", "A13", close, "The close button shares a row with the title, give it a row of its own above");
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const titleBox = range.getBoundingClientRect();
+      const isShared = titleBox.top < closeBox.bottom - 1;
+      const isCentered = Math.abs(titleBox.left + titleBox.width / 2 - (dialogBox.left + dialogBox.width / 2)) < 12;
+      const isQuiet = parseFloat(getComputedStyle(title).fontSize) <= 20;
+      if (isShared && !(isCentered && isQuiet)) {
+        add("error", "A13", title, "A title beside the close button should be small and centered, or move to the next row");
       }
     }
   }

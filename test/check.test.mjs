@@ -15,6 +15,7 @@ const run = (...args) =>
 const fixture = (name) => join(here, "fixtures", name);
 const check = async (name, ...args) => {
   const result = await run(fixture(name), "--json", ...args);
+  assert.ok(result.stdout, `nothing was printed, exit ${result.status}: ${result.stderr}`);
   assert.notEqual(result.status, 2, result.stderr);
   return { status: result.status, findings: JSON.parse(result.stdout).findings };
 };
@@ -97,9 +98,14 @@ describe("check.mjs", { concurrency: 3 }, () => {
     });
   }
 
-  test("a close button beside the title fails", async () => {
+  test("a small popup with an X is reported", async () => {
+    const { findings } = await check("small.html", "--widths", "375");
+    assert.ok(findings.some(({ rule, message }) => rule === "A13" && message.includes("small popup")));
+  });
+
+  test("a close button on the right, beside a large title, fails", async () => {
     const { findings } = await check("popup.html", "--click", "#open", "--widths", "1440");
-    assert.ok(findings.some(({ rule }) => rule === "A13"));
+    assert.equal(findings.filter(({ rule }) => rule === "A13").length, 2);
   });
 
   test("uneven buttons and small field text in a popup are reported", async () => {
