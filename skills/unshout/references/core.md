@@ -315,8 +315,8 @@ The logo has a short animation of its own. It is part of the design, not a decor
 - Build it as SVG with CSS. With reduced motion on, show the finished logo.
 - A logo that belongs to another company is never animated or changed (A24).
 
-## A35. Files are added by pressing and by dragging
-Both ways always work, and both look designed.
+## A35. Files are added by pressing, and on a computer also by dragging
+On a computer both ways always work, and both look designed. A phone has only pressing.
 - The whole area can be pressed, and opens the file picker. It works with a keyboard too.
 - **Before:** a calm area with an icon, a few words, and the allowed types and size.
 - **A file is over the page:** the area takes the accent color, so people see where to go.
@@ -324,7 +324,7 @@ Both ways always work, and both look designed.
 - **After:** each file is a row with a small picture or icon, its name, its size and a button to remove it. A thin line shows real progress.
 - **A problem:** say which file and why, such as `trip.mov is over 10 MB`. The good files are still added.
 - A file that lands beside the area does nothing. It never opens in the browser and replaces the page.
-- On a phone there is nothing to drag, so the words are only `Choose files`.
+- On a phone nobody drags a file, so the words are only `Choose files`. Pictures, videos and illustrations of a phone do not show dragging either.
 - Never show the browser's own file button.
 - To check: the script reports a visible browser file button. Drag a real file in, since no script can feel that.
 

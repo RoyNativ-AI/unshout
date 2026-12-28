@@ -11,7 +11,7 @@ A skill for your coding agent. It brings 37 rules, ready parts, and a checker th
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/before-after-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-dark.gif">
-  <img alt="Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is dragged in." src="docs/before-after-light.gif">
+  <img alt="Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added." src="docs/before-after-light.gif">
 </picture>
 
 ```
@@ -42,14 +42,19 @@ $ node skills/unshout/scripts/check.mjs examples/account-after.html
 
 ## The hidden parts are finished too
 
-![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file dropped on an upload area, and a delete sheet.](docs/parts.gif)
+![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file chosen for upload, and a delete sheet.](docs/parts.gif)
 
 Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
 
 - **Glass panels** that show the content behind them, and float a little away from the edges.
 - **Dates** from the last 5 minutes to an exact range with hours, not only "Last 30 days".
-- **File upload** by pressing and by dragging, with a clear state for each step.
+- **File upload** by pressing, and on a computer also by dragging, with a clear state for each step.
 - **Dropdowns, forms, sheets and errors** in the same language.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/upload-dark.gif">
+  <img alt="On a computer, a file is dragged over the upload area. The area lights up, says Drop to add, and the file joins the list." src="docs/upload-light.gif">
+</picture>
 
 They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/unshout/assets/example.html) to try them.
 
@@ -76,7 +81,7 @@ The skill also teaches the agent to explain a product with a small moving illust
 | Account and settings open over the app, with a small title | A huge headline makes a side trip feel like a new site |
 | Text in a button is always one line | Two lines look broken |
 | A time filter has minutes, days and exact dates | "Last 30 days" is not enough for live data |
-| Files are added by pressing and by dragging | People expect both |
+| Files are added by pressing, and on a computer also by dragging | People expect both, and a phone has nothing to drag |
 | The logo moves, with an idea from the product | It is part of the design |
 | Never a popup on top of a popup | People lose their place |
 | Cards in a group have the same number of text lines | One long card breaks the row |
