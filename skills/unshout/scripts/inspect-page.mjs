@@ -338,16 +338,19 @@ export function inspectPage({ isPhone }) {
   }
 
   function checkMotion() {
+    let isUnknown = false;
     const readRules = (sheet) => {
       try {
         return [...sheet.cssRules];
       } catch {
-        return []; // Sheets from other origins cannot be read.
+        // Sheets from other origins cannot be read, so nothing is claimed about them. Font services hold no animations.
+        if (!/fonts\.|typekit/.test(sheet.href ?? "")) isUnknown = true;
+        return [];
       }
     };
     const respectsSetting = [...document.styleSheets].flatMap(readRules).some((rule) => rule.cssText.includes("prefers-reduced-motion"));
     const moving = visible.filter((element) => getComputedStyle(element).animationName !== "none");
-    if (moving.length && !respectsSetting) add("warning", "A25", moving[0], "Animations ignore the reduced motion setting");
+    if (moving.length && !respectsSetting && !isUnknown) add("warning", "A25", moving[0], "Animations ignore the reduced motion setting");
   }
 
   function checkAccess() {
