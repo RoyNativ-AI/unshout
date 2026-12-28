@@ -1,18 +1,10 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img alt="Unshout" src="docs/logo-light.svg" height="56">
-</picture>
+<img alt="Unshout" src="docs/logo.gif" width="240">
 
 # Interfaces that look designed, not generated
 
 A skill for your coding agent. It brings 38 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/before-after-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-live-dark.png">
-  <img alt="Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added." src="docs/before-after-live-light.png">
-</picture>
+![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
 ```
 /plugin install unshout --marketplace RoyNativ-AI/unshout
@@ -56,7 +48,7 @@ $ node skills/unshout/scripts/check.mjs examples/account-after.html
 
 ## The hidden parts are finished too
 
-![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file chosen for upload, and a delete sheet.](docs/parts.png)
+![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file chosen for upload, and a delete sheet.](docs/parts.gif)
 
 Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
 
@@ -65,26 +57,17 @@ Most generated screens look fine until you press something. Here the parts behin
 - **File upload** by pressing, and on a computer also by dragging, with a clear state for each step.
 - **Dropdowns, forms, sheets and errors** in the same language.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/upload-dark.png">
-  <img alt="On a computer, a file is dragged over the upload area. The area lights up, says Drop to add, and the file joins the list." src="docs/upload-light.png">
-</picture>
+![On a computer, a file is dragged over the upload area. The area lights up, says Drop to add, and the file joins the list.](docs/upload.gif)
 
 They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/unshout/assets/example.html) to try them.
 
 ## Light and dark, always both
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
-  <img alt="Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode." src="docs/cover-light.png">
-</picture>
+![Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode.](docs/cover.png)
 
 ## Animations that explain the product
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/product-dark.png">
-  <img alt="A request to clean up a screen is typed. Four problems are marked on a small phone and fixed one by one." src="docs/product-light.png">
-</picture>
+![A request to clean up a screen is typed. Four problems are marked on a small phone and fixed one by one.](docs/product.gif)
 
 The skill also teaches the agent to explain a product with a small moving illustration of its interface, instead of stock art. Each one starts from an idea that belongs only to that product. This one shows what the skill itself does, and its source is in [motion.html](examples/motion.html).
 
