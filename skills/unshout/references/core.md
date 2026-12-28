@@ -34,6 +34,7 @@ Everything that floats above content is translucent glass: round buttons, capsul
 - A thin light edge, brighter at the top, defines the shape. No colored glow and no heavy shadow.
 - A glass panel floats a little away from the screen edges with large round corners, so content is seen around it and through it. A panel that fills the whole screen has nothing behind it, and looks like a plain white page.
 - Keep the dark layer behind an open panel light. If it is strong, the glass turns grey.
+- A popup that asks a question sits on calmer glass than a menu: less see-through and with less color. A strong button behind it must not glow through.
 - Rows, selected states and buttons on glass use see-through fills, not solid grey.
 - Content itself (text, lists, cards, form fields in the page) sits on solid surfaces, so it stays readable. Never stack glass on glass.
 - Text and icons on glass keep enough contrast over any content that scrolls behind them.
@@ -119,10 +120,11 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 In a popup or sheet, the X sits alone in the top row, on the right. The title, or the avatar and name, starts on the next row, never beside the X.
 - This keeps long titles from wrapping around the button.
 - The X never covers text and never scrolls away.
+- The one exception is a tall sheet with a back button, see A37. Its small centered title shares the row, since a one word title cannot wrap.
 - A short list of choices, such as an open dropdown, has a title on a phone but needs no X. Choosing or tapping outside closes it.
 
 ## A14. A phone screen has a menu button or an X, never both
-- A main screen has the menu button on the left. A focused screen, such as one chat, has an X on the right and no back arrow.
+- A main screen has the menu button on the left. A focused screen, such as one chat, has an X on the right and no back arrow. Settings and account screens are sheets and follow A37.
 - The logo appears only inside the open menu: logo on the left, X on the right.
 - No header bar and no line under it. Round buttons float, and the page fades out under them.
 - On desktop the logo is at the top left. Show the main destinations in a sidebar or a top row when there is room, and use the menu button only when there is not.
@@ -332,3 +334,15 @@ Most generated date filters stop at "Last 30 days". A real one covers the whole 
 - Month names, the first day of the week and the 24 hour clock follow the user's language. Days in the future are off when the data is in the past.
 - "Last 7 days" includes today. Say which time zone is used when people in different places read the same screen.
 - To check: the script warns about the browser's own date field. Choose one short period, one long one, and two exact dates.
+
+## A37. Settings and account open over the app, not as a page
+Account, settings, profile and similar side trips are a tall sheet that rises over the screen the user came from. They are not a page of their own.
+- A little of the app stays visible above the sheet, and the top corners are large and round. This says "you are still here, and closing brings you back".
+- **The title is small.** One or two words, about 17px and medium weight, centered in the top row beside a round back button. Never a huge headline: the user just pressed `Account` and knows where they are.
+- The content starts right away: the photo or initial, then the grouped cards from [screens.md](screens.md).
+- The sheet is solid, one step lighter than the page behind it, and its cards are one step lighter again. Glass is for small floating parts.
+- A deeper screen replaces the content of the same sheet, from the side, with its own small title and a back button (A33). Going back shows the new value in the row that was pressed.
+- Settings save on their own, so there is no `Save` button at the bottom. If a field needs checking first, the row says so.
+- On a wide screen it is a centered window with the same inside.
+- A large headline still fits a main screen, such as `Projects`, where it names the place.
+- To check: the script warns about a large `Account` or `Settings` headline on a phone.

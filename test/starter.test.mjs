@@ -29,6 +29,19 @@ describe("starter components", { concurrency: 3 }, () => {
     await page.mouse.up();
   };
 
+  test("a deeper screen opens in the same sheet and going back returns to its row", async () => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
+    await page.goto(new URL("../examples/account-after.html", import.meta.url).href);
+    await page.locator("[data-go=notifications]").click();
+    assert.equal(await page.locator("dialog[open]").count(), 1);
+    assert.ok(await page.locator("[data-screen=account]").isHidden());
+    await page.locator("#notification-list .switch").nth(2).click();
+    await page.locator("[data-screen=notifications] [data-go=account]").click();
+    assert.equal(await page.locator("#notifications-value").textContent(), "2 of 3");
+    assert.ok(await page.locator("[data-go=notifications]").evaluate((row) => row === document.activeElement));
+    await page.close();
+  });
+
   test("the dropdown works with the keyboard alone", async () => {
     const page = await open(1440);
     const trigger = page.locator("[data-select] .select-trigger");

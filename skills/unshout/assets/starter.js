@@ -1,6 +1,7 @@
 // Behavior for starter.css: dropdowns, sheets and menus. No dependencies.
 // <button data-open="id">   opens the <dialog id="id">
 // <button data-close>       closes the dialog it is in
+// <button data-go="name">   shows <section data-screen="name"> in the same sheet
 // <div data-select>         a dropdown, see the markup in example.html
 // <div data-range>          a time range, see the markup in example.html. It sends "rangechange" with { period, from, to }
 // <div data-upload>         files by pressing or dropping, see the markup in example.html
@@ -107,7 +108,31 @@ function setUpSelect(root) {
   addEventListener("scroll", (event) => !panel.contains(event.target) && panel.matches(":popover-open") && place(panel, trigger), true);
 }
 
+// Screens inside one sheet: a deeper screen replaces the current one, so no popup opens on a popup (A33).
+function setUpScreens(dialog) {
+  const screens = [...dialog.querySelectorAll("[data-screen]")];
+  if (screens.length < 2) return;
+  const show = (name) => screens.forEach((screen) => (screen.hidden = screen.dataset.screen !== name));
+  let opener = null;
+  dialog.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-go]");
+    if (!link) return;
+    const isBack = Boolean(link.closest(".screen-top"));
+    dialog.dataset.moved = isBack ? "back" : "in";
+    show(link.dataset.go);
+    dialog.scrollTop = 0;
+    if (isBack) opener?.focus();
+    else dialog.querySelector("[data-screen]:not([hidden]) .screen-top button")?.focus();
+    opener = isBack ? null : link;
+  });
+  dialog.addEventListener("close", () => {
+    delete dialog.dataset.moved;
+    show(screens[0].dataset.screen);
+  });
+}
+
 function setUpDialog(dialog) {
+  setUpScreens(dialog);
   dialog.addEventListener("click", (event) => {
     if (event.target.closest("[data-close]")) return dialog.close();
     if (event.target !== dialog) return;

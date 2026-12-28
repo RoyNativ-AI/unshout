@@ -201,6 +201,13 @@ export function inspectPage({ isPhone }) {
     if (covering) add("error", "A33", covering, "Two popups are open on top of each other, show one at a time");
   }
 
+  function checkSettingsTitle() {
+    if (!isPhone) return;
+    const SETTINGS = /^(my )?(account|settings|profile|preferences|account settings|חשבון|החשבון שלי|הגדרות|פרופיל)$/i;
+    const title = visible.find((element) => element.matches("h1, h2") && SETTINGS.test(element.innerText.trim()) && parseFloat(getComputedStyle(element).fontSize) >= 26);
+    if (title) add("warning", "A37", title, "Settings and account open as a sheet over the app, with a small title in the top row");
+  }
+
   function checkCloseButtons() {
     for (const dialog of visible.filter((element) => element.matches("dialog[open], [role='dialog'], [role='alertdialog']"))) {
       const title = [...dialog.querySelectorAll("h1, h2, h3, h4, h5, h6, [role='heading']")].find(isVisible);
@@ -559,6 +566,7 @@ export function inspectPage({ isPhone }) {
   checkSheets();
   checkStackedPopups();
   checkCloseButtons();
+  checkSettingsTitle();
   checkButtonSets();
   checkInputs();
   checkLogo();

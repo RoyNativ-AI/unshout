@@ -5,11 +5,13 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 36 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 37 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
-  <img alt="The same account screen before and after. Before: gradients, emoji and uneven cards. After: one calm form. The checker finds 27 errors before and none after." src="docs/before-after-light.png">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/before-after-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-dark.gif">
+  <img alt="Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is dragged in." src="docs/before-after-light.gif">
 </picture>
 
 ```
@@ -20,10 +22,10 @@ Then ask as usual: "design a settings page", "clean up this screen". The skill t
 
 ## What the checker says
 
-Both screens above are in [examples](examples), with the same details on each. The first one was written to show the usual habits. This is the result for each:
+The three pairs above are account, orders and files. They are real pages in [examples](examples), so you can open and press everything. The "before" pages were written to show the usual habits. This is the result for the account screen:
 
 ```
-$ node skills/unshout/scripts/check.mjs examples/before.html
+$ node skills/unshout/scripts/check.mjs examples/account-before.html
 error   A11  Gradient background
 error   A20  Long dash in the text, use a period, a comma or a regular hyphen
 error   A31  One button is left alone on the last line
@@ -34,7 +36,7 @@ error   C41  Colored stripe on the side
 ...
 27 errors, 6 warnings
 
-$ node skills/unshout/scripts/check.mjs examples/after.html
+$ node skills/unshout/scripts/check.mjs examples/account-after.html
 0 errors, 0 warnings
 ```
 
@@ -71,6 +73,7 @@ The skill also teaches the agent to explain a product with a small moving illust
 
 | Rule | Why |
 | --- | --- |
+| Account and settings open over the app, with a small title | A huge headline makes a side trip feel like a new site |
 | Text in a button is always one line | Two lines look broken |
 | A time filter has minutes, days and exact dates | "Last 30 days" is not enough for live data |
 | Files are added by pressing and by dragging | People expect both |

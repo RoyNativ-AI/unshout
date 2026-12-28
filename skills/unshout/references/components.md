@@ -20,6 +20,8 @@ Use the tokens by position, not by how light they look: `--bg` is the page, `--s
 ## Check every state
 - **Time range:** ready period, exact dates, one day, two months, days that are off, exact hours.
 - **File upload:** empty, file over the page, file over the area, added, uploading, failed, wrong type, too large.
+- **Tall sheet (settings, account):** first screen, deeper screen, going back, scrolled under the title, wide screen.
+- **Switch:** on, off, keyboard focus, saving failed and returned.
 - **Dropdown:** closed, open, hover, keyboard focus, selected, disabled, long list, long label, empty, loading.
 - **Form field:** empty, filled, focused, error with what to do next, disabled with a reason.
 - **Screen:** loading, empty, error, one item, many items, very long text.

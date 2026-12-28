@@ -57,6 +57,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("A31", "dropped"), "a lonely button was not reported");
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
     assert.ok(reported("C41", "stripe"), "a side stripe was not reported");
+    assert.ok(reported("A37", "page-title"), "a huge settings title was not reported");
     assert.ok(reported("C8", "hype"), "a hype word was not reported");
     assert.ok(reported("C53", "reveal"), "a hidden section was not reported");
     assert.ok(reported("C66", "amount"), "a badly aligned amount was not reported");
@@ -88,11 +89,13 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(!single.findings.some(({ rule }) => rule === "A33"));
   });
 
-  test("the before example fails and the after example is clean", async () => {
-    const [before, after] = await Promise.all([check("../../examples/before.html"), check("../../examples/after.html")]);
-    assert.ok(before.findings.length > 20);
-    assert.deepEqual(after.findings, []);
-  });
+  for (const name of ["account", "orders", "files"]) {
+    test(`the ${name} example fails before and is clean after`, async () => {
+      const [before, after] = await Promise.all([check(`../../examples/${name}-before.html`), check(`../../examples/${name}-after.html`)]);
+      assert.ok(before.findings.length > 20);
+      assert.deepEqual(after.findings, []);
+    });
+  }
 
   test("a close button beside the title fails", async () => {
     const { findings } = await check("popup.html", "--click", "#open", "--widths", "1440");

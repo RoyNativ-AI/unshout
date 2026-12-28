@@ -45,7 +45,7 @@ Measured from the account screen of an AI app on iPhone.
 - B28. A long value such as an ID goes under its label in small grey text, with only a copy icon at the end of the row.
 - B29. An action that stands alone, such as `Sign out`, is one row in its own card.
 - B30. The photo or initial is large and centered, with its edit button right under it.
-- B31. A screen opened deeper inside settings has a round back button on the left and a short centered title in the same row. The X rule in A13 is for closing, not for going back.
+- B31. Settings and account open as a tall sheet over the app, see A37. A screen opened deeper inside settings has a round back button on the left and a short centered title in the same row. The X rule in A13 is for closing, not for going back.
 - B32. Use a separate field with a border only when it stands alone, holds long text, or sits on a sign in screen. Never mix both styles in one form.
 
 ## Defaults

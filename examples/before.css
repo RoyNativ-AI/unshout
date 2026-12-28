@@ -1,11 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Account, before</title>
-<style>
 /* The same screen with the habits that make a page look generated. Kept on purpose, to show what the checker finds. */
 * { box-sizing: border-box; }
 body { margin: 0; background: #f8f7ff; color: #1e1b4b; font: 16px/1.5 Inter, system-ui, sans-serif; }
@@ -26,27 +18,13 @@ input { width: 100%; height: 36px; margin: 2px 0 8px; padding: 0 10px; border: 1
 .stats p { margin: 0; color: #a5a0c8; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { padding: 10px 18px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font: 700 14px system-ui; }
-</style>
-</head>
-<body>
-<header><strong class="logo">Acme</strong><button class="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></header>
-<main>
-<div class="hero">
-<p class="eyebrow">Account settings</p>
-<h1>Manage your account with ease 🚀</h1>
-<p>Everything you need — all in one place.</p>
-</div>
-<div class="card">
-<h3>👤 Profile Information</h3>
-<label for="name">Full name</label><input id="name" value="Dana Levi">
-<label for="email">Email</label><input id="email" value="dana@example.com">
-</div>
-<div class="stats">
-<div class="card"><h3>💳 Plan</h3><p>Free</p></div>
-<div class="card"><h3>👥 Team</h3><p>4 active members</p></div>
-<div class="card"><h3>🔔 Alerts</h3><p>On</p></div>
-</div>
-<div class="actions"><button>Save Changes</button><button>Upgrade Now</button><button>Learn More</button></div>
-</main>
-</body>
-</html>
+.wide { width: 100%; }
+select { width: 100%; height: 38px; margin-bottom: 4px; border: 1px solid #c4b5fd; border-radius: 8px; background: #fff; font-size: 14px; }
+.order { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+.pill { padding: 2px 8px; border-radius: 99px; background: #dcfce7; color: #22c55e; font-size: 11px; font-weight: 700; }
+.live { color: #22c55e; font-size: 12px; font-weight: 700; }
+.zone { padding: 22px 14px; border: 2px dashed #8b5cf6; border-radius: 16px; background: linear-gradient(135deg, #ede9fe, #fce7f3); text-align: center; font-size: 14px; }
+.zone h3 { margin: 6px 0; font-size: 18px; }
+.zone p { margin: 0 0 10px; color: #a5a0c8; }
+.zone input { height: auto; border: 0; font-size: 13px; }
+.bar { height: 8px; border-radius: 8px; background: linear-gradient(90deg, #8b5cf6, #ec4899); }
