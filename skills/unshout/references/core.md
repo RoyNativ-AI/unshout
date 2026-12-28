@@ -111,6 +111,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - Draw a simplified interface: grey lines for text, plain rounded shapes for cards and buttons, thin borders. No photos, no full app screens.
 - One animation tells one action, in 2 to 4 steps, starting from the user's first action and ending with the result.
 - Only the thing that matters gets the accent color or real words. Everything else stays grey.
+- Words and picture are one story. The text sits in one block beside the picture, each line appears at the moment its part is marked, and changes when that part changes. No loose sentence floating next to it.
 - Movement is calm and short, with a pause at the end so the result can be read. It may loop only while it is on screen.
 - Build it in code (SVG or CSS), so it stays sharp, light and matches the product's colors and font.
 - With reduced motion on, show the final frame as a still.
@@ -215,7 +216,7 @@ Motion is almost invisible: it shows that a tap was received or where something 
 - Done: the icon changes in place, such as copy to a check mark, and then changes back.
 
 **Headings**
-- In an app screen headings do not animate in. On iOS the large title only shrinks into the top bar while scrolling.
+- In an app screen headings do not animate in. The small title in the top row stays still while the content scrolls under it.
 - On a landing page the main heading may enter once: it rises 8px and fades in, with at most 0.08s between its lines. Only the first screen does this, never every section on scroll.
 - No typing effect, no letter by letter, no words that swap, no blur.
 
@@ -278,7 +279,7 @@ A dropdown, menu or settings list is not a bare column of words. Every row start
 
 ## A30. A headline fits on one line
 On a phone, the main heading is one line. If it wraps, make the words fewer before making the text smaller.
-- The title of an app screen is one or two words, such as `Settings`.
+- The title of an app screen is one or two words, such as `Settings`, and small (A37).
 - A landing page may use two lines only when each line is its own short sentence. Never three.
 - To check: the script warns when the main heading wraps at 320 or 375.
 
@@ -328,12 +329,19 @@ On a computer both ways always work, and both look designed. A phone has only pr
 - Never show the browser's own file button.
 - To check: the script reports a visible browser file button. Drag a real file in, since no script can feel that.
 
-## A36. A time filter has short periods, long periods and exact dates
-Most generated date filters stop at "Last 30 days". A real one covers the whole range:
-- **Short:** last 5 minutes, 15 minutes, hour, 24 hours. Needed for anything live, such as orders, messages, logs and errors.
-- **Days:** today, yesterday, last 7 days, last 30 days, this month.
+## A36. A time filter is short, and fits the data
+Most generated date filters either stop at "Last 30 days", or list every period there is. Show **four or five rows**: three or four ready periods that people really ask about on this screen, and `Between dates` as the last one.
+
+| Screen | Periods |
+|---|---|
+| Orders, sales, bookings | Last hour, Today, Last 7 days, This month |
+| Logs, errors, monitoring | Last 5 minutes, Last hour, Last 24 hours, Last 7 days |
+| Reports, money | This month, Last month, This year |
+
+- Two periods that give almost the same answer are one too many, such as `Today` beside `Last 24 hours`.
+- Everything that is not in the list is reached through `Between dates`, which has hours too.
 - **Between dates:** a calendar for the first and last day, with a start time and an end time.
-- Keep the periods that fit the data. A yearly report does not need 5 minutes, and a live screen does not start with 30 days.
+- Start on the period people check most, such as `Today` for orders. A live screen does not start with 30 days.
 - **It looks like the rest of the product:** the same panel, rows, buttons, font and accent color. Never the browser's own date field or an unstyled calendar from a library.
 - The calendar opens inside the same panel, with a way back (A33). On a phone all of it is a sheet from the bottom.
 - The closed button says exactly what is chosen, such as `Last hour` or `12 Dec to 19 Dec`.
@@ -350,8 +358,10 @@ Account, settings, profile and similar side trips are a tall sheet that rises ov
 - A deeper screen replaces the content of the same sheet, from the side, with its own small title and a back button (A33). Going back shows the new value in the row that was pressed.
 - Settings save on their own, so there is no `Save` button at the bottom. If a field needs checking first, the row says so.
 - On a wide screen it is a centered window with the same inside.
-- A large headline still fits a main screen, such as `Projects`, where it names the place.
-- To check: the script warns about a large `Account` or `Settings` headline on a phone.
+- **Main screens have a small title too.** `Orders` or `Files` sits centered in the top row, about 17px, between the menu button on the left and at most one action on the right. The content, such as the total or the list, is the biggest thing on the screen.
+- A main screen is not a popup, since there is nothing under it to go back to. A popup is for what opens from it: account, settings, one order, a filter.
+- Large headlines are for landing pages.
+- To check: the script warns about a large title on a phone screen that has a menu or back button, and about a large `Account` or `Settings`.
 
 ## A38. Everything starts on the same line
 In a screen or a popup, there is one start line. The parts that stretch, such as cards, fields, buttons and lists, set it, and everything else starts exactly there.

@@ -258,6 +258,21 @@ textarea {
 }
 
 /* Content fades out under controls that float at the top */
+.top-title {
+  position: fixed;
+  inset: 16px 76px auto; /* clear of a round button on each side */
+  z-index: 2;
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 44px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .top-fade {
   position: fixed;
   inset: 0 0 auto;

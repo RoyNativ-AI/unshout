@@ -206,6 +206,9 @@ export function inspectPage({ isPhone }) {
     const SETTINGS = /^(my )?(account|settings|profile|preferences|account settings|חשבון|החשבון שלי|הגדרות|פרופיל)$/i;
     const title = visible.find((element) => element.matches("h1, h2") && SETTINGS.test(element.innerText.trim()) && parseFloat(getComputedStyle(element).fontSize) >= 26);
     if (title) add("warning", "A37", title, "Settings and account open as a sheet over the app, with a small title in the top row");
+    const hasBar = visible.some((element) => element.matches("button, a, [role='button']") && element.getBoundingClientRect().top < 80 && /menu|back|תפריט|חזרה/i.test(element.getAttribute("aria-label") ?? ""));
+    const heading = visible.find((element) => element.matches("h1") && element.innerText.trim().split(/\s+/).length <= 2 && parseFloat(getComputedStyle(element).fontSize) >= 26);
+    if (hasBar && heading && heading !== title) add("warning", "A37", heading, "The title of an app screen is small and centered in the top row, large headlines are for landing pages");
   }
 
   function checkCloseButtons() {
@@ -562,6 +565,15 @@ export function inspectPage({ isPhone }) {
     }
   }
 
+  function checkPeriodList() {
+    const PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
+    const lists = new Map();
+    for (const row of visible.filter((element) => element.matches("button, [role='option'], [role='menuitem'], [role='menuitemradio'], li") && PERIOD.test(element.innerText.trim()))) {
+      if (!row.querySelector("button, [role='option']")) lists.set(row.parentElement, (lists.get(row.parentElement) ?? 0) + 1);
+    }
+    for (const [list, count] of lists) if (count > 5) add("warning", "A36", list, `${count} ready periods, keep the three or four that fit this screen and one for exact dates`);
+  }
+
   function checkDragOnPhone() {
     if (!matchMedia("(hover: none)").matches) return;
     const talksAboutDragging = /\b(drag|drop)\b[^.]*\b(files?|photos?|images?|pictures?|here)\b|\bdrag (and|&) drop\b|(גררו|גרור|לגרור)/i;
@@ -650,6 +662,7 @@ export function inspectPage({ isPhone }) {
   checkLonelyButtons();
   checkOneLineLabels();
   checkDragOnPhone();
+  checkPeriodList();
   checkFileButtons();
   checkDateFields();
   checkSideStripes();

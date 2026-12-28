@@ -21,6 +21,11 @@ const check = async (name, ...args) => {
 };
 
 describe("check.mjs", { concurrency: 3 }, () => {
+  test("a large title on an app screen is reported", async () => {
+    const { findings } = await check("large-title.html", "--widths", "375");
+    assert.ok(findings.some(({ rule, where }) => rule === "A37" && where.includes("h1")));
+  });
+
   test("a clean page passes with no findings", async () => {
     const { status, findings } = await check("good.html");
     assert.deepEqual(findings, []);
@@ -59,6 +64,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
     assert.ok(reported("C41", "stripe"), "a side stripe was not reported");
     assert.ok(reported("A37", "page-title"), "a huge settings title was not reported");
+    assert.ok(reported("A36", "periods"), "a long list of periods was not reported");
     assert.ok(reported("A35", "drag-words"), "dragging on a phone was not reported");
     assert.ok(reported("A38", "off-line"), "a text beside the start line was not reported");
     assert.ok(reported("C8", "hype"), "a hype word was not reported");

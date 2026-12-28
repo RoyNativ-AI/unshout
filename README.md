@@ -53,7 +53,7 @@ $ node skills/unshout/scripts/check.mjs examples/account-after.html
 Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
 
 - **Glass panels** that show the content behind them, and float a little away from the edges.
-- **Dates** from the last 5 minutes to an exact range with hours, not only "Last 30 days".
+- **Dates:** a few periods that fit the screen, and an exact range with hours in the same panel.
 - **File upload:** a plus button with camera, photos and files on a phone, and an area that takes dragged files on a computer.
 - **Dropdowns, forms, sheets and errors** in the same language.
 
@@ -67,7 +67,7 @@ They are plain CSS and JavaScript with no dependencies. They work with a keyboar
 
 ## Animations that explain the product
 
-![A request to clean up a screen is typed. Four problems are marked on a small phone and fixed one by one.](docs/product.gif)
+![A request to clean up a screen is typed. Four problems are marked on a small phone and listed beside it. Each one is fixed, and its line changes to the result.](docs/product.gif)
 
 The skill also teaches the agent to explain a product with a small moving illustration of its interface, instead of stock art. Each one starts from an idea that belongs only to that product. This one shows what the skill itself does, and its source is in [motion.html](examples/motion.html).
 
@@ -75,7 +75,8 @@ The skill also teaches the agent to explain a product with a small moving illust
 
 | Rule | Why |
 | --- | --- |
-| Account and settings open over the app, with a small title | A huge headline makes a side trip feel like a new site |
+| Screen titles are small and sit in the top row | The content should be the biggest thing on the screen |
+| Account and settings open over the app, not as a page | A side trip should not feel like a new site |
 | Titles, cards and buttons start on one line | A few pixels to the side already look careless |
 | Text in a button is always one line | Two lines look broken |
 | A time filter has minutes, days and exact dates | "Last 30 days" is not enough for live data |

@@ -15,18 +15,22 @@
 An example of rule A12, an animation that explains a product. Here the product is this skill.
 1. What only this product does: it opens the screen in a browser, marks what is wrong, and fixes it.
 2. The user's first action: asking for a cleaner screen.
-3. The result: the same screen, calm, with nothing left to fix.
-4. The swap test: the marks are real rules (A6, A11, A5, A31), so it would not fit another product.
+3. The result: the same screen, calm. The request itself grows into the list of what was found, and every line turns into what it became.
+4. The swap test: the marks are real rules (A6, A37, A5, A31), so it would not fit another product.
 -->
 <style>
 :root { --accent: #4865cc; --loud: #a78bfa; --shape: #c9c9cf; }
 @media (prefers-color-scheme: dark) { :root { --accent: #7f9cf0; --loud: #7c5fd3; --shape: #4a4a52; } }
 body { display: grid; place-items: center; min-height: 100dvh; }
-.scene { display: flex; align-items: center; justify-content: center; gap: 88px; padding: 24px; }
-.talk { display: grid; gap: 20px; width: 260px; }
-.ask { justify-self: start; padding: 12px 18px; border-radius: 22px; background: var(--surface); font-size: 18px; white-space: nowrap; }
-.status { position: relative; height: 28px; padding-inline-start: 18px; font-size: 18px; color: var(--quiet); }
-.status span { position: absolute; opacity: 0; white-space: nowrap; }
+.scene { display: flex; align-items: center; justify-content: center; gap: 72px; padding: 24px; }
+.talk { width: 264px; height: 220px; }
+.note { position: relative; height: 52px; overflow: hidden; border-radius: 24px; background: var(--surface); font-size: 18px; white-space: nowrap; }
+.ask { padding-inline: 20px; font-weight: 500; line-height: 52px; }
+.line { position: absolute; inset-inline: 20px; height: 38px; line-height: 38px; }
+.line span { position: absolute; inset-inline-start: 28px; opacity: 0; }
+.line .problem { color: var(--quiet); }
+.line i { position: absolute; top: 14px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); opacity: 0; }
+.line svg { position: absolute; top: 11px; left: -1px; opacity: 0; color: var(--accent); }
 .phone { position: relative; width: 228px; height: 408px; overflow: hidden; border: 1px solid var(--line); border-radius: 36px; background: var(--bg); }
 .phone i { position: absolute; display: block; }
 .card { overflow: hidden; background: var(--surface); }
@@ -38,15 +42,15 @@ body { display: grid; place-items: center; min-height: 100dvh; }
 </style>
 </head>
 <body>
-<div class="scene" role="img" aria-label="Someone asks to clean up a screen. The skill marks four problems on it and fixes them one by one.">
-<div class="talk" aria-hidden="true"><div class="ask"></div><div class="status"></div></div>
+<div class="scene" role="img" aria-label="Someone asks to clean up a screen. Four problems are marked on it and listed beside it. Each one is fixed, and its line changes to the result.">
+<div class="talk" aria-hidden="true"><div class="note"><div class="ask"></div></div></div>
 <div class="phone" aria-hidden="true"></div>
 </div>
 <script type="module">
-const TOTAL = 9000;
+const TOTAL = 10500;
 const SPRING = getComputedStyle(document.documentElement).getPropertyValue("--spring");
 const MOVE = 600;
-const FIXES = { menu: 3900, title: 4700, cards: 5500, buttons: 6300 };
+const FIXES = { menu: 4700, title: 5600, cards: 6500, buttons: 7400 };
 const phone = document.querySelector(".phone");
 
 const add = (parent, className = "", style = {}) => {
@@ -75,12 +79,12 @@ const line = { backgroundColor: "var(--text)" };
 track(add(phone, "", line), box(20, 24, 22, 2.5, 2), [[FIXES.menu, box(20, 27, 22, 2.5, 2)]]);
 track(add(phone, "", line), box(20, 31, 22, 2.5, 2), [[FIXES.menu, box(20, 34, 14, 2.5, 2)]]);
 track(add(phone, "", line), box(20, 38, 22, 2.5, 2), [[FIXES.menu, box(20, 34, 14, 2.5, 2, { opacity: 0 })]]);
-track(add(phone), box(16, 58, 196, 78, 14, { backgroundColor: "var(--loud)" }), [[FIXES.title, box(20, 66, 96, 18, 6, { backgroundColor: "var(--text)" })]]);
+track(add(phone), box(16, 58, 196, 78, 14, { backgroundColor: "var(--loud)" }), [[FIXES.title, box(80, 27, 68, 9.5, 5, { backgroundColor: "var(--text)" })]]);
 const before = [[16, 62], [84, 104], [152, 48]];
 before.forEach(([left, height], index) => {
   const radius = ["18px 18px 0 0", "0", "0 0 18px 18px"][index];
   const card = add(phone, "card");
-  track(card, box(left, 150, 60, height, 0, { borderRadius: "10px" }), [[FIXES.cards + index * 70, box(16, 108 + index * 47, 196, 46, 0, { borderRadius: radius })]]);
+  track(card, box(left, 150, 60, height, 0, { borderRadius: "10px" }), [[FIXES.cards + index * 70, box(16, 66 + index * 47, 196, 46, 0, { borderRadius: radius })]]);
   track(add(card), box(10, 10, 20, 20, 6, { backgroundColor: "var(--loud)" }), [[FIXES.cards + index * 70, box(16, 16, 14, 14, 7, { backgroundColor: "var(--shape)" })]]);
   track(add(card), box(10, 38, [30, 40, 26][index], 7, 4, { backgroundColor: "var(--shape)" }), [[FIXES.cards + index * 70, box(42, 19.5, [58, 82, 70][index], 7, 4)]]);
 });
@@ -90,7 +94,7 @@ track(add(phone), box(116, 270, 96, 34, 10, loud), [[FIXES.buttons, { opacity: 0
 track(add(phone), box(16, 312, 70, 34, 10, loud), [[FIXES.buttons, { opacity: 0 }, 300]]);
 
 // The check passes over the screen and marks each problem
-const SCAN = { start: 2300, length: 1200 };
+const SCAN = { start: 2100, length: 1900 };
 const scan = add(phone, "scan");
 scan.animate([
   { top: "0px", opacity: 0, offset: 0 },
@@ -114,16 +118,30 @@ const ask = document.querySelector(".ask");
   span.textContent = letter;
   track(span, { opacity: 0 }, [[500 + index * 60, { opacity: 1 }, 30]]);
 });
-const status = document.querySelector(".status");
-const say = (text, from, to) => {
-  const span = status.appendChild(document.createElement("span"));
-  span.textContent = text;
-  const fade = to ? Math.min(120, (to - from) / 3) : 300;
-  track(span, { opacity: 0 }, [[from, { opacity: 1 }, fade], ...(to ? [[to - fade, { opacity: 0 }, fade]] : [])]);
-};
-say("Opening it in a browser", 1900, found[0]);
-const counts = [...found.map((time, index) => [time, index + 1]), ...Object.values(FIXES).map((time, index) => [time, 3 - index])];
-counts.forEach(([time, count], index) => say(count ? `${count} to fix` : "Nothing left to fix", time, counts[index + 1]?.[0]));
+
+// The request grows by one line for each mark, and the line changes together with the screen
+const note = document.querySelector(".note");
+const LINES = [["Heavy menu icon", "Light menu icon"], ["Loud header", "Small title"], ["Uneven cards", "One list"], ["Too many buttons", "One button"]];
+const HEAD = 52;
+const ROW = 38;
+const END = 14;
+const fixTimes = Object.values(FIXES);
+LINES.forEach(([problem, result], index) => {
+  const row = note.appendChild(document.createElement("div"));
+  row.className = "line";
+  row.style.top = `${HEAD + index * ROW}px`;
+  row.innerHTML = '<i></i><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg><span class="problem"></span><span class="result"></span>';
+  const [dot, check, before, after] = row.children;
+  before.textContent = problem;
+  after.textContent = result;
+  const [seen, fixed] = [found[index], fixTimes[index]];
+  track(dot, { opacity: 0, scale: 0.4 }, [[seen, { opacity: 1, scale: 1 }, 400], [fixed, { opacity: 0, scale: 0.4 }, 200]]);
+  track(before, { opacity: 0, translate: "0 6px" }, [[seen, { opacity: 1, translate: "0 0" }, 400], [fixed, { opacity: 0, translate: "0 -8px" }, 200]]);
+  track(check, { opacity: 0, scale: 0.4 }, [[fixed + 150, { opacity: 1, scale: 1 }, 450]]);
+  track(after, { opacity: 0, translate: "0 8px" }, [[fixed + 150, { opacity: 1, translate: "0 0" }, 450]]);
+});
+// Two marks can come closer together than one move, so each move ends where the next one starts.
+track(note, { height: `${HEAD}px` }, found.map((time, index) => [time, { height: `${HEAD + (index + 1) * ROW + END}px` }, Math.min(400, (found[index + 1] ?? Infinity) - time)]));
 
 // Fade between rounds
 document.querySelector(".scene").animate([{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.03 }, { opacity: 1, offset: 0.97 }, { opacity: 0, offset: 1 }], { duration: TOTAL, iterations: Infinity });

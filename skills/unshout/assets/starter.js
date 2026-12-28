@@ -171,6 +171,7 @@ function setUpDialog(dialog) {
 const dayOf = (date, move = 0) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + move);
 const endOf = (day) => new Date(dayOf(day, 1) - 1);
 
+// Show four or five rows that fit the data (A36). Any length works as a value.
 // A period that ends now, such as "5m", "1h" or "7d" (days include today), or a named one.
 function periodOf(name, now = new Date()) {
   if (name === "today") return { from: dayOf(now), to: now };
