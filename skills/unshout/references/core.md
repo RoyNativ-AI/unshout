@@ -324,7 +324,7 @@ On a computer both ways always work, and both look designed. A phone has only pr
 - **After:** each file is a row with a small picture or icon, its name, its size and a button to remove it. A thin line shows real progress.
 - **A problem:** say which file and why, such as `trip.mov is over 10 MB`. The good files are still added.
 - A file that lands beside the area does nothing. It never opens in the browser and replaces the page.
-- On a phone nobody drags a file, so the words are only `Choose files`. Pictures, videos and illustrations of a phone do not show dragging either.
+- On a phone nobody drags a file, so the area is replaced by a plus button (A39). Pictures, videos and illustrations of a phone do not show dragging either.
 - Never show the browser's own file button.
 - To check: the script reports a visible browser file button. Drag a real file in, since no script can feel that.
 
@@ -364,3 +364,14 @@ In a screen or a popup, there is one start line. The parts that stretch, such as
 - What is centered on purpose, such as a photo or a short title in the top row, is centered to the whole panel.
 - In Hebrew the start line is on the right.
 - To check: the script reports text that starts a little beside the card above or below it. Then put a ruler on the start line and look at the icons.
+
+## A39. On a phone, a plus button adds files
+A round plus button opens a small glass menu with the places a file can come from: `Camera`, `Photos` and `Files`.
+- Each row is a thin icon in a soft circle and one word. No descriptions, no title and no X (A13).
+- The menu grows out of the button and stays next to it. It is not a sheet from the bottom.
+- Only sources that work here. No `Camera` when pictures are not accepted, and nothing that belongs to another product, such as plugins.
+- One source left means no menu: the button opens it right away. That is also the case on a computer, where dragging works too (A35).
+- The plus is on the start side inside a message field, or at the top of a list of files. It is called `Add files` for screen readers.
+- After choosing, the menu closes and the file shows as a row with its name, size and a remove button.
+- **Native app:** use the system's camera, photo picker and file picker behind the three rows. **Website on an iPhone:** the browser may show its own small choice after `Photos`, and that cannot be styled.
+- To check: the script warns when a phone screen talks about dragging. Press all three rows on a real phone.

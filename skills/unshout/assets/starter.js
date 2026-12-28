@@ -5,10 +5,12 @@
 // <div data-select>         a dropdown, see the markup in example.html
 // <div data-range>          a time range, see the markup in example.html. It sends "rangechange" with { period, from, to }
 // <div data-upload>         files by pressing or dropping, see the markup in example.html
+//   <button data-add> inside it opens a small menu with Camera, Photos and Files. On a computer it opens the file picker.
 //   The files stay in the input, so a normal form sends them. To upload right away, listen on the element:
 //   upload.addEventListener("filesadded", ({ detail }) => detail.forEach(({ file, progress, done, fail }) => ...))
 
 const PHONE = matchMedia("(max-width: 767px)");
+const HAS_MOUSE = matchMedia("(hover: hover)");
 const GAP = 8;
 const EDGE = 12;
 const PANEL_INSET = 19; // border, panel padding and option padding
@@ -348,6 +350,65 @@ function isAccepted(file, accept) {
   return kinds.some((kind) => (kind.startsWith(".") ? name.endsWith(kind) : kind.endsWith("/*") ? type.startsWith(kind.slice(0, -1)) : type === kind));
 }
 
+const MEDIA = /^(image|video)\/|^\.(jpe?g|png|webp|gif|heic|avif|mp4|mov)$/i;
+
+// The plus button. It returns nothing: chosen files go to add().
+function setUpAddMenu(root, input, add) {
+  const trigger = root.querySelector("[data-add]");
+  const menu = root.querySelector(".add-menu");
+  if (!trigger || !menu) return;
+  const kinds = input.accept.split(",").map((kind) => kind.trim()).filter(Boolean);
+  const media = kinds.length ? kinds.filter((kind) => MEDIA.test(kind)) : ["image/*", "video/*"];
+  const others = kinds.filter((kind) => !MEDIA.test(kind));
+  const accepts = { camera: media.includes("image/*") ? "image/*" : media.join(), photos: media.join(), files: others.join() || input.accept };
+  const items = [...menu.querySelectorAll("[data-source]")];
+  for (const item of items) item.hidden = item.dataset.source !== "files" && !media.length;
+
+  // Its own picker, so choosing here never replaces the files that were already added.
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.hidden = true;
+  picker.addEventListener("change", () => {
+    add([...picker.files]);
+    picker.value = "";
+  });
+  root.append(picker);
+
+  trigger.popoverTargetElement = menu;
+  trigger.setAttribute("aria-haspopup", "menu");
+  menu.addEventListener("beforetoggle", (event) => {
+    if (event.newState !== "open") return;
+    if (HAS_MOUSE.matches || !media.length) {
+      event.preventDefault(); // a computer has one place to choose from, so there is no menu
+      input.click();
+      return;
+    }
+    const box = trigger.getBoundingClientRect();
+    const isBelow = box.top < innerHeight / 2;
+    const isAtEnd = box.left + box.width / 2 > innerWidth / 2;
+    menu.style.inset = `${isBelow ? `${box.bottom + GAP}px` : "auto"} ${isAtEnd ? `${document.documentElement.clientWidth - box.right}px` : "auto"} ${isBelow ? "auto" : `${innerHeight - box.top + GAP}px`} ${isAtEnd ? "auto" : `${box.left}px`}`;
+    menu.style.transformOrigin = `${isAtEnd ? "calc(100% - 22px)" : "22px"} ${isBelow ? "-22px" : "calc(100% + 22px)"}`;
+  });
+  menu.addEventListener("click", (event) => {
+    const source = event.target.closest("[data-source]")?.dataset.source;
+    if (!source) return;
+    menu.hidePopover();
+    picker.accept = accepts[source];
+    picker.multiple = input.multiple && source !== "camera";
+    picker.toggleAttribute("capture", source === "camera");
+    picker.click();
+  });
+  menu.addEventListener("keydown", (event) => {
+    const shown = items.filter((item) => !item.hidden);
+    const now = shown.indexOf(document.activeElement);
+    const target = { ArrowDown: now + 1, ArrowUp: now < 0 ? shown.length - 1 : now - 1, Home: 0, End: shown.length - 1 }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    shown[(target + shown.length) % shown.length].focus();
+  });
+  menu.addEventListener("toggle", (event) => event.newState === "open" && items.find((item) => !item.hidden).focus({ focusVisible: trigger.matches(":focus-visible") }));
+}
+
 function setUpUpload(root) {
   const input = root.querySelector("input[type=file]");
   const list = root.querySelector(".files");
@@ -387,7 +448,7 @@ function setUpUpload(root) {
       row.remove();
       save();
       say(`${file.name} removed`);
-      input.focus({ focusVisible: false });
+      (input.closest(".drop")?.offsetParent ? input : (root.querySelector("[data-add]") ?? input)).focus({ focusVisible: false });
       root.dispatchEvent(new CustomEvent("fileremoved", { detail: file }));
     });
     list.append(row);
@@ -431,6 +492,7 @@ function setUpUpload(root) {
   };
 
   input.addEventListener("change", () => add([...input.files]));
+  setUpAddMenu(root, input, add);
 
   const hasFiles = (event) => event.dataTransfer?.types.includes("Files") && !input.disabled;
   const stop = () => delete root.dataset.drag;

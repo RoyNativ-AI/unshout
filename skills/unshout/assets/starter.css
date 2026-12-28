@@ -703,8 +703,94 @@ textarea {
   display: inline;
 }
 
-/* A phone has nothing to drag, so it does not mention it. */
+/* The plus button, and the small menu it opens */
+.add {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload:has(.drop) .add {
+  display: none;
+}
+
+.add-menu {
+  position: fixed;
+  width: 232px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 32px;
+  color: var(--text);
+  opacity: 0;
+  scale: 0.3;
+  transition: scale 0.5s var(--spring), opacity 0.2s ease-out, display 0.5s allow-discrete, overlay 0.5s allow-discrete;
+}
+
+.add-menu:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .add-menu:popover-open {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.add-menu button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.add-menu button[hidden] {
+  display: none;
+}
+
+.add-menu button:active {
+  background: var(--glass-fill);
+}
+
+.add-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--glass-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-menu {
+    scale: 1;
+    transition: none;
+  }
+}
+
+/* A phone has nothing to drag: the plus button takes the place of the area. */
 @media (hover: none) {
+  .upload:has(.add) .drop {
+    display: none;
+  }
+
+  .upload:has(.drop) .add {
+    display: flex;
+  }
+
   .with-mouse {
     display: none;
   }

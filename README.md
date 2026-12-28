@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 38 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 39 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -48,13 +48,13 @@ $ node skills/unshout/scripts/check.mjs examples/account-after.html
 
 ## The hidden parts are finished too
 
-![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file chosen for upload, and a delete sheet.](docs/parts.gif)
+![The ready parts in motion, in light and dark mode: a glass menu, a date range, a plus button that adds a file, and a delete sheet.](docs/parts.gif)
 
 Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
 
 - **Glass panels** that show the content behind them, and float a little away from the edges.
 - **Dates** from the last 5 minutes to an exact range with hours, not only "Last 30 days".
-- **File upload** by pressing, and on a computer also by dragging, with a clear state for each step.
+- **File upload:** a plus button with camera, photos and files on a phone, and an area that takes dragged files on a computer.
 - **Dropdowns, forms, sheets and errors** in the same language.
 
 ![On a computer, a file is dragged over the upload area. The area lights up, says Drop to add, and the file joins the list.](docs/upload.gif)

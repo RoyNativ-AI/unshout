@@ -562,6 +562,14 @@ export function inspectPage({ isPhone }) {
     }
   }
 
+  function checkDragOnPhone() {
+    if (!matchMedia("(hover: none)").matches) return;
+    const talksAboutDragging = /\b(drag|drop)\b[^.]*\b(files?|photos?|images?|pictures?|here)\b|\bdrag (and|&) drop\b|(גררו|גרור|לגרור)/i;
+    for (const element of visible) {
+      if (talksAboutDragging.test(ownText(element))) add("warning", "A35", element, "Talks about dragging on a phone, where a file is only chosen");
+    }
+  }
+
   function checkOneLineLabels() {
     const looksLikeButton = (link) => {
       const { display, borderTopWidth, backgroundColor } = getComputedStyle(link);
@@ -641,6 +649,7 @@ export function inspectPage({ isPhone }) {
   checkHeadline();
   checkLonelyButtons();
   checkOneLineLabels();
+  checkDragOnPhone();
   checkFileButtons();
   checkDateFields();
   checkSideStripes();

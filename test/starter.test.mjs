@@ -178,6 +178,45 @@ describe("starter components", { concurrency: 3 }, () => {
     assert.equal(await page.locator("#upload-note").textContent(), "huge.pdf is over 10 MB");
   });
 
+  test("on a phone the plus button offers camera, photos and files", async () => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
+    await page.goto(example);
+    assert.ok(await page.locator(".drop").isHidden());
+    const pick = async (source, file) => {
+      await page.locator("[data-add]").click();
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator(`[data-source=${source}]`).click()]);
+      const { accept, capture } = await chooser.element().evaluate((input) => ({ accept: input.accept, capture: input.hasAttribute("capture") }));
+      await chooser.setFiles(file);
+      assert.equal(await page.locator(".add-menu:popover-open").count(), 0);
+      return { accept, capture };
+    };
+    const picture = { name: "photo.png", mimeType: "image/png", buffer: Buffer.alloc(100) };
+    assert.deepEqual(await pick("camera", picture), { accept: "image/*", capture: true });
+    assert.deepEqual(await pick("photos", { ...picture, name: "other.png" }), { accept: "image/*", capture: false });
+    assert.deepEqual(await pick("files", pdf("trip.pdf")), { accept: ".pdf", capture: false });
+    assert.deepEqual(await names(page), ["photo.png", "other.png", "trip.pdf"]);
+    await page.getByLabel("Remove trip.pdf").click();
+    assert.ok(await page.locator("[data-add]").evaluate((button) => button === document.activeElement));
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement.dataset.source === "camera");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.source), "photos");
+    await page.keyboard.press("Escape");
+    assert.ok(await page.locator("[data-add]").evaluate((button) => button === document.activeElement));
+    await page.close();
+  });
+
+  test("on a computer a plus button opens the file picker without a menu", async () => {
+    const page = await open(1440);
+    await page.locator(".drop").evaluate((area) => (area.style.display = "none"));
+    await page.locator(".add").evaluate((row) => (row.style.display = "flex"));
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator("[data-add]").click()]);
+    await chooser.setFiles(pdf("one.pdf"));
+    assert.equal(await page.locator(".add-menu:popover-open").count(), 0);
+    assert.deepEqual(await names(page), ["one.pdf"]);
+    await page.close();
+  });
+
   test("files can be dropped, and a miss does nothing", async () => {
     const page = await open(1440);
     assert.ok(await dragOver(page, "h1"), "the browser would open the file");

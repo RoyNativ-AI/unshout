@@ -19,6 +19,7 @@ Use the tokens by position, not by how light they look: `--bg` is the page, `--s
 
 ## Check every state
 - **Time range:** ready period, exact dates, one day, two months, days that are off, exact hours.
+- **Plus button:** closed, menu open, row pressed, a source that is missing.
 - **File upload:** empty, file over the page, file over the area, added, uploading, failed, wrong type, too large.
 - **Tall sheet (settings, account):** first screen, deeper screen, going back, scrolled under the title, wide screen.
 - **Switch:** on, off, keyboard focus, saving failed and returned.
