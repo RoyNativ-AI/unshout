@@ -56,6 +56,8 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("A30", "long"), "a wrapping headline was not reported");
     assert.ok(reported("A31", "dropped"), "a lonely button was not reported");
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
+    assert.ok(reported("A36", "date"), "a browser date field was not reported");
+    assert.ok(reported("A35", "file"), "a plain file button was not reported");
     assert.ok(reported("A32", "cut"), "a cut off button was not reported");
     assert.equal(status, 1);
   });

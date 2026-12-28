@@ -15,7 +15,7 @@ Never leave the browser's default menu next to designed components.
 Every screen and component works at phone width. No sideways scroll, no cut content, no tiny tap targets.
 
 ## A3. On a phone, popups open from the bottom
-Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs.
+Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs. A menu is different, it grows out of the button that opened it.
 
 ## A4. One component, used everywhere
 Before building a component, search the project for one that does the job, then use or extend it.
@@ -32,6 +32,9 @@ Two horizontal lines, the lower one shorter.
 Everything that floats above content is translucent glass: round buttons, capsules, the floating chat input, the bottom bar, menus and sheets.
 - The content behind shows through blurred, so the layer feels like it sits above the page.
 - A thin light edge, brighter at the top, defines the shape. No colored glow and no heavy shadow.
+- A glass panel floats a little away from the screen edges with large round corners, so content is seen around it and through it. A panel that fills the whole screen has nothing behind it, and looks like a plain white page.
+- Keep the dark layer behind an open panel light. If it is strong, the glass turns grey.
+- Rows, selected states and buttons on glass use see-through fills, not solid grey.
 - Content itself (text, lists, cards, form fields in the page) sits on solid surfaces, so it stays readable. Never stack glass on glass.
 - Text and icons on glass keep enough contrast over any content that scrolls behind them.
 - Native apps follow A8. On the web use `backdrop-filter` blur with a tinted translucent fill.
@@ -293,3 +296,39 @@ Only one popup, sheet or side menu is open at a time.
 - **After an action:** the popup closes and a short message appears on the page.
 - A welcome message, a cookie notice and an offer never appear together. Show the one that matters, and keep the others for later.
 - To check: the script reports two popups open at once. Open every button inside a popup to be sure.
+
+## A34. The logo moves
+The logo has a short animation of its own. It is part of the design, not a decoration added at the end.
+- **The idea comes from the product.** The shapes of the logo do what the product does. In the logo of this skill, three lines become two. If the same move would fit any logo, such as a spin, a bounce or a shine, find a better one.
+- **When:** once when it first appears, for less than one second, and again when the pointer is over it. It never loops inside a product. In a README or a video it may repeat after a rest of several seconds.
+- It ends as the exact official logo, still and in place. The accent color of A23 arrives with the movement.
+- While something long is loading, the logo may do the waiting instead of a spinner.
+- Move only the simple shapes. The name stays still, so it can be read.
+- Build it as SVG with CSS. With reduced motion on, show the finished logo.
+- A logo that belongs to another company is never animated or changed (A24).
+
+## A35. Files are added by pressing and by dragging
+Both ways always work, and both look designed.
+- The whole area can be pressed, and opens the file picker. It works with a keyboard too.
+- **Before:** a calm area with an icon, a few words, and the allowed types and size.
+- **A file is over the page:** the area takes the accent color, so people see where to go.
+- **A file is over the area:** a solid border, a light tint, the icon rises a little, and the words change to `Drop to add`.
+- **After:** each file is a row with a small picture or icon, its name, its size and a button to remove it. A thin line shows real progress.
+- **A problem:** say which file and why, such as `trip.mov is over 10 MB`. The good files are still added.
+- A file that lands beside the area does nothing. It never opens in the browser and replaces the page.
+- On a phone there is nothing to drag, so the words are only `Choose files`.
+- Never show the browser's own file button.
+- To check: the script reports a visible browser file button. Drag a real file in, since no script can feel that.
+
+## A36. A time filter has short periods, long periods and exact dates
+Most generated date filters stop at "Last 30 days". A real one covers the whole range:
+- **Short:** last 5 minutes, 15 minutes, hour, 24 hours. Needed for anything live, such as orders, messages, logs and errors.
+- **Days:** today, yesterday, last 7 days, last 30 days, this month.
+- **Between dates:** a calendar for the first and last day, with a start time and an end time.
+- Keep the periods that fit the data. A yearly report does not need 5 minutes, and a live screen does not start with 30 days.
+- **It looks like the rest of the product:** the same panel, rows, buttons, font and accent color. Never the browser's own date field or an unstyled calendar from a library.
+- The calendar opens inside the same panel, with a way back (A33). On a phone all of it is a sheet from the bottom.
+- The closed button says exactly what is chosen, such as `Last hour` or `12 Dec to 19 Dec`.
+- Month names, the first day of the week and the 24 hour clock follow the user's language. Days in the future are off when the data is in the past.
+- "Last 7 days" includes today. Say which time zone is used when people in different places read the same screen.
+- To check: the script warns about the browser's own date field. Choose one short period, one long one, and two exact dates.

@@ -181,6 +181,7 @@ export function inspectPage({ isPhone }) {
   function checkSheets() {
     if (!isPhone) return;
     for (const dialog of visible.filter((element) => element.matches("dialog[open], [role='dialog'], [role='alertdialog']"))) {
+      if (dialog.querySelector("nav")) continue; // a menu grows from its button
       const box = dialog.getBoundingClientRect();
       if (Math.abs(box.bottom - innerHeight) > 24) {
         add("error", "A3", dialog, "On a phone this popup should open from the bottom of the screen");
@@ -375,7 +376,7 @@ export function inspectPage({ isPhone }) {
       const { width, height } = svg.getBoundingClientRect();
       return width <= 32 && height <= 32 && svg.viewBox.baseVal?.width > 0;
     };
-    const icons = visible.filter((element) => element.localName === "svg" && isIcon(element));
+    const icons = visible.filter((element) => element.localName === "svg" && isIcon(element) && !element.closest("[class*='logo' i]"));
     const drawing = (svg) => {
       const lines = [...svg.querySelectorAll("path, line, polyline, circle, rect")].map((shape) => getComputedStyle(shape));
       const stroked = lines.find(({ stroke }) => stroke !== "none");
@@ -429,6 +430,20 @@ export function inspectPage({ isPhone }) {
       }
       const counts = [...perLine.values()];
       if (counts.length > 1 && counts[0] > 1 && counts.at(-1) === 1) add("error", "A31", parent, "One button is left alone on the last line");
+    }
+  }
+
+  function checkDateFields() {
+    for (const input of visible.filter((element) => element.matches("input[type='date'], input[type='datetime-local'], input[type='month'], input[type='week']"))) {
+      add("warning", "A36", input, "The browser's own date field is showing, use a calendar in the style of the product");
+    }
+  }
+
+  function checkFileButtons() {
+    for (const input of visible.filter((element) => element.matches("input[type='file']"))) {
+      const { opacity, clipPath } = getComputedStyle(input);
+      const { width, height } = input.getBoundingClientRect();
+      if (Number(opacity) > 0 && clipPath === "none" && width > 2 && height > 2) add("error", "A35", input, "The browser's own file button is showing, use a designed area that also accepts dragged files");
     }
   }
 
@@ -509,6 +524,8 @@ export function inspectPage({ isPhone }) {
   checkHeadline();
   checkLonelyButtons();
   checkOneLineLabels();
+  checkFileButtons();
+  checkDateFields();
   checkTapTargets();
   return findings;
 }

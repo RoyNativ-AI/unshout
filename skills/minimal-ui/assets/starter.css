@@ -14,9 +14,11 @@
   --accent: #171719; /* one color chosen for the product, see A23 */
   --on-accent: #ffffff;
   --danger: #b91c1c;
-  --glass: rgb(255 255 255 / 0.72);
+  --glass: rgb(255 255 255 / 0.42);
+  --glass-shine: rgb(255 255 255 / 0.95);
+  --glass-fill: rgb(0 0 0 / 0.07); /* the selected row and small buttons on glass */
   --glass-edge: rgb(0 0 0 / 0.1);
-  --scrim: rgb(0 0 0 / 0.3);
+  --scrim: rgb(0 0 0 / 0.06);
   --font: "Instrument Sans", Rubik, system-ui, sans-serif;
   /* the default iOS spring: 0.5s with no bounce */
   --spring: linear(0, 0.131, 0.358, 0.562, 0.715, 0.821, 0.89, 0.934, 0.96, 0.977, 0.986, 0.992, 1);
@@ -37,9 +39,11 @@
     --accent: #f5f5f4;
     --on-accent: #0b0b0c;
     --danger: #ff8a80;
-    --glass: rgb(33 33 37 / 0.72);
+    --glass: rgb(44 44 50 / 0.48);
+    --glass-shine: rgb(255 255 255 / 0.28);
+    --glass-fill: rgb(255 255 255 / 0.12);
     --glass-edge: rgb(255 255 255 / 0.16);
-    --scrim: rgb(0 0 0 / 0.55);
+    --scrim: rgb(0 0 0 / 0.25);
   }
 }
 
@@ -193,16 +197,52 @@ textarea {
   }
 }
 
-/* Glass: only for controls that float above content */
-.glass {
-  border-color: var(--glass-edge);
+/* Glass: only for what floats above content */
+.glass,
+.sheet,
+.menu,
+.select-panel {
+  border: 1px solid var(--glass-edge);
   background: var(--glass);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 0 12px rgb(255 255 255 / 0.06), 0 12px 40px rgb(0 0 0 / 0.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+}
+
+.icon-button.glass {
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+/* Colors on glass are see-through too, and grey text is stronger since the content behind changes. */
+.sheet,
+.menu,
+.select-panel {
+  --quiet: #3a3a40;
+  --line: var(--glass-edge);
+  --hover: var(--glass-fill);
+  --selected: var(--glass-fill);
+}
+
+@media (prefers-color-scheme: dark) {
+  .sheet,
+  .menu,
+  .select-panel {
+    --quiet: #d6d6db;
+  }
+}
+
+/* Never glass on glass: a list inside a popup is solid. */
+.select-panel[data-attached] {
+  background: var(--raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass {
+  .glass,
+  .sheet,
+  .menu,
+  .select-panel {
     background: var(--raised);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -398,6 +438,345 @@ textarea {
   border-color: transparent;
 }
 
+/* Time range: ready periods, and a calendar inside the same panel */
+.range-panel.range-panel {
+  max-height: calc(92dvh - 8px);
+}
+
+.range-panel .option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.range-panel .option:hover,
+.range-panel .option:focus-visible {
+  background: var(--hover);
+}
+
+.range-panel .option[aria-pressed="true"]::after {
+  border-color: currentColor;
+}
+
+.range-panel .range-open::after {
+  display: none;
+}
+
+.range-presets,
+.range-dates {
+  transition: opacity 0.25s ease-out, translate 0.5s var(--spring);
+}
+
+@starting-style {
+  .range-dates {
+    opacity: 0;
+    translate: 16px 0;
+  }
+
+  .range-presets {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+
+.range-dates:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding: 2px 8px 8px;
+}
+
+.range-panel:has(.range-dates:not([hidden]))::before {
+  display: none !important;
+}
+
+.range-top,
+.month-top {
+  display: flex;
+  align-items: center;
+}
+
+.range-dates .icon-button {
+  margin: 0;
+}
+
+.month-top .month-name {
+  flex: 1;
+  padding-inline-start: 12px;
+}
+
+.range-dates .form-card {
+  background: var(--glass-fill);
+}
+
+.range-dates .form-row,
+.range-dates .form-row .input {
+  min-height: 48px;
+}
+
+.range-point {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.range-point .input {
+  width: auto;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-point .input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekday {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 28px;
+}
+
+.day {
+  position: relative;
+  z-index: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The round shape of the first and last day, above the band that joins them */
+.day::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  width: 40px;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+
+.day:hover:not(:disabled, [aria-pressed="true"])::before {
+  background: var(--hover);
+}
+
+.day[aria-pressed="true"] {
+  color: var(--on-accent);
+}
+
+.day[aria-pressed="true"]::before {
+  background: var(--accent);
+}
+
+.day:focus-visible {
+  outline: none;
+}
+
+.day:focus-visible::before {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.day[data-band]::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -2;
+  background: var(--glass-fill);
+}
+
+.day[data-band="start"]::after {
+  inset-inline-start: 50%;
+}
+
+.day[data-band="end"]::after {
+  inset-inline-end: 50%;
+}
+
+.day[aria-current="date"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.range-apply {
+  min-height: 48px;
+}
+
+/* File upload: press it or drop files on it. The states are ready (a file is over the page) and over (a file is above the field). */
+.upload {
+  display: grid;
+  gap: 8px;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 28px 20px;
+  border: 1.5px dashed var(--control-line);
+  border-radius: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, scale 0.5s var(--spring);
+}
+
+.drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop svg {
+  margin-bottom: 8px;
+  transition: translate 0.5s var(--spring);
+}
+
+.drop-title {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.drop > .quiet {
+  font-size: 14px;
+}
+
+.with-touch,
+.while-dragging,
+[data-drag] .with-mouse {
+  display: none;
+}
+
+[data-drag] .while-dragging {
+  display: inline;
+}
+
+/* A phone has nothing to drag, so it does not mention it. */
+@media (hover: none) {
+  .with-mouse {
+    display: none;
+  }
+
+  .with-touch {
+    display: inline;
+  }
+}
+
+@media (hover: hover) {
+  .drop:hover {
+    background: var(--surface);
+  }
+}
+
+.drop:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+[data-drag] .drop {
+  border-color: var(--accent);
+}
+
+[data-drag="over"] .drop {
+  border-style: solid;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  scale: 1.02;
+}
+
+[data-drag="over"] .drop svg {
+  translate: 0 -4px;
+}
+
+.file {
+  position: relative;
+  transition: opacity 0.25s ease-out, translate 0.5s var(--spring);
+}
+
+@starting-style {
+  .file {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+.rows > .file {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.file .row-text {
+  flex: 1;
+}
+
+.file-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.file-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file[data-failed] .file-info {
+  color: var(--danger);
+}
+
+.file progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 2px;
+  border: 0;
+  appearance: none;
+  background: transparent;
+}
+
+.file progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.file progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.file progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
 /* Dropdown: a panel under the trigger, and a bottom sheet on a phone */
 .select-trigger {
   display: flex;
@@ -426,11 +805,8 @@ textarea {
   margin: 0;
   padding: 6px;
   overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--raised);
+  border-radius: 24px;
   color: var(--text);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
 }
 
 .option {
@@ -440,7 +816,7 @@ textarea {
   gap: 12px;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 18px;
   cursor: pointer;
 }
 
@@ -498,9 +874,7 @@ textarea {
   padding: 12px 24px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--raised);
+  border-radius: 32px;
   color: var(--text);
   opacity: 0;
   translate: 0 8px;
@@ -538,8 +912,15 @@ textarea {
   pointer-events: auto;
 }
 
+/* Content scrolls under this button */
 .sheet-top .icon-button {
-  background: var(--raised);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--raised) 90%, var(--text));
+}
+
+.menu-top .icon-button {
+  border-color: transparent;
+  background: var(--glass-fill);
 }
 
 .sheet-body {
@@ -561,15 +942,15 @@ textarea {
 @media (max-width: 767px) {
   .sheet,
   .select-panel:where(:not([data-attached])) {
-    inset: auto 0 0;
-    width: 100%;
-    max-height: 92dvh;
+    /* floats a little away from the edges, like sheets in iOS 26 */
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom));
+    width: calc(100% - 16px);
+    max-height: calc(92dvh - 8px);
     margin: 0;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
-    border-width: 1px 0 0;
-    border-radius: 24px 24px 0 0;
+    padding-bottom: 20px;
+    border-radius: 32px;
     opacity: 1;
-    translate: 0 100%;
+    translate: 0 calc(100% + 48px);
     transition: translate 0.5s var(--spring), display 0.5s allow-discrete, overlay 0.5s allow-discrete;
   }
 
@@ -586,7 +967,7 @@ textarea {
     .sheet[open],
     .select-panel:where(:not([data-attached])):popover-open {
       opacity: 1;
-      translate: 0 100%;
+      translate: 0 calc(100% + 48px);
     }
   }
 
@@ -640,34 +1021,32 @@ textarea {
   }
 }
 
-/* Side menu, full screen on a phone */
+/* Menu: a glass panel that grows out of the button in the top corner */
 .menu {
-  width: min(360px, 100%);
+  inset: 12px auto auto 12px;
+  width: min(340px, calc(100% - 24px));
   max-width: none;
-  height: 100dvh;
-  max-height: none;
+  max-height: calc(100dvh - 24px);
   margin: 0;
-  padding: 16px;
-  border: 0;
-  background: var(--raised);
+  padding: 12px;
+  overflow-y: auto;
+  border-radius: 32px;
   color: var(--text);
-  translate: -100% 0;
-  transition: translate 0.5s var(--spring), display 0.5s allow-discrete, overlay 0.5s allow-discrete;
-}
-
-@media (max-width: 767px) {
-  .menu {
-    width: 100%;
-  }
+  opacity: 0;
+  scale: 0.3;
+  transform-origin: 26px 26px;
+  transition: scale 0.5s var(--spring), opacity 0.2s ease-out, display 0.5s allow-discrete, overlay 0.5s allow-discrete;
 }
 
 .menu[open] {
-  translate: 0 0;
+  opacity: 1;
+  scale: 1;
 }
 
 @starting-style {
   .menu[open] {
-    translate: -100% 0;
+    opacity: 0;
+    scale: 0.3;
   }
 }
 
@@ -679,7 +1058,7 @@ textarea {
 }
 
 .menu nav {
-  margin-top: 24px;
+  margin-top: 12px;
 }
 
 .menu a {
@@ -688,7 +1067,7 @@ textarea {
   gap: 14px;
   min-height: 52px;
   padding-inline: 12px;
-  border-radius: 14px;
+  border-radius: 20px;
   color: inherit;
   font-size: 18px;
   text-decoration: none;
@@ -827,6 +1206,11 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .sheet,
   .menu,
+  .drop,
+  .drop svg,
+  .file,
+  .range-presets,
+  .range-dates,
   .select-panel {
     transition: none;
   }

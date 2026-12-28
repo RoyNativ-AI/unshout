@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c">
+<title>Product animation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../skills/minimal-ui/assets/starter.css">
+<!--
+An example of rule A12, an animation that explains a product. Here the product is this skill.
+1. What only this product does: it opens the screen in a browser, marks what is wrong, and fixes it.
+2. The user's first action: asking for a cleaner screen.
+3. The result: the same screen, calm, with nothing left to fix.
+4. The swap test: the marks are real rules (A6, A11, A5, A31), so it would not fit another product.
+-->
+<style>
+:root { --accent: #4865cc; --loud: #a78bfa; --shape: #c9c9cf; }
+@media (prefers-color-scheme: dark) { :root { --accent: #7f9cf0; --loud: #7c5fd3; --shape: #4a4a52; } }
+body { display: grid; place-items: center; min-height: 100dvh; }
+.scene { display: flex; align-items: center; justify-content: center; gap: 88px; padding: 24px; }
+.talk { display: grid; gap: 20px; width: 260px; }
+.ask { justify-self: start; padding: 12px 18px; border-radius: 22px; background: var(--surface); font-size: 18px; white-space: nowrap; }
+.status { position: relative; height: 28px; padding-inline-start: 18px; font-size: 18px; color: var(--quiet); }
+.status span { position: absolute; opacity: 0; white-space: nowrap; }
+.phone { position: relative; width: 228px; height: 408px; overflow: hidden; border: 1px solid var(--line); border-radius: 36px; background: var(--bg); }
+.phone i { position: absolute; display: block; }
+.card { overflow: hidden; background: var(--surface); }
+.scan { left: 0; width: 100%; height: 2px; background: var(--accent); }
+.mark { width: 12px; height: 12px; border: 2px solid var(--bg); border-radius: 50%; background: var(--danger); }
+@media (max-width: 640px) {
+  .scene { flex-direction: column; gap: 32px; }
+}
+</style>
+</head>
+<body>
+<div class="scene" role="img" aria-label="Someone asks to clean up a screen. The skill marks four problems on it and fixes them one by one.">
+<div class="talk" aria-hidden="true"><div class="ask"></div><div class="status"></div></div>
+<div class="phone" aria-hidden="true"></div>
+</div>
+<script type="module">
+const TOTAL = 9000;
+const SPRING = getComputedStyle(document.documentElement).getPropertyValue("--spring");
+const MOVE = 600;
+const FIXES = { menu: 3900, title: 4700, cards: 5500, buttons: 6300 };
+const phone = document.querySelector(".phone");
+
+const add = (parent, className = "", style = {}) => {
+  const element = document.createElement("i");
+  element.className = className;
+  Object.assign(element.style, style);
+  return parent.appendChild(element);
+};
+
+// steps: [time, styles, length of the move that starts there]. The element rests between steps.
+const track = (element, first, steps) => {
+  const frames = [{ ...first, offset: 0, easing: "linear" }];
+  let now = first;
+  for (const [time, next, length = MOVE] of steps) {
+    frames.push({ ...now, offset: time / TOTAL, easing: SPRING });
+    now = { ...now, ...next };
+    frames.push({ ...now, offset: (time + length) / TOTAL, easing: "linear" });
+  }
+  frames.push({ ...now, offset: 1 });
+  element.animate(frames, { duration: TOTAL, iterations: Infinity });
+};
+const box = (left, top, width, height, borderRadius, more = {}) => ({ left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius: `${borderRadius}px`, opacity: 1, ...more });
+
+// The screen before and after
+const line = { backgroundColor: "var(--text)" };
+track(add(phone, "", line), box(20, 24, 22, 2.5, 2), [[FIXES.menu, box(20, 27, 22, 2.5, 2)]]);
+track(add(phone, "", line), box(20, 31, 22, 2.5, 2), [[FIXES.menu, box(20, 34, 14, 2.5, 2)]]);
+track(add(phone, "", line), box(20, 38, 22, 2.5, 2), [[FIXES.menu, box(20, 34, 14, 2.5, 2, { opacity: 0 })]]);
+track(add(phone), box(16, 58, 196, 78, 14, { backgroundColor: "var(--loud)" }), [[FIXES.title, box(20, 66, 96, 18, 6, { backgroundColor: "var(--text)" })]]);
+const before = [[16, 62], [84, 104], [152, 48]];
+before.forEach(([left, height], index) => {
+  const radius = ["18px 18px 0 0", "0", "0 0 18px 18px"][index];
+  const card = add(phone, "card");
+  track(card, box(left, 150, 60, height, 0, { borderRadius: "10px" }), [[FIXES.cards + index * 70, box(16, 108 + index * 47, 196, 46, 0, { borderRadius: radius })]]);
+  track(add(card), box(10, 10, 20, 20, 6, { backgroundColor: "var(--loud)" }), [[FIXES.cards + index * 70, box(16, 16, 14, 14, 7, { backgroundColor: "var(--shape)" })]]);
+  track(add(card), box(10, 38, [30, 40, 26][index], 7, 4, { backgroundColor: "var(--shape)" }), [[FIXES.cards + index * 70, box(42, 19.5, [58, 82, 70][index], 7, 4)]]);
+});
+const loud = { backgroundColor: "var(--loud)" };
+track(add(phone), box(16, 270, 92, 34, 10, loud), [[FIXES.buttons, box(16, 346, 196, 44, 22, { backgroundColor: "var(--accent)" })]]);
+track(add(phone), box(116, 270, 96, 34, 10, loud), [[FIXES.buttons, { opacity: 0 }, 300]]);
+track(add(phone), box(16, 312, 70, 34, 10, loud), [[FIXES.buttons, { opacity: 0 }, 300]]);
+
+// The check passes over the screen and marks each problem
+const SCAN = { start: 2300, length: 1200 };
+const scan = add(phone, "scan");
+scan.animate([
+  { top: "0px", opacity: 0, offset: 0 },
+  { top: "0px", opacity: 0, offset: SCAN.start / TOTAL },
+  { top: "20px", opacity: 1, offset: (SCAN.start + 60) / TOTAL },
+  { top: "390px", opacity: 1, offset: (SCAN.start + SCAN.length - 60) / TOTAL },
+  { top: "408px", opacity: 0, offset: (SCAN.start + SCAN.length) / TOTAL },
+  { top: "408px", opacity: 0, offset: 1 },
+], { duration: TOTAL, iterations: Infinity });
+const marks = [[38, 16, FIXES.menu], [204, 52, FIXES.title], [138, 144, FIXES.cards], [80, 306, FIXES.buttons]];
+const found = marks.map(([left, top, fixed]) => {
+  const time = SCAN.start + (top / 408) * SCAN.length;
+  track(add(phone, "mark", { left: `${left}px`, top: `${top}px` }), { opacity: 0, scale: 0.4 }, [[time, { opacity: 1, scale: 1 }, 400], [fixed, { opacity: 0, scale: 0.4 }, 250]]);
+  return time;
+});
+
+// The words
+const ask = document.querySelector(".ask");
+[..."Clean up this screen"].forEach((letter, index) => {
+  const span = ask.appendChild(document.createElement("span"));
+  span.textContent = letter;
+  track(span, { opacity: 0 }, [[500 + index * 60, { opacity: 1 }, 30]]);
+});
+const status = document.querySelector(".status");
+const say = (text, from, to) => {
+  const span = status.appendChild(document.createElement("span"));
+  span.textContent = text;
+  const fade = to ? Math.min(120, (to - from) / 3) : 300;
+  track(span, { opacity: 0 }, [[from, { opacity: 1 }, fade], ...(to ? [[to - fade, { opacity: 0 }, fade]] : [])]);
+};
+say("Opening it in a browser", 1900, found[0]);
+const counts = [...found.map((time, index) => [time, index + 1]), ...Object.values(FIXES).map((time, index) => [time, 3 - index])];
+counts.forEach(([time, count], index) => say(count ? `${count} to fix` : "Nothing left to fix", time, counts[index + 1]?.[0]));
+
+// Fade between rounds
+document.querySelector(".scene").animate([{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.03 }, { opacity: 1, offset: 0.97 }, { opacity: 0, offset: 1 }], { duration: TOTAL, iterations: Infinity });
+
+// With reduced motion, show the result and stay still.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.getAnimations().forEach((animation) => {
+    animation.pause();
+    animation.currentTime = TOTAL * 0.9;
+  });
+}
+</script>
+</body>
+</html>

@@ -1,11 +1,16 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
-  <img alt="Minimal UI. The same account screen in light and dark mode." src="docs/cover-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img alt="Minimal UI" src="docs/logo-light.svg" height="56">
 </picture>
 
-# Minimal UI
+# Interfaces that look designed, not generated
 
-A skill that makes your coding agent build interfaces that look designed, not generated. It brings 33 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 36 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.png">
+  <img alt="Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode." src="docs/cover-light.png">
+</picture>
 
 ```
 /plugin install minimal-ui --marketplace RoyNativ-AI/minimal-ui
@@ -39,18 +44,34 @@ $ node skills/minimal-ui/scripts/check.mjs examples/after.html
 
 ## The hidden parts are finished too
 
+![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file dropped on an upload area, and a delete sheet.](docs/parts.gif)
+
+Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
+
+- **Glass panels** that show the content behind them, and float a little away from the edges.
+- **Dates** from the last 5 minutes to an exact range with hours, not only "Last 30 days".
+- **File upload** by pressing and by dragging, with a clear state for each step.
+- **Dropdowns, forms, sheets and errors** in the same language.
+
+They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/minimal-ui/assets/example.html) to try them.
+
+## Animations that explain the product
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/parts-dark.png">
-  <img alt="Four phone screens: a form, an open dropdown, a delete sheet and a menu." src="docs/parts-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/product-dark.gif">
+  <img alt="A request to clean up a screen is typed. Four problems are marked on a small phone and fixed one by one." src="docs/product-light.gif">
 </picture>
 
-Most generated screens look fine until you press something. Here the open dropdown, the sheet, the errors and the waiting state are designed as well. They are plain CSS and JavaScript with no dependencies, they work with a keyboard, and they move like default iOS. Open [example.html](skills/minimal-ui/assets/example.html) to try them.
+The skill also teaches the agent to explain a product with a small moving illustration of its interface, instead of stock art. Each one starts from an idea that belongs only to that product. This one shows what the skill itself does, and its source is in [motion.html](examples/motion.html).
 
 ## Some of the rules
 
 | Rule | Why |
 | --- | --- |
 | Text in a button is always one line | Two lines look broken |
+| A time filter has minutes, days and exact dates | "Last 30 days" is not enough for live data |
+| Files are added by pressing and by dragging | People expect both |
+| The logo moves, with an idea from the product | It is part of the design |
 | Never a popup on top of a popup | People lose their place |
 | Cards in a group have the same number of text lines | One long card breaks the row |
 | No single word alone on the last line | It looks like a mistake |

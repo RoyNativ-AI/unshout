@@ -9,8 +9,8 @@ Use the project's own values first. These fill the gaps.
 | Small button in a row | 36 tall with a tap area of 44, side padding 14, quiet grey fill |
 | Button | 44 tall, 48 at the bottom of a phone sheet, 8 between stacked buttons, side padding 16 to 20, same height as neighbours |
 | Dropdown panel | 8 below the trigger, options 44 tall, padding 6, scrolls after about 7 options |
-| Bottom sheet | rounded top corners 24, grab handle, header stays while content scrolls, respects the safe area, at most 92% of the screen height |
-| Dialog on desktop | radius 24, at most 480 wide for simple content |
+| Bottom sheet | 8 away from the screen edges, corners 32, grab handle, header stays while content scrolls, respects the safe area, at most 92% of the screen height |
+| Dialog on desktop | radius 32, at most 480 wide for simple content |
 | Status badge | 12 to 13px text in a dark shade on a soft tint of the same color, real states only |
 | Text colors for status on white | green `#166534`, red `#b91c1c`, amber `#92400e` |
 
@@ -18,6 +18,8 @@ Use the project's own values first. These fill the gaps.
 Use the tokens by position, not by how light they look: `--bg` is the page, `--surface` is a card on the page, `--raised` is a sheet or menu above it, and `--hover` and `--selected` mark a row on any of them. Never put `--surface` on `--raised`: in dark mode it looks like a hole.
 
 ## Check every state
+- **Time range:** ready period, exact dates, one day, two months, days that are off, exact hours.
+- **File upload:** empty, file over the page, file over the area, added, uploading, failed, wrong type, too large.
 - **Dropdown:** closed, open, hover, keyboard focus, selected, disabled, long list, long label, empty, loading.
 - **Form field:** empty, filled, focused, error with what to do next, disabled with a reason.
 - **Screen:** loading, empty, error, one item, many items, very long text.
