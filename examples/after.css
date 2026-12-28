@@ -2,8 +2,8 @@
 @media (prefers-color-scheme: dark) { :root { --accent: #7f9cf0; } }
 main { display: grid; gap: 24px; max-width: 520px; margin: 0 auto; padding: 88px 20px 40px; }
 h1 { font-size: 34px; letter-spacing: -0.02em; }
-.floating { position: fixed; top: 16px; left: 16px; z-index: 2; }
-.floating-end { right: 16px; left: auto; font: 500 17px var(--font); }
+.floating { position: fixed; top: 16px; left: 20px; z-index: 2; }
+.floating-end { right: 20px; left: auto; font: 500 17px var(--font); }
 .amount { font-variant-numeric: tabular-nums; }
 .total { display: grid; gap: 2px; }
 .total strong { font-size: 44px; font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

@@ -59,6 +59,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
     assert.ok(reported("C41", "stripe"), "a side stripe was not reported");
     assert.ok(reported("A37", "page-title"), "a huge settings title was not reported");
+    assert.ok(reported("A38", "off-line"), "a text beside the start line was not reported");
     assert.ok(reported("C8", "hype"), "a hype word was not reported");
     assert.ok(reported("C53", "reveal"), "a hidden section was not reported");
     assert.ok(reported("C66", "amount"), "a badly aligned amount was not reported");

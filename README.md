@@ -5,13 +5,13 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 37 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 38 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/before-after-dark.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/before-after-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-dark.gif">
-  <img alt="Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added." src="docs/before-after-light.gif">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/before-after-live-dark.png">
+  <img alt="Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added." src="docs/before-after-live-light.png">
 </picture>
 
 ```
@@ -19,6 +19,20 @@ A skill for your coding agent. It brings 37 rules, ready parts, and a checker th
 ```
 
 Then ask as usual: "design a settings page", "clean up this screen". The skill turns on by itself.
+
+## Who it is for
+
+People who build products and are not designers, and want them simple, minimal and smart. You describe what the screen is for, and the skill makes the design decisions.
+
+**Already have a design you like?** It does not have to change. Say how far to go:
+
+| You say | What happens |
+|---|---|
+| "Fix the design of this page" | Your font, colors, logo and layout stay. It repairs alignment, spacing, contrast, unstyled menus and the phone layout |
+| "Redesign this page" | A new, minimal look. The content and what it does stay |
+| "Design a page for..." | Built from the ready parts |
+
+The pictures above show a redesign. If you want a loud, playful or very decorative look, this is not the right skill.
 
 ## What the checker says
 
@@ -42,7 +56,7 @@ $ node skills/unshout/scripts/check.mjs examples/account-after.html
 
 ## The hidden parts are finished too
 
-![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file chosen for upload, and a delete sheet.](docs/parts.gif)
+![The ready parts in motion, in light and dark mode: a glass menu, a date range, a file chosen for upload, and a delete sheet.](docs/parts.png)
 
 Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
 
@@ -52,8 +66,8 @@ Most generated screens look fine until you press something. Here the parts behin
 - **Dropdowns, forms, sheets and errors** in the same language.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/upload-dark.gif">
-  <img alt="On a computer, a file is dragged over the upload area. The area lights up, says Drop to add, and the file joins the list." src="docs/upload-light.gif">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/upload-dark.png">
+  <img alt="On a computer, a file is dragged over the upload area. The area lights up, says Drop to add, and the file joins the list." src="docs/upload-light.png">
 </picture>
 
 They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/unshout/assets/example.html) to try them.
@@ -68,8 +82,8 @@ They are plain CSS and JavaScript with no dependencies. They work with a keyboar
 ## Animations that explain the product
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/product-dark.gif">
-  <img alt="A request to clean up a screen is typed. Four problems are marked on a small phone and fixed one by one." src="docs/product-light.gif">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/product-dark.png">
+  <img alt="A request to clean up a screen is typed. Four problems are marked on a small phone and fixed one by one." src="docs/product-light.png">
 </picture>
 
 The skill also teaches the agent to explain a product with a small moving illustration of its interface, instead of stock art. Each one starts from an idea that belongs only to that product. This one shows what the skill itself does, and its source is in [motion.html](examples/motion.html).
@@ -79,6 +93,7 @@ The skill also teaches the agent to explain a product with a small moving illust
 | Rule | Why |
 | --- | --- |
 | Account and settings open over the app, with a small title | A huge headline makes a side trip feel like a new site |
+| Titles, cards and buttons start on one line | A few pixels to the side already look careless |
 | Text in a button is always one line | Two lines look broken |
 | A time filter has minutes, days and exact dates | "Last 30 days" is not enough for live data |
 | Files are added by pressing, and on a computer also by dragging | People expect both, and a phone has nothing to drag |

@@ -39,8 +39,8 @@ Measured from the account screen of an AI app on iPhone.
 
 - B23. Fields that belong together are rows in one rounded card, not separate boxes with borders. A thin line between rows is enough.
 - B24. The label is on the left in grey, and the value is beside it in the main text color. All values in a card start at the same line.
-- B25. The card's name is small grey text above it, aligned with the text inside the card. No icon and no capital letters.
-- B26. One short explanation sits under the card in small grey text, not inside it. An error takes the same place, so nothing moves.
+- B25. The card's name is small grey text above it, starting at the edge of the card, not at the text inside it (A38). No icon and no capital letters.
+- B26. One short explanation sits under the card in small grey text, starting at the edge of the card, not inside it. An error takes the same place, so nothing moves.
 - B27. The small action of a row is a grey capsule at its end, such as `Set up`. It is a quiet fill, not the accent.
 - B28. A long value such as an ID goes under its label in small grey text, with only a copy icon at the end of the row.
 - B29. An action that stands alone, such as `Sign out`, is one row in its own card.

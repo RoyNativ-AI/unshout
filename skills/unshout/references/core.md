@@ -352,3 +352,15 @@ Account, settings, profile and similar side trips are a tall sheet that rises ov
 - On a wide screen it is a centered window with the same inside.
 - A large headline still fits a main screen, such as `Projects`, where it names the place.
 - To check: the script warns about a large `Account` or `Settings` headline on a phone.
+
+## A38. Everything starts on the same line
+In a screen or a popup, there is one start line. The parts that stretch, such as cards, fields, buttons and lists, set it, and everything else starts exactly there.
+- Titles, small group names, notes, labels, the name of a month and single buttons start at the edge of the card, not a few pixels inside it.
+- A round button is placed by its circle. An icon without a circle is placed by the drawing itself, so its invisible press area goes a little outside the line.
+- Inside a card there is one more line, for its own content: every row starts there.
+- In lists, all icons share one line and all texts share the next one, also between two lists on the same screen.
+- A grid that stretches, such as a calendar, starts and ends on the same lines as the card above it. So does the band that marks chosen days.
+- The end side has one line too: arrows, values and prices finish together.
+- What is centered on purpose, such as a photo or a short title in the top row, is centered to the whole panel.
+- In Hebrew the start line is on the right.
+- To check: the script reports text that starts a little beside the card above or below it. Then put a ruler on the start line and look at the icons.

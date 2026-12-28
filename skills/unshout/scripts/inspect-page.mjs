@@ -380,6 +380,50 @@ export function inspectPage({ isPhone }) {
     }
   }
 
+  function checkStartLine() {
+    const popups = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog']"));
+    const root = popups.at(-1) ?? document.body;
+    const inside = visible.filter((element) => element !== root && root.contains(element));
+    const isLoose = (element) => {
+      for (let node = element; node && node !== root; node = node.parentElement) {
+        if (["fixed", "sticky", "absolute"].includes(getComputedStyle(node).position)) return true;
+      }
+      return Boolean(element.closest("nav, [role='listbox'], [role='option'], [aria-pressed], [aria-current]"));
+    };
+    const isPainted = (element) => {
+      const style = getComputedStyle(element);
+      return toRgba(style.backgroundColor)[3] > 0.02 || style.backgroundImage !== "none" || (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0 && toRgba(style.borderLeftColor)[3] > 0.02);
+    };
+    const wide = root.getBoundingClientRect().width * 0.6;
+    const isFullWidth = (box) => box.left < 4 && box.right > innerWidth - 24;
+    const painted = inside.filter((element) => isPainted(element) && !isFullWidth(element.getBoundingClientRect()));
+    const surfaces = painted.filter((element) => {
+      return element.getBoundingClientRect().width >= wide && !isLoose(element) && !painted.some((other) => other !== element && other.contains(element));
+    });
+    if (!surfaces.length) return;
+    const range = document.createRange();
+    for (const element of inside) {
+      if (!ownText(element) || isLoose(element) || element.closest("button, [role='button'], svg, table")) continue;
+      if (painted.some((box) => box.contains(element) || element.contains(box))) continue;
+      const style = getComputedStyle(element);
+      if (style.textAlign === "center") continue;
+      range.selectNodeContents(element);
+      const text = range.getBoundingClientRect();
+      const before = element.previousElementSibling?.getBoundingClientRect();
+      if (before?.width > 1 && before.bottom > text.top + 2 && before.top < text.bottom - 2) continue; // it follows an icon or a label in the same row
+      const distance = (surface) => {
+        const box = surface.getBoundingClientRect();
+        return Math.max(box.top - text.bottom, text.top - box.bottom, 0);
+      };
+      const box = surfaces.reduce((best, surface) => (distance(surface) < distance(best) ? surface : best)).getBoundingClientRect();
+      const offset = style.direction === "rtl" ? box.right - text.right : text.left - box.left;
+      const isCentered = Math.abs(text.left + text.right - box.left - box.right) < 12;
+      if (!isCentered && Math.abs(offset) > 3 && Math.abs(offset) <= 32) {
+        add("warning", "A38", element, `Starts ${Math.round(Math.abs(offset))}px beside the card next to it, both should start on one line`);
+      }
+    }
+  }
+
   function checkRows() {
     for (const list of visible.filter((element) => element.matches("ul, ol"))) {
       const rows = [...list.children].filter(isVisible);
@@ -591,6 +635,7 @@ export function inspectPage({ isPhone }) {
   checkMotion();
   checkAccess();
   checkRows();
+  checkStartLine();
   checkIcons();
   checkListIcons();
   checkHeadline();

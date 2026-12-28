@@ -23,12 +23,31 @@ Parts of this skill are adapted from [unslop](https://github.com/heydamir/unslop
 
 Order of authority: the user's request, the project's real brand and design system, `core.md`, then everything else.
 
+## How much to change
+
+Decide this before touching anything, and say in one line which one you chose.
+
+| Mode | When | What may change |
+|---|---|---|
+| **Fix** | The product already has a look, or the user says fix, clean up, polish or improve | Only what is broken or careless: alignment, spacing, contrast, missing states, menus left unstyled, text that breaks, phone layout |
+| **Redesign** | The user asks for a new look, or says it looks generated and wants it replaced | Everything about the look. The content and what the product does stay |
+| **New** | There is no screen yet | Start from the ready parts |
+
+In **Fix** mode the product must still be recognized at a glance:
+- Keep its font, brand colors, corner radius, icons, logo, texts, page order and components.
+- Rules about taste, such as the accent, the glass, the font and the large corners, do not apply. Rules about quality do.
+- When a taste rule would really help, name it at the end as a suggestion. Do not apply it.
+- Checker findings about taste, such as gradients, may stay. Say which ones stayed and why.
+- Make the smallest edit that solves each problem.
+
+When the request can be read both ways and there is a real design to lose, use Fix, and offer the redesign in one line.
+
 ## Work
 
 1. **Look.** Open the screen at phone and desktop width. Find the components the project already has, since a new one is the last resort.
 2. **List.** Write the problems, one line each with its place. If the screen is already good, say so and suggest at most three small changes.
-3. **Agree on a direction.** Say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.
-4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words.
+3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.
+4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. In Fix mode, list these and ask first.
 5. **Build in this order.** Spacing, color, components, copy, type, layout, states, motion. Finish one across the whole screen before the next.
 6. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
 7. **Check.** Run the script below, fix what it finds, then look at the screenshots yourself.

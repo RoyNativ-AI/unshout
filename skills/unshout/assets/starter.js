@@ -234,6 +234,8 @@ function setUpRange(root) {
       button.dataset.time = String(+day);
       if (+day === +today) button.setAttribute("aria-current", "date");
       if (start < end && day >= start && day <= end) button.dataset.band = +day === +start ? "start" : +day === +end ? "end" : "middle";
+      const column = (blanks + number - 1) % 7;
+      if (column === 0 || column === 6) button.dataset.edge = column === 0 ? "start" : "end";
       if (number === 1) button.style.gridColumnStart = String(blanks + 1);
       nodes.push(button);
     }
