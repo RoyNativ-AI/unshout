@@ -385,3 +385,42 @@ A round plus button opens a small glass menu with the places a file can come fro
 - After choosing, the menu closes and the file shows as a row with its name, size and a remove button.
 - **Native app:** use the system's camera, photo picker and file picker behind the three rows. **Website on an iPhone:** the browser may show its own small choice after `Photos`, and that cannot be styled.
 - To check: the script warns when a phone screen talks about dragging. Press all three rows on a real phone.
+
+## A40. A dashboard shows summary cards, and each one over time
+A number alone does not say whether things are good. Every main number is seen over time and next to the period before it.
+- **Top to bottom:** the period (A36), up to four summary cards, one chart, then one or two groups of parts.
+- **A summary card** has a name, a number and its change in words, such as `12% more`. All cards have the same lines (A5). No icon, small chart or colored badge on them.
+- **Pressing a card shows it over time** in the chart below. One chart serves all the cards, so the screen stays calm. The chosen card has a thin border in the color of the line.
+- **The chart:** this period in the product's color, the period before it in grey. No filled area, no gradient, no glow, no dots on every point.
+- **The chart is read by touching it.** A finger or the mouse shows a thin vertical line, and all the cards change to that day. No box floating over the data. It works with the arrow keys too.
+- Two or three thin grid lines, with the round numbers beside the lines and not on top of the data. Three names on the time line are enough.
+- **Parts of a whole** are rows with a name, a value and a thin bar, largest first. Not a pie and not a ring.
+- **Motion explains the change.** Lines rise from zero once. When the period changes, the same line bends into the new one and the numbers count to their new values, in under a second. Nothing moves on its own afterwards.
+- Two sizes that differ, such as dollars and orders, are two charts. Never two scales on one chart.
+- Empty, loading and failed look designed as well: the last numbers stay, a little lighter, until the new ones arrive.
+- To check: the chart color passes 3:1 on the page in both modes. Change the period, drag a finger over the chart, and read it with the keyboard. Ready part: `createChart` in [data.js](../assets/data.js).
+
+## A41. A table feels like a spreadsheet, on a phone too
+- **Editing happens in the cell.** One press chooses it, typing or Enter edits, Escape brings the old value back, and the arrow keys move around. No edit button on each row and no form in a popup.
+- A cell with fixed choices opens a small list beside it (A1). Status is a small dot with a word, never a colored pill, and never only a color.
+- **Stays in place while scrolling:** the names of the columns, the first column, and a last row with the count and the total.
+- **Every column can be sorted and filtered.** Pressing its name opens a small panel with two orders and `Show only`. The filter fits the content: words for text, a list to choose from for a status, from and to for an amount, a period for a date.
+- A filtered column has a small dot beside its name, and the last row says `5 of 14 orders`. The result changes while choosing, with no `Apply` button. One filter button opens the same thing with the list of columns first, which is the way in on a phone.
+- Rows slide to their new place when the order changes, so people see what moved.
+- Row numbers turn into checkboxes under the mouse. Choosing rows brings up one small glass bar with what can be done to them.
+- Grouping shows the count and the sum beside each group's name.
+- Money lines up at the end of its column with equal-width digits (C66). Thin lines, one background, no striped rows.
+- Above the table there is only search and what people really use. `Add` sits at the end of the list, where the new row appears.
+- **On a phone it is still a table.** It goes from edge to edge and scrolls inside itself, up and sideways, while the page stays still. The first column, the column names and the last row do not move. The last column that fits is cut in the middle, so people see that there is more.
+- On a phone the row numbers disappear to leave room, and pressing a name opens the whole record in a sheet without bringing up the keyboard, so nobody must scroll sideways to read one row. The other cells are edited in place.
+- To check: the script warns about a table that is wider than the phone and pushes the page or loses its first column, and about a long table whose column names scroll away. Then edit a cell, sort and group with the keyboard alone. Ready part: `createTable` in [data.js](../assets/data.js).
+
+## A42. Controls in one row look like one family
+A search field with a button beside it, or two buttons, have the same height, the same corners and the same kind of border.
+- If the button is a pill, the field is a pill. If the field has soft corners, so does the button.
+- Different jobs are told apart by the words and by one filled button at most, not by the shape.
+- The same goes for groups inside a popup: one background, one kind of line between rows, one distance between groups.
+- Search, filter and grouping have their icon. Actions beside a search are all icons or all words, never a mix, and each has a full name for screen readers and under the mouse, such as `Group by status`.
+- **The search is never squeezed.** On a phone it takes the whole row, and the icons move together into one glass pill at the top right.
+- A name that is already in a field is not repeated as a large title above it.
+- To check: the script compares the height and corners of fields and buttons that stand side by side.

@@ -64,6 +64,11 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
     assert.ok(reported("C41", "stripe"), "a side stripe was not reported");
     assert.ok(reported("A37", "page-title"), "a huge settings title was not reported");
+    // One place is one finding: on a phone it is about the width, on a computer about the column names
+    const tableWidths = findings.find(({ rule, where }) => rule === "A41" && where.includes("long"))?.widths ?? [];
+    assert.ok(tableWidths.includes(375), "a table wider than the phone was not reported");
+    assert.ok(tableWidths.includes(1440), "column names that scroll away were not reported");
+    assert.ok(reported("A42", "odd"), "a field and a button of different shapes were not reported");
     assert.ok(reported("A36", "periods"), "a long list of periods was not reported");
     assert.ok(reported("A35", "drag-words"), "dragging on a phone was not reported");
     assert.ok(reported("A38", "off-line"), "a text beside the start line was not reported");

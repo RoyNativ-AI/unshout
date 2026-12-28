@@ -24,6 +24,8 @@ Use the tokens by position, not by how light they look: `--bg` is the page, `--s
 - **Tall sheet (settings, account):** first screen, deeper screen, going back, scrolled under the title, wide screen.
 - **Switch:** on, off, keyboard focus, saving failed and returned.
 - **Dropdown:** closed, open, hover, keyboard focus, selected, disabled, long list, long label, empty, loading.
+- **Chart:** first look, new period, touched, read with the keyboard, one point, no data, loading.
+- **Table:** cell chosen, editing, wrong value, sorted, filtered, nothing found, grouped, rows chosen, scrolled sideways on a phone, open record.
 - **Form field:** empty, filled, focused, error with what to do next, disabled with a reason.
 - **Screen:** loading, empty, error, one item, many items, very long text.
 

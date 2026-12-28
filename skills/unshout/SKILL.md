@@ -59,6 +59,8 @@ For button, heading and sheet motion follow A25. For an explaining animation, fo
 
 [assets/starter.css](assets/starter.css) and [assets/starter.js](assets/starter.js) hold tokens for both modes, buttons, form cards, fields, a time range, file upload, a dropdown, a sheet, a menu, cards and rows that already follow these rules. [assets/example.html](assets/example.html) shows the markup.
 
+[assets/data.css](assets/data.css) and [assets/data.js](assets/data.js) add summary cards, a line chart and an editable table (A40, A41). They need the starter files. The markup is in `examples/dashboard.html` and `examples/table.html` of the repository.
+
 - **The project has a design system or component library:** keep it (A4). Take only the values, such as the tokens, the spring and the phone sheet behavior. With shadcn/ui, put the tokens in its CSS variables and use its Drawer on phones.
 - **A web project has nothing yet:** copy both files, then set the font and the accent. In React or Vue, rebuild the same parts as components on an accessible library instead of attaching `starter.js`.
 - **Apple apps:** do not use them. See A8.

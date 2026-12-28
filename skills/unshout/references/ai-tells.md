@@ -44,7 +44,7 @@ Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir 
 - C29. No hero made of a badge, a headline, two buttons, avatars and stars. One message and one main action.
 
 ## Charts and data
-- C30. One main chart per screen, with one highlighted series and the rest in grey.
+- C30. One main chart per screen, with one highlighted series and the rest in grey. It can switch between the summary cards (A40).
 - C31. No small charts added to every number. A number, its label and its change are enough.
 - C32. Sample data looks real and is internally consistent.
 

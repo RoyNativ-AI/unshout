@@ -1,0 +1,817 @@
+/* Charts and tables. Load it after starter.css. The color of the data is --chart. */
+
+:root {
+  --chart: #4865cc;
+  --chart-before: #a9a9b1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chart: #6680e0; /* one step deeper than the accent, so a line does not glow */
+    --chart-before: #6a6a73;
+  }
+}
+
+/* Summary cards: a press shows that number over time in the chart below */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.summary button {
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s;
+}
+
+.summary button[aria-pressed="true"] {
+  border-color: var(--chart);
+}
+
+.summary .quiet {
+  font-size: 14px;
+}
+
+.summary strong {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary button {
+    padding: 14px 16px;
+  }
+}
+
+/* Line chart: one series in color, the period before it in grey */
+.chart {
+  display: grid;
+  gap: 16px;
+}
+
+.chart-number {
+  display: grid;
+  gap: 2px;
+}
+
+.chart-value {
+  font-size: 44px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.chart-note {
+  min-height: 24px;
+}
+
+.chart-plot {
+  position: relative;
+  height: 220px;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: pan-y; /* a finger sideways reads the chart, up and down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chart-plot:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 6px;
+}
+
+.chart-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-now {
+  stroke: var(--chart);
+}
+
+.chart-before {
+  stroke: var(--chart-before);
+}
+
+.chart-grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart-grid text {
+  fill: var(--quiet);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-point {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.chart[data-reading] .chart-point {
+  opacity: 1;
+}
+
+.chart-point line {
+  stroke: var(--control-line);
+  stroke-width: 1;
+}
+
+.chart-point circle {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.chart-point circle:first-of-type {
+  fill: var(--chart-before);
+}
+
+.chart-point circle:last-of-type {
+  fill: var(--chart);
+}
+
+.chart-days {
+  padding-inline-end: 44px;
+}
+
+.chart-days,
+.chart-legend {
+  display: flex;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.chart-legend {
+  justify-content: flex-start;
+  gap: 20px;
+  font-size: 14px;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-legend b {
+  font-weight: 400;
+}
+
+.chart-legend i {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--chart);
+}
+
+.chart-legend span + span i {
+  background: var(--chart-before);
+}
+
+/* The same numbers as a table, for screen readers */
+.for-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Bars: a name, a value, and a thin bar under them */
+.bars > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-content: center;
+  min-height: 68px;
+}
+
+.bars .bar {
+  grid-column: 1 / -1;
+  height: 6px;
+}
+
+.bars .bar::before {
+  content: "";
+  display: block;
+  width: calc(var(--part) * 100%);
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--chart);
+  transition: width 0.5s var(--spring);
+}
+
+@starting-style {
+  .bars .bar::before {
+    width: 0;
+  }
+}
+
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table: opens and edits like a spreadsheet */
+.table {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.table-add {
+  justify-self: start;
+}
+
+.table-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Side by side means the same height and the same shape (A42) */
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.table-actions .icon-button {
+  width: 48px;
+  min-height: 48px;
+  border-color: var(--control-line);
+}
+
+.table-actions [aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--selected);
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.search svg {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+.table-tools .search .input {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 48px 20px;
+  border-radius: 999px;
+}
+
+.table-frame {
+  overflow: auto;
+  max-height: calc(100dvh - 180px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overscroll-behavior-x: contain;
+  scroll-padding: 44px 0 44px 220px; /* a chosen cell is never under the parts that stay in place */
+}
+
+.data-table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 15px;
+}
+
+.data-table th,
+.data-table td {
+  height: 44px;
+  padding: 0 14px;
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+  background: var(--bg);
+  font-weight: 400;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.data-table :is(th, td):last-child {
+  border-inline-end-width: 0;
+}
+
+.data-table [data-type="money"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: var(--surface);
+}
+
+.data-table thead button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+.data-table thead [data-type="money"] button {
+  flex-direction: row-reverse;
+}
+
+.data-table thead button:focus-visible,
+.data-table .group-row button:focus-visible {
+  outline-offset: -3px;
+}
+
+.data-table thead button svg {
+  opacity: 0;
+  transition: rotate 0.35s var(--spring), opacity 0.15s;
+}
+
+.data-table [aria-sort="ascending"] button,
+.data-table [aria-sort="descending"] button {
+  color: var(--text);
+}
+
+.data-table [aria-sort="ascending"] svg,
+.data-table [aria-sort="descending"] svg {
+  opacity: 1;
+}
+
+.data-table [aria-sort="descending"] svg {
+  rotate: 180deg;
+}
+
+.filter-mark {
+  display: none;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--chart);
+}
+
+.data-table [data-filtered] button {
+  color: var(--text);
+}
+
+.data-table [data-filtered] .filter-mark {
+  display: block;
+}
+
+.filter-panel {
+  width: 264px;
+  max-height: min(480px, calc(100dvh - 24px));
+}
+
+.filter-panel .option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}
+
+.filter-panel .option:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+
+.filter-panel .option[aria-pressed="true"]::after {
+  border-color: currentColor;
+}
+
+.filter-panel .option:not([aria-pressed])::after {
+  display: none;
+}
+
+.filter-panel .option .quiet {
+  margin-inline-start: auto;
+}
+
+.filter-top {
+  position: relative;
+  min-height: 44px;
+  line-height: 44px;
+  text-align: center;
+}
+
+.filter-top .icon-button {
+  position: absolute;
+  inset: 0 auto auto -5px; /* the arrow itself sits on the line of the text */
+  margin: 0;
+}
+
+.filter-name {
+  display: block;
+  margin-top: 8px;
+  padding: 12px 12px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.filter-panel .form-card {
+  margin: 4px 12px 8px;
+  background: var(--glass-fill);
+}
+
+.filter-panel .form-row {
+  min-height: 48px;
+}
+
+.filter-panel > .button[hidden] {
+  display: none;
+}
+
+.filter-panel > .button {
+  width: calc(100% - 24px);
+  margin: 6px 12px;
+}
+
+/* The number and the name stay in place while the rest scrolls sideways */
+.data-table .pick {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 52px;
+  min-width: 52px;
+  padding: 0;
+  color: var(--quiet);
+  text-align: center;
+}
+
+.data-table .main-cell {
+  position: sticky;
+  left: 52px;
+  z-index: 1;
+}
+
+.data-table thead :is(.pick, .main-cell) {
+  z-index: 3;
+}
+
+.pick label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  cursor: pointer;
+}
+
+.pick input {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--bg);
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick input:is(:checked, :focus-visible),
+.pick .all,
+[data-picking] .pick input {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .data-table tbody tr:not(.group-row):hover > * {
+    background: var(--surface);
+  }
+
+  .data-table tr:hover .pick input {
+    opacity: 1;
+  }
+
+  .data-table thead button:hover {
+    color: var(--text);
+  }
+}
+
+.pick input:checked {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.pick input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 2px 5px 5px;
+  border: solid var(--bg);
+  border-width: 0 1.75px 1.75px 0;
+  rotate: 45deg;
+}
+
+.data-table tr:has(.pick input:checked) > *,
+.data-table tbody tr:has(.pick input:checked):hover > * {
+  background: var(--hover);
+}
+
+.data-table td[tabindex] {
+  cursor: default;
+}
+
+.data-table td[tabindex]:focus {
+  outline: 2px solid var(--chart);
+  outline-offset: -2px;
+}
+
+.data-table td:has(.cell-input) {
+  padding: 0;
+  outline: 2px solid var(--chart);
+  outline-offset: -2px;
+}
+
+.cell-input {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 14px;
+  border: 0;
+  outline: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: inherit;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, var(--control-line));
+}
+
+/* The only colors on the screen, and always with the word beside them */
+[data-tone="new"] { --dot: var(--chart); }
+[data-tone="wait"] { --dot: #c98500; }
+[data-tone="done"] { --dot: #2f8f5b; }
+
+.data-table .group-row td {
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.group-name {
+  position: sticky;
+  left: 14px;
+}
+
+.group-row .quiet {
+  margin-inline-start: 8px;
+  font-weight: 400;
+}
+
+.data-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-bottom: 0;
+  background: var(--surface);
+  color: var(--quiet);
+}
+
+.data-table tfoot .main-cell {
+  z-index: 3;
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom-width: 1px;
+}
+
+.choice-panel {
+  min-width: 200px;
+}
+
+.choice-panel .option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}
+
+/* Appears when rows are chosen */
+.table-bar {
+  position: fixed;
+  inset: auto auto 24px 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+  translate: -50% 0;
+  transition: translate 0.5s var(--spring), opacity 0.2s, display 0.5s allow-discrete;
+}
+
+.table-bar[hidden] {
+  display: none;
+  opacity: 0;
+  translate: -50% 80px;
+}
+
+@starting-style {
+  .table-bar:not([hidden]) {
+    opacity: 0;
+    translate: -50% 80px;
+  }
+}
+
+/* On a phone the table goes from edge to edge and scrolls inside itself, both ways (A41) */
+@media (max-width: 767px) {
+  .table-frame {
+    max-height: calc(100dvh - 248px - env(safe-area-inset-bottom)); /* the page itself stays still */
+    margin-inline: -20px;
+    border-inline: 0;
+    border-radius: 0;
+    overscroll-behavior: contain;
+    scroll-padding: 44px 0 44px 150px;
+    scrollbar-width: none;
+  }
+
+  .data-table .pick {
+    display: none;
+  }
+
+  .data-table .main-cell {
+    left: 0;
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .data-table td.main-cell,
+  .data-table .main-cell button,
+  .data-table .group-row td {
+    padding-inline-start: 20px;
+  }
+
+  /* Wide enough that the last column in view is cut, which shows that there is more */
+  .data-table :is(th, td):not(.main-cell, .pick, [colspan]) {
+    min-width: 136px;
+  }
+
+  .group-name {
+    left: 20px;
+  }
+
+  .cell-input {
+    font-size: 16px; /* smaller text makes the phone zoom in */
+  }
+
+  /* The search takes the whole row, and the actions share one glass pill in the top row */
+  .search {
+    max-width: none;
+  }
+
+  .table-actions {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 2;
+    gap: 0;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass);
+    box-shadow: inset 0 1px 0 var(--glass-shine), 0 2px 12px rgb(0 0 0 / 0.08);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+  }
+
+  .table-actions .icon-button {
+    width: 48px;
+    min-height: 44px;
+    border-color: transparent;
+  }
+
+  .table-actions [aria-pressed="true"] {
+    background: var(--glass-fill);
+  }
+
+  body:has(.table-actions) .top-title {
+    inset-inline: 124px;
+  }
+
+  .filter-panel {
+    width: calc(100% - 16px);
+    padding-inline: 12px;
+  }
+}
+
+/* One record: every group on the same background, with the same line between its rows */
+.record {
+  display: grid;
+  gap: 16px;
+}
+
+.record h2 {
+  font-size: 17px;
+  text-align: center;
+}
+
+.record .form-card,
+.record-choices {
+  border-radius: 20px;
+  background: var(--glass-fill);
+}
+
+.record-choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin-inline: 20px;
+}
+
+.record-choices label + label {
+  border-top: 1px solid var(--line);
+}
+
+.record-choices input {
+  position: absolute;
+  inset: 0 -20px;
+  margin: 0;
+  border-radius: 20px;
+  appearance: none;
+}
+
+.record-choices input:checked::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 25px;
+  width: 7px;
+  height: 13px;
+  border: solid currentColor;
+  border-width: 0 1.75px 1.75px 0;
+  translate: 0 -60%;
+  rotate: 45deg;
+}
+
+.record .sheet-actions {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars .bar::before,
+  .table-bar,
+  .chart-point,
+  .data-table thead button svg {
+    transition: none;
+  }
+}

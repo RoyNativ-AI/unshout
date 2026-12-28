@@ -461,7 +461,11 @@ export function inspectPage({ isPhone }) {
 
   function checkListIcons() {
     const MIN_ROWS = 3;
-    const hasIcon = (row) => [...row.querySelectorAll("svg, img, picture, [aria-hidden='true']")].some((item) => {
+    const hasDot = (row) => [...row.querySelectorAll("*")].some((item) => {
+      const { content, width, backgroundColor } = getComputedStyle(item, "::before");
+      return content !== "none" && parseFloat(width) >= 6 && toRgba(backgroundColor)[3] > 0.5; // the colored dot of a status
+    });
+    const hasIcon = (row) => hasDot(row) || [...row.querySelectorAll("svg, img, picture, [aria-hidden='true']")].some((item) => {
       const [icon, box] = [item.getBoundingClientRect(), row.getBoundingClientRect()];
       return icon.width > 0 && icon.left + icon.width / 2 < box.left + box.width / 2;
     });
@@ -565,6 +569,43 @@ export function inspectPage({ isPhone }) {
     }
   }
 
+  function checkTables() {
+    for (const table of visible.filter((element) => element.matches("table"))) {
+      const box = table.getBoundingClientRect();
+      if (isPhone && box.width > document.documentElement.clientWidth) {
+        let frame = table.parentElement;
+        while (frame && !["auto", "scroll"].includes(getComputedStyle(frame).overflowX)) frame = frame.parentElement;
+        const first = [...(table.querySelector("tbody tr:has(> :nth-child(3))") ?? table.querySelector("tbody tr"))?.children ?? []].find((cell) => cell.offsetWidth);
+        if (!frame || frame === document.body) add("warning", "A41", table, "The table is wider than the phone, let it scroll inside its own frame");
+        else if (first && getComputedStyle(first).position !== "sticky") add("warning", "A41", table, "The first column scrolls away on a phone, keep it in place");
+      }
+      const names = table.querySelector("thead th");
+      const isStuck = names && [names, names.parentElement, names.closest("thead")].some((element) => getComputedStyle(element).position === "sticky");
+      if (!isPhone && names && !isStuck && box.height > innerHeight) add("warning", "A41", table, "The column names scroll away, keep them in place");
+    }
+  }
+
+  function checkRowOfControls() {
+    const isField = (element) => element.matches("input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden]), select, .select-trigger");
+    const isButton = (element) => element.matches("button, .button, [role='button']") && !isField(element);
+    const hasShape = (element) => {
+      const { borderTopWidth, borderTopColor, backgroundColor } = getComputedStyle(element);
+      return (parseFloat(borderTopWidth) > 0 && toRgba(borderTopColor)[3] > 0.02) || toRgba(backgroundColor)[3] > 0.02;
+    };
+    const corner = (element, box) => Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, box.height / 2);
+    for (const field of visible.filter((element) => isField(element) && hasShape(element))) {
+      const holder = field.parentElement.matches("label") ? field.parentElement : field; // a field with an icon sits in its label
+      for (const other of [holder.previousElementSibling, holder.nextElementSibling]) {
+        if (!other || !visible.includes(other) || !isButton(other) || !hasShape(other)) continue;
+        const [a, b] = [field.getBoundingClientRect(), other.getBoundingClientRect()];
+        const isBeside = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 10 && (b.left >= a.right - 2 || b.right <= a.left + 2);
+        if (!isBeside) continue;
+        const problems = [Math.abs(a.height - b.height) > 2 && "height", Math.abs(corner(field, a) - corner(other, b)) > 4 && "corners"].filter(Boolean);
+        if (problems.length) add("warning", "A42", other, `A button beside a field has different ${problems.join(" and ")}, controls in one row look like one family`);
+      }
+    }
+  }
+
   function checkPeriodList() {
     const PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
     const lists = new Map();
@@ -663,6 +704,8 @@ export function inspectPage({ isPhone }) {
   checkOneLineLabels();
   checkDragOnPhone();
   checkPeriodList();
+  checkRowOfControls();
+  checkTables();
   checkFileButtons();
   checkDateFields();
   checkSideStripes();

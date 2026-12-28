@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 39 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 42 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -61,6 +61,15 @@ Most generated screens look fine until you press something. Here the parts behin
 
 They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/unshout/assets/example.html) to try them.
 
+## Dashboards and tables
+
+![A sales overview with four cards. Pressing Orders bends the line below into orders over time, and moving over the chart changes all the cards to that day. Then a table of orders is filtered by status, grouped, and a cell is edited. On a phone the same table scrolls inside itself, and a name opens the whole order.](docs/data.gif)
+
+- **Summary cards and one chart.** Pressing a card shows that number over time, next to the period before it. Moving over the chart changes the cards to that day.
+- **A table that works like a spreadsheet.** Edit in the cell, move with the arrow keys, sort and filter every column, group, and change several rows at once. On a phone it stays a table that scrolls inside itself, and pressing a name opens the whole row.
+
+Try them in [dashboard.html](examples/dashboard.html) and [table.html](examples/table.html). The numbers are samples.
+
 ## Light and dark, always both
 
 ![Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode.](docs/cover.png)
@@ -79,7 +88,10 @@ The skill also teaches the agent to explain a product with a small moving illust
 | Account and settings open over the app, not as a page | A side trip should not feel like a new site |
 | Titles, cards and buttons start on one line | A few pixels to the side already look careless |
 | Text in a button is always one line | Two lines look broken |
-| A time filter has minutes, days and exact dates | "Last 30 days" is not enough for live data |
+| A time filter has four or five periods that fit the screen, and exact dates | A long list is work, and "Last 30 days" alone is not enough |
+| Summary cards open over time in one chart | A number alone does not say if things are good |
+| Every table column can be filtered | People look for a few rows, not for all of them |
+| A search field and the buttons beside it share one shape | Mixed shapes look like parts of different products |
 | Files are added by pressing, and on a computer also by dragging | People expect both, and a phone has nothing to drag |
 | The logo moves, with an idea from the product | It is part of the design |
 | Never a popup on top of a popup | People lose their place |
