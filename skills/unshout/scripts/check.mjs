@@ -55,22 +55,6 @@ function compareData(before, after) {
   });
 }
 
-// src/checker/response.ts
-var GOOD = 200;
-var watchAnswers = (page) => page.addInitScript(() => {
-  new PerformanceObserver((list) => {
-    const watched = window;
-    for (const { duration } of list.getEntries()) watched.slowestAnswer = Math.max(watched.slowestAnswer ?? 0, duration);
-  }).observe({ type: "event", durationThreshold: 16 });
-});
-var readAnswer = (page) => page.evaluate(() => window.slowestAnswer ?? 0);
-function checkAnswer(results) {
-  const fastest = Math.min(...results.map(({ answer }) => answer));
-  if (fastest <= GOOD) return [];
-  const message = `A press was answered after ${Math.round(fastest)}ms, it should take less than ${GOOD}ms`;
-  return [{ level: "warning", rule: "A47", where: "html", message }];
-}
-
 // src/checker/settle.ts
 var settle = (page, { quiet = 150, limit = 1500 } = {}) => page.evaluate(
   async ({ quiet: quiet2, limit: limit2 }) => {
@@ -92,6 +76,68 @@ var settle = (page, { quiet = 150, limit = 1500 } = {}) => page.evaluate(
   { quiet, limit }
 );
 
+// src/checker/jobs.ts
+var MOST = 6;
+async function openLists(page, jobs, readOpenList2) {
+  const start = page.url();
+  for (const [index, job] of [...jobs.entries()].filter(([, { canOpen }]) => canOpen).slice(0, MOST)) {
+    const button = page.locator(`[data-unshout-job="${index}"]`);
+    if (!await button.click({ timeout: 1e3 }).then(
+      () => true,
+      () => false
+    ))
+      return;
+    await settle(page);
+    if (page.url() !== start) return;
+    const list = await page.evaluate(readOpenList2(index));
+    if (list) Object.assign(job, { options: list.options, open: list.look });
+    await page.keyboard.press("Escape");
+    await settle(page);
+    if (await page.evaluate(readOpenList2(index))) return;
+  }
+}
+var isSame = (one, other) => {
+  if (one.type !== other.type) return false;
+  if (one.subjects.some((subject) => other.subjects.includes(subject))) return true;
+  const shared = one.options.filter((option) => other.options.includes(option)).length;
+  return shared >= 3 && shared >= 0.8 * Math.max(one.options.length, other.options.length);
+};
+function compareJobs(first, other, firstName) {
+  return other.jobs.flatMap((job) => {
+    const twins = first.jobs.filter((known) => isSame(known, job));
+    if (!twins.length) return [];
+    const report = (here, there) => [
+      {
+        level: job.type === "choice" ? "error" : "warning",
+        rule: "A45",
+        where: job.where,
+        message: `"${job.name}" is built again here: ${here}. On ${firstName}: ${there}. Use one part`
+      }
+    ];
+    const alike = twins.filter(({ look }) => look === job.look);
+    if (!alike.length) return report(job.look, twins[0].look);
+    const { open } = job;
+    if (!open || alike.some((twin) => !twin.open || twin.open === open)) return [];
+    return report(`an open list with ${open}`, alike[0].open ?? "");
+  });
+}
+
+// src/checker/response.ts
+var GOOD = 200;
+var watchAnswers = (page) => page.addInitScript(() => {
+  new PerformanceObserver((list) => {
+    const watched = window;
+    for (const { duration } of list.getEntries()) watched.slowestAnswer = Math.max(watched.slowestAnswer ?? 0, duration);
+  }).observe({ type: "event", durationThreshold: 16 });
+});
+var readAnswer = (page) => page.evaluate(() => window.slowestAnswer ?? 0);
+function checkAnswer(results) {
+  const fastest = Math.min(...results.map(({ answer }) => answer));
+  if (fastest <= GOOD) return [];
+  const message = `A press was answered after ${Math.round(fastest)}ms, it should take less than ${GOOD}ms`;
+  return [{ level: "warning", rule: "A47", where: "html", message }];
+}
+
 // src/checker/check-page.ts
 var PHONE_MAX = 767;
 var pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
@@ -99,6 +145,10 @@ var inspect = (isPhone) => `(() => { ${pageScript}
 return unshout.inspectPage({ isPhone: ${isPhone} }); })()`;
 var collect = `(() => { ${pageScript}
 return unshout.collectParts(); })()`;
+var collectJobs = `(() => { ${pageScript}
+return unshout.collectJobs(); })()`;
+var readOpenList = (index) => `(() => { ${pageScript}
+return unshout.readOpenList(${index}); })()`;
 var read = `(() => { ${pageScript}
 return unshout.readData(); })()`;
 var FILTER_WAIT = 1500;
@@ -158,9 +208,15 @@ async function checkWidth(browser2, options2, target, width) {
         scheme,
         findings: [...unfiltered, ...await page.evaluate(inspect(isPhone))],
         parts: await page.evaluate(collect),
+        jobs: [],
         answer
       });
       looks.push(await page.evaluate(readColors));
+    }
+    if (options2.targets.length > 1) {
+      const jobs = await page.evaluate(collectJobs);
+      if (width === Math.max(...options2.widths)) await openLists(page, jobs, readOpenList);
+      for (const result of results) result.jobs = jobs;
     }
     if (looks[0] === looks[1]) results[0].findings.push(SAME_IN_BOTH);
     return results;
@@ -375,7 +431,13 @@ try {
   pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
   for (const [index, target] of others.entries()) {
     otherResults[index].forEach((result, i) => {
-      const different = comparePages(firstResults[i], result, first.name);
+      const earlier = [
+        { name: first.name, results: firstResults },
+        ...others.slice(0, index).map(({ name }, at) => ({ name, results: otherResults[at] }))
+      ];
+      const rebuilt = earlier.flatMap(({ name, results }) => compareJobs(results[i], result, name)).filter(({ where }, at, all) => all.findIndex((finding) => finding.where === where) === at);
+      const isNamed = (where) => rebuilt.some((finding) => finding.where === where);
+      const different = [...rebuilt, ...comparePages(firstResults[i], result, first.name).filter(({ where }) => !isNamed(where))];
       pages.push({ ...result, page: target.name, findings: [...result.findings, ...different] });
     });
   }
@@ -393,6 +455,8 @@ if (options.json) {
   console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings }, null, 2));
 } else {
   print(findings);
+  if (options.targets.length === 1 && !options.steps.length)
+    console.log("One page was checked. Give all pages in one command, to find parts that were built twice.");
   console.log(`${errors} errors, ${findings.length - errors} warnings`);
 }
 process.exitCode = errors > 0 ? 1 : 0;

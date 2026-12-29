@@ -12,6 +12,18 @@ export interface Part {
   look: string;
 }
 
+// Something with one subject, such as choosing a repo, or the list of all repos
+export interface Job {
+  type: "choice" | "list";
+  name: string;
+  subjects: string[];
+  where: string;
+  look: string;
+  options: string[];
+  canOpen: boolean;
+  open?: string; // how its open list looks
+}
+
 // What every check gets
 export interface Page {
   isPhone: boolean;

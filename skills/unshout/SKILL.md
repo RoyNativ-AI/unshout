@@ -63,10 +63,11 @@ With the plugin installed, a panel beside the chat shows this list, the results 
 - **One or two screens:** work alone. An agent has to learn everything again, so it is slower for small work.
 - **Three independent screens or more:** first agree on the direction, and finish the shared parts, such as colors, buttons and fields, yourself. Then start one agent for each screen or group of close screens, all in one message, and up to about five.
 - Each agent gets: its screen and address, its own files and the shared files that it must not change, the mode (Fix or Redesign), the list of problems, the rules by number and the path of this skill, the command to check with, and what to send back: what was fixed, what is left, and which shared part should change, in a few lines.
+- Each agent also gets the list of shared parts with their files, and the names of the things that appear on more than one screen, such as repos or people. It uses them. When a part is missing it says so, and does not build its own.
 - Two agents never write to the same file. When they must, use separate worktrees, or do that file yourself.
 - Then change the shared parts that they asked for, and run the checker on all pages together, since one screen can be right alone and different from the others (A45).
 
-1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, and find the components it already has on every page, not only on this one. A new component is the last resort (A45).
+1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, and find the components it already has on every page, not only on this one. A new component is the last resort (A45). Then write a short list: each control that this screen needs, and the file that already has it. "None" is an answer only after a search by the words on the screen, such as "All repos", and a look at the other screens.
 2. **List.** Write the problems, one line each with its place. If the screen is already good, say so and suggest at most three small changes.
 3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.
 4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. In Fix mode, list these and ask first.
@@ -74,7 +75,7 @@ With the plugin installed, a panel beside the chat shows this list, the results 
 6. **Line up the neighbors.** A part that was moved or resized takes the parts around it to the same line, at every width (A66).
 7. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
 8. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
-9. **Check.** Run the script below, on several pages together when the product has them, fix what it finds, then look at the screenshots yourself.
+9. **Check.** Run the script below on all pages of the product in one command, also when only one of them changed, fix what it finds, then look at the screenshots yourself.
 10. **Remember.** After New or Redesign work, run the script in "Later features" and fill in `DESIGN.md`. In Fix mode, offer it and wait.
 11. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 

@@ -21,9 +21,11 @@ var unshout = (() => {
   // src/checker/page/index.ts
   var index_exports = {};
   __export(index_exports, {
+    collectJobs: () => collectJobs,
     collectParts: () => collectParts,
     inspectPage: () => inspectPage,
-    readData: () => readData
+    readData: () => readData,
+    readOpenList: () => readOpenList
   });
 
   // src/checker/page/dom.ts
@@ -113,15 +115,100 @@ var unshout = (() => {
     return data;
   }
 
+  // src/checker/page/jobs.ts
+  var CHOOSER = "select, [role='combobox'], button[aria-haspopup]:not([aria-haspopup='dialog']), [role='button'][aria-haspopup], button[aria-expanded]";
+  var ALL = /^(all|any|every)\s+\p{L}/iu;
+  var FILLER = /^(all|any|every|select|choose|pick|filter|by|the|a|an|your|of|list)$/;
+  var MARK = "data-unshout-job";
+  var subjectOf = (text) => text.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter((word) => word && !FILLER.test(word)).map(
+    (word) => word.replace(/^repositor(y|ies)$/, "repo").replace(/ies$/, "y").replace(/(?<=\w{3})s$/, "")
+  ).join(" ");
+  var round = (value) => Math.round(parseFloat(value) || 0);
+  var words = (element) => element instanceof HTMLElement ? element.innerText.trim() : "";
+  var labelOf = (element) => {
+    const ids = element.getAttribute("aria-labelledby")?.split(/\s+/) ?? [];
+    const labels = element instanceof HTMLSelectElement || element instanceof HTMLInputElement ? [...element.labels ?? []] : [];
+    return [element.getAttribute("aria-label") ?? "", ...ids.map((id) => words(document.getElementById(id))), ...labels.map(words)];
+  };
+  function lookOf(element) {
+    const { fontSize, borderTopLeftRadius, borderTopWidth, backgroundColor } = getComputedStyle(element);
+    const { height } = element.getBoundingClientRect();
+    const corner = Math.min(round(borderTopLeftRadius), Math.round(height / 2));
+    const kind = element.matches("select") ? "the browser's own list" : element.matches("input") ? "a field" : "a button with a list";
+    const isPlain = round(borderTopWidth) === 0 && /, 0\)$|transparent/.test(backgroundColor);
+    return `${kind}, ${Math.round(height)}px high, ${corner}px corners, ${round(fontSize)}px text${isPlain ? ", no box" : ""}`;
+  }
+  function readChoosers() {
+    const jobs = [];
+    for (const element of document.body.querySelectorAll("select, button, input, [role='button'], [role='combobox']")) {
+      if (!isVisible(element) || isDecorative(element) || element.closest("nav, dialog, [role='listbox'], [role='menu'], table, li"))
+        continue;
+      const text = element instanceof HTMLSelectElement ? element.options[0]?.text ?? "" : words(element);
+      if (!element.matches(CHOOSER) && !(element.matches("button, [role='button']") && ALL.test(text))) continue;
+      const names = [...labelOf(element), ALL.test(text) || element.matches("[aria-haspopup]") ? text : ""];
+      const subjects = [...new Set(names.filter((name) => name.length < 40).map(subjectOf))].filter(Boolean);
+      if (!subjects.length) continue;
+      element.setAttribute(MARK, String(jobs.length));
+      const canOpen = !element.matches("select") && element.matches(CHOOSER);
+      const options = element instanceof HTMLSelectElement ? [...element.options].map((option) => option.text.trim()) : [];
+      jobs.push({
+        type: "choice",
+        name: names.find(Boolean) ?? "",
+        subjects,
+        where: describe(element),
+        look: lookOf(element),
+        options,
+        canOpen
+      });
+    }
+    return jobs;
+  }
+  function readLists() {
+    const jobs = [];
+    for (const title of document.body.querySelectorAll("h2, h3")) {
+      if (!isVisible(title) || title.closest("dialog, nav")) continue;
+      const box = title.closest("section, article, [class*='card'], [class*='panel']");
+      const list = [...box?.querySelectorAll("table, ul, ol, [role='list'], [role='table'], [role='grid']") ?? []].find(
+        isVisible
+      );
+      const row = list && [...list.querySelectorAll("tbody tr, li, [role='listitem'], [role='row']")].find(isVisible);
+      const subject = subjectOf(words(title));
+      if (!list || !row || !subject) continue;
+      const kind = list.matches("table, [role='table'], [role='grid']") ? "a table" : "a list";
+      const look = `${kind}, rows ${Math.round(row.getBoundingClientRect().height / 4) * 4}px high, ${round(getComputedStyle(row).fontSize)}px text`;
+      jobs.push({ type: "list", name: words(title), subjects: [subject], where: describe(title), look, options: [], canOpen: false });
+    }
+    return jobs;
+  }
+  var collectJobs = () => [...readChoosers(), ...readLists()];
+  function readOpenList(index) {
+    const button = document.querySelector(`[${MARK}="${index}"]`);
+    const named = document.getElementById(button?.getAttribute("aria-controls") ?? "");
+    const open = [...document.querySelectorAll("[role='listbox'], [role='menu'], [popover], [role='dialog'], dialog[open]")];
+    const panel = [named, ...open].find((element) => element && element !== button && isVisible(element));
+    if (!panel) return null;
+    const rows = [...panel.querySelectorAll("[role='option'], [role^='menuitem'], li, button")].filter(isVisible);
+    if (!rows.length) return null;
+    const search = panel.querySelector("input:not([type='checkbox'], [type='radio'], [type='hidden'])");
+    const { fontSize } = getComputedStyle(rows[0]);
+    const look = [
+      `${round(getComputedStyle(panel).borderTopLeftRadius)}px corners`,
+      `rows ${Math.round(rows[0].getBoundingClientRect().height)}px high`,
+      `${round(fontSize)}px text`,
+      search && isVisible(search) ? "with search" : "no search"
+    ];
+    return { look: look.join(", "), options: rows.map((row) => row.innerText.trim().split("\n")[0]).filter(Boolean) };
+  }
+
   // src/checker/page/parts.ts
   var DATE = /\b(today|yesterday|last \d+|last (hour|week|month|year)|this (week|month|year)|between dates|date range)\b/i;
   var FIELD = "input:not([type]), input:is([type='text'], [type='email'], [type='search'], [type='password'], [type='number'], [type='tel']), textarea";
   var hasFill = (element) => !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(element).backgroundColor);
   function kindOf(element) {
     const isButton = element.matches("button, [role='button'], [role='combobox'], select");
-    const words = `${element.innerText ?? ""} ${element.getAttribute("aria-label") ?? ""}`;
+    const words2 = `${element.innerText ?? ""} ${element.getAttribute("aria-label") ?? ""}`;
     if (element.matches("input[type='date'], input[type='datetime-local'], input[type='month']")) return "Date control";
-    if (isButton && DATE.test(words) && words.length < 60 && !element.closest("[role='menu'], [role='listbox'], dialog"))
+    if (isButton && DATE.test(words2) && words2.length < 60 && !element.closest("[role='menu'], [role='listbox'], dialog"))
       return "Date control";
     if (element.matches("select, [role='combobox'], button[aria-haspopup='listbox']")) return "Dropdown";
     if (element.matches(FIELD)) return element.localName === "textarea" ? null : "Field";
@@ -173,13 +260,13 @@ var unshout = (() => {
       const off = isLeft ? left - box.left : right - box.right;
       if (isOff(off, 0)) add("warning", "A58", button, `It stands ${Math.round(Math.abs(off))}px off the edge of the message box`);
     }
-    const [words, text] = [innerSides(field), innerSides(talk)];
-    if (isOff(words.left, text.left) || isOff(words.right, text.right))
+    const [words2, text] = [innerSides(field), innerSides(talk)];
+    if (isOff(words2.left, text.left) || isOff(words2.right, text.right))
       add(
         "warning",
         "A58",
         talk,
-        `The talk starts at ${Math.round(text.left)}px and the words in the message box at ${Math.round(words.left)}px`
+        `The talk starts at ${Math.round(text.left)}px and the words in the message box at ${Math.round(words2.left)}px`
       );
   }
   function checkBoxControls({ visible, add }) {
@@ -352,8 +439,8 @@ var unshout = (() => {
       if (control.closest("form, [role='listbox'], [role='menu']")) continue;
       const text = control instanceof HTMLSelectElement ? control.selectedOptions[0]?.text ?? "" : control.innerText;
       if (!PERIOD.test(text.trim())) continue;
-      const words = text.trim().length * parseFloat(getComputedStyle(control).fontSize) * 0.6;
-      if (control.getBoundingClientRect().width > words + ROOM)
+      const words2 = text.trim().length * parseFloat(getComputedStyle(control).fontSize) * 0.6;
+      if (control.getBoundingClientRect().width > words2 + ROOM)
         add("warning", "A36", control, "The period looks like a form field, use a small button with a calendar icon, as wide as its words");
     }
   }
@@ -515,11 +602,11 @@ var unshout = (() => {
       (element) => element.matches("[aria-haspopup='listbox'], [role='combobox']:not(input), .select-trigger, button[aria-expanded]")
     )) {
       const arrow = [...field.querySelectorAll("svg")].at(-1);
-      const words = wordBoxes(field);
-      if (!arrow || !isArrow(arrow) || !words.length) continue;
+      const words2 = wordBoxes(field);
+      if (!arrow || !isArrow(arrow) || !words2.length) continue;
       const isRtl = getComputedStyle(field).direction === "rtl";
       const [box, icon] = [field.getBoundingClientRect(), arrow.getBoundingClientRect()];
-      const isAfterWords = isRtl ? icon.right <= Math.min(...words.map(({ left }) => left)) + 2 : icon.left >= Math.max(...words.map(({ right }) => right)) - 2;
+      const isAfterWords = isRtl ? icon.right <= Math.min(...words2.map(({ left }) => left)) + 2 : icon.left >= Math.max(...words2.map(({ right }) => right)) - 2;
       const gap = Math.round(isRtl ? icon.left - box.left : box.right - icon.right);
       if (isAfterWords && gap > FAR)
         add("warning", "A67", field, `The arrow follows the words, and ${gap}px stay empty after it. Put it at the end of the field`);
@@ -1099,17 +1186,17 @@ var unshout = (() => {
     for (const element of visible) {
       if (!element.matches("h1, h2, h3, h4, h5, h6, p") && !(ownText(element) && getComputedStyle(element).display === "block")) continue;
       if (isDecorative(element)) continue;
-      const words = wordBoxes(element);
-      if (words.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
-      const [previous, last] = words.slice(-2);
+      const words2 = wordBoxes(element);
+      if (words2.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
+      const [previous, last] = words2.slice(-2);
       if ((last.top + last.bottom) / 2 > previous.bottom) {
         add("error", "A19", element, "The last line is a single word");
         continue;
       }
       const isOnLastLine = ({ bottom }) => bottom > (last.top + last.bottom) / 2;
       const widthOf = (boxes) => Math.max(...boxes.map(({ right }) => right)) - Math.min(...boxes.map(({ left }) => left));
-      const ending = words.filter(isOnLastLine);
-      if (ending.length < words.length && widthOf(ending) < widthOf(words) * SHORT_END)
+      const ending = words2.filter(isOnLastLine);
+      if (ending.length < words2.length && widthOf(ending) < widthOf(words2) * SHORT_END)
         add("warning", "A19", element, "The last line has only a few short words, use fewer words so it fits, or more so it fills the line");
     }
   }

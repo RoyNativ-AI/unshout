@@ -2,6 +2,7 @@ import { fail, messageOf } from "../shared/errors.ts";
 import { launch, loadChromium } from "./browser.ts";
 import { checkWidth } from "./check-page.ts";
 import { comparePages } from "./compare.ts";
+import { compareJobs } from "./jobs.ts";
 import { readOptions, type Target } from "./options.ts";
 import { inTurn } from "./pool.ts";
 import { checkRefresh } from "./refresh.ts";
@@ -27,7 +28,16 @@ try {
   pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
   for (const [index, target] of others.entries()) {
     otherResults[index].forEach((result, i) => {
-      const different = comparePages(firstResults[i], result, first.name);
+      // The part may be missing on the first page, so every page before this one is asked
+      const earlier = [
+        { name: first.name, results: firstResults },
+        ...others.slice(0, index).map(({ name }, at) => ({ name, results: otherResults[at] })),
+      ];
+      const rebuilt = earlier
+        .flatMap(({ name, results }) => compareJobs(results[i], result, name))
+        .filter(({ where }, at, all) => all.findIndex((finding) => finding.where === where) === at);
+      const isNamed = (where: string) => rebuilt.some((finding) => finding.where === where);
+      const different = [...rebuilt, ...comparePages(firstResults[i], result, first.name).filter(({ where }) => !isNamed(where))];
       pages.push({ ...result, page: target.name, findings: [...result.findings, ...different] });
     });
   }
@@ -47,6 +57,8 @@ if (options.json) {
   console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings }, null, 2));
 } else {
   print(findings);
+  if (options.targets.length === 1 && !options.steps.length)
+    console.log("One page was checked. Give all pages in one command, to find parts that were built twice.");
   console.log(`${errors} errors, ${findings.length - errors} warnings`);
 }
 process.exitCode = errors > 0 ? 1 : 0;

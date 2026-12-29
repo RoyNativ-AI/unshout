@@ -128,6 +128,21 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.deepEqual(different[0].widths, [375, 1440]);
   });
 
+  test("the same control that was built again on another page is reported, also when only its open list is different", async () => {
+    // The page between them has none of these parts
+    const { findings } = await check("repos-dashboard.html", fixture("good.html"), fixture("repos-access.html"), "--widths", "1440");
+    const again = findings.filter(({ rule, message }) => rule === "A45" && message.includes("is built again"));
+    assert.deepEqual(again.map(({ level, where }) => `${level} ${where}`).sort(), [
+      "error button#people",
+      "error select#repos",
+      "warning body > section > h2",
+    ]);
+    const missing = await check("good.html", fixture("repos-dashboard.html"), fixture("repos-access.html"), "--widths", "1440");
+    assert.equal(missing.findings.filter(({ message }) => message.includes("is built again")).length, 3, "it is not on the first page");
+    const same = await check("repos-dashboard.html", fixture("repos-dashboard.html"), "--widths", "1440");
+    assert.equal(same.findings.filter(({ rule }) => rule === "A45").length, 0);
+  });
+
   test("numbers and charts that ignore the filter are reported", async () => {
     const { findings } = await check("filter.html", "--widths", "1440", "--filter", "#month");
     const ignored = findings.filter(({ rule }) => rule === "A46").map(({ where }) => where);
