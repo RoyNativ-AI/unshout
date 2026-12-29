@@ -73,7 +73,14 @@ export function checkCards({ visible, add }: Page) {
     texts[0].forEach((first, index) => {
       const counts = texts.map((list) => lineCount(list[index]));
       if (new Set(counts).size > 1) {
-        add("error", "A5", first, `Matching text in ${texts.length} sibling cards has different line counts: ${counts.join(", ")}`);
+        // Under each other they still read well, beside each other they do not
+        const isPile = new Set(texts.map((list) => Math.round(list[0].getBoundingClientRect().left))).size === 1;
+        add(
+          isPile ? "warning" : "error",
+          "A5",
+          first,
+          `Matching text in ${texts.length} sibling cards has different line counts: ${counts.join(", ")}`,
+        );
       }
     });
   }
@@ -127,6 +134,13 @@ export function checkPlanFeatures({ visible, add }: Page) {
   }
 }
 
+// A logo over its name in the middle of a small tile
+const isCenteredInside = (element: Element) => {
+  const { alignItems, justifyItems, justifyContent, placeItems, flexDirection, display } = getComputedStyle(element);
+  if (display.includes("grid")) return `${justifyItems} ${placeItems} ${justifyContent}`.includes("center");
+  return (flexDirection.startsWith("column") ? alignItems : justifyContent) === "center";
+};
+
 // A list whose numbers are drawn with styles: the text follows its number, and not the line of the page
 const hasNumberBefore = (element: Element) => {
   for (let node: Element | null = element; node; node = node.parentElement) {
@@ -162,7 +176,7 @@ export function checkStartLine({ visible, add }: Page) {
     if (!ownText(element) || isLoose(element) || element.closest("button, [role='button'], svg, table")) continue;
     if (painted.some((box) => box.contains(element) || element.contains(box))) continue;
     const style = getComputedStyle(element);
-    if (style.textAlign === "center") continue;
+    if (style.textAlign === "center" || (/flex|grid/.test(style.display) && isCenteredInside(element))) continue;
     range.selectNodeContents(element);
     const text = range.getBoundingClientRect();
     if (hasNumberBefore(element)) continue;

@@ -109,9 +109,10 @@ var unshout = (() => {
     const text = ownText(element);
     return /\d/.test(text) ? text : null;
   }
-  function readData() {
+  function readData(filter) {
+    const section = filter && isLanding() ? document.querySelector(filter)?.closest("section") : null;
     const data = {};
-    for (const element of document.body.querySelectorAll("*")) {
+    for (const element of (section ?? document.body).querySelectorAll("*")) {
       if (element.matches(NOT_DATA) || element.closest(NOT_DATA) || !isVisible(element)) continue;
       const isChart = element.matches("svg, canvas");
       if (isDecorative(element) && !isChart) continue;
@@ -1019,7 +1020,13 @@ var unshout = (() => {
       texts[0].forEach((first, index) => {
         const counts = texts.map((list) => lineCount(list[index]));
         if (new Set(counts).size > 1) {
-          add("error", "A5", first, `Matching text in ${texts.length} sibling cards has different line counts: ${counts.join(", ")}`);
+          const isPile = new Set(texts.map((list) => Math.round(list[0].getBoundingClientRect().left))).size === 1;
+          add(
+            isPile ? "warning" : "error",
+            "A5",
+            first,
+            `Matching text in ${texts.length} sibling cards has different line counts: ${counts.join(", ")}`
+          );
         }
       });
     }
@@ -1066,6 +1073,11 @@ var unshout = (() => {
       }
     }
   }
+  var isCenteredInside = (element) => {
+    const { alignItems, justifyItems, justifyContent, placeItems, flexDirection, display } = getComputedStyle(element);
+    if (display.includes("grid")) return `${justifyItems} ${placeItems} ${justifyContent}`.includes("center");
+    return (flexDirection.startsWith("column") ? alignItems : justifyContent) === "center";
+  };
   var hasNumberBefore = (element) => {
     for (let node = element; node; node = node.parentElement) {
       if (!["none", "normal", '""'].includes(getComputedStyle(node, "::before").content)) return true;
@@ -1095,7 +1107,7 @@ var unshout = (() => {
       if (!ownText(element) || isLoose(element) || element.closest("button, [role='button'], svg, table")) continue;
       if (painted.some((box2) => box2.contains(element) || element.contains(box2))) continue;
       const style = getComputedStyle(element);
-      if (style.textAlign === "center") continue;
+      if (style.textAlign === "center" || /flex|grid/.test(style.display) && isCenteredInside(element)) continue;
       range.selectNodeContents(element);
       const text = range.getBoundingClientRect();
       if (hasNumberBefore(element)) continue;
@@ -1469,8 +1481,8 @@ var unshout = (() => {
       const splitOnPurpose = [...heading.children].some((child) => child.localName === "br" || getComputedStyle(child).display === "block");
       const isTwoSentences = /[.!?] \S.*[.!?]?$/s.test(heading.innerText.trim());
       const lines = lineCount(heading);
-      if (lines > (splitOnPurpose || isTwoSentences || isLanding() ? 2 : 1))
-        add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
+      const most = isLanding() ? 3 : splitOnPurpose || isTwoSentences ? 2 : 1;
+      if (lines > most) add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
     }
   }
   function checkOneLineLabels({ visible, add }) {
@@ -1480,9 +1492,14 @@ var unshout = (() => {
     };
     const hasOwnText = (element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim()));
     const isContent = (control, text) => {
-      const texts = [control, ...control.querySelectorAll("*")].filter((element) => ownText(element) && isVisible(element));
-      const isTall = texts.some((element) => element.getBoundingClientRect().top >= text.getBoundingClientRect().bottom - 1);
-      return isTall || /[?\u061f]$/.test(control.innerText.trim());
+      const range = document.createRange();
+      const first = [...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      if (first) range.selectNodeContents(first);
+      const { bottom } = range.getClientRects()[0] ?? text.getBoundingClientRect();
+      const hasSecondLine = [...control.querySelectorAll("*")].some(
+        (element) => element !== text && ownText(element) && isVisible(element) && getComputedStyle(element).display !== "inline" && element.getBoundingClientRect().top >= bottom - 2
+      );
+      return hasSecondLine || /[?\u061f]$/.test(control.innerText.trim());
     };
     const isCut = (element) => getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
     for (const control of visible) {

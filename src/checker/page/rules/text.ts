@@ -73,8 +73,8 @@ export function checkHeadline({ isPhone, visible, add }: Page) {
     const splitOnPurpose = [...heading.children].some((child) => child.localName === "br" || getComputedStyle(child).display === "block");
     const isTwoSentences = /[.!?] \S.*[.!?]?$/s.test(heading.innerText.trim());
     const lines = lineCount(heading);
-    if (lines > (splitOnPurpose || isTwoSentences || isLanding() ? 2 : 1))
-      add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
+    const most = isLanding() ? 3 : splitOnPurpose || isTwoSentences ? 2 : 1;
+    if (lines > most) add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
   }
 }
 
@@ -87,9 +87,19 @@ export function checkOneLineLabels({ visible, add }: Page) {
     [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim()));
   // A row that can be pressed, or a question that opens its answer, holds content and not the name of an action
   const isContent = (control: HTMLElement, text: HTMLElement) => {
-    const texts = [control, ...control.querySelectorAll("*")].filter((element) => ownText(element) && isVisible(element));
-    const isTall = texts.some((element) => element.getBoundingClientRect().top >= text.getBoundingClientRect().bottom - 1);
-    return isTall || /[?\u061f]$/.test(control.innerText.trim());
+    const range = document.createRange();
+    const first = [...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+    if (first) range.selectNodeContents(first);
+    const { bottom } = range.getClientRects()[0] ?? text.getBoundingClientRect();
+    const hasSecondLine = [...control.querySelectorAll("*")].some(
+      (element) =>
+        element !== text &&
+        ownText(element) &&
+        isVisible(element) &&
+        getComputedStyle(element).display !== "inline" &&
+        element.getBoundingClientRect().top >= bottom - 2,
+    );
+    return hasSecondLine || /[?\u061f]$/.test(control.innerText.trim());
   };
   const isCut = (element: Element) => getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
   for (const control of visible) {

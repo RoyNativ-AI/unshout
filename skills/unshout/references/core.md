@@ -70,7 +70,7 @@ Sources: [Adopting Liquid Glass](https://developer.apple.com/documentation/techn
 ## A9. The font is a decision, not a default
 Choose the font before designing the screen, and write one sentence on why it fits this product. "It was already there" is not a reason.
 
-- An existing brand font wins.
+- An existing brand font wins. **In a redesign, a font that is loaded on purpose and reads well is the font of the brand, so it stays.** Only a default, such as Inter or Arial, is a choice nobody made.
 - Apple apps use the system font (San Francisco) with the system text styles, so text follows the user's size setting.
 - On the web, English is one of two families, picked by the product's character:
   - **Instrument Sans**: the default. Apps, dashboards, forms, anything with a lot of text.
@@ -501,7 +501,7 @@ Pick the sizes once, before the first screen, and use only them. AI picks a new 
 | Smallest: chart axis, badge | 12 or 13 | 12 or 13 | 1.4 |
 
 - **At most six sizes on one page**, and one large one. A landing page may use eight. Neighbors differ clearly: 16 beside 17 looks like a mistake.
-- **The larger the text, the tighter the lines.** Large headlines may also have slightly tighter letters, up to -0.02em. Normal and small text keeps its letter spacing.
+- **The larger the text, the tighter the lines.** Large headlines may also have slightly tighter letters, up to -0.02em, but not in Hebrew. Normal and small text keeps its letter spacing.
 - **Rank follows size.** One `h1`, then `h2`, then `h3`, with no level skipped. A lower heading is never larger than the one above it. Only the small title in the top row of an app screen may be smaller than what is under it (A37). Choose the level by meaning and the size with CSS.
 - **Before making text larger,** try a stronger color, a heavier weight or more space around it. Change one or two of them, not all three.
 - Sizes are in `rem`, so text grows with the user's own setting. A headline that grows with the window uses `clamp()` with a `rem` part in it, never `vw` alone.
@@ -620,7 +620,7 @@ Ready part: `data-tip="..."` in the starter files. **Check:** the script reports
 
 Only for a product that takes payments. Every screen of it uses the product's font, colors, corners and words: plans, adding a card, the default card, removing a card, invoices, receipts, changing and canceling. Never send people to a hosted portal or a page with another look.
 
-- **The pricing page** shows at most three plans, each a full card on a light line: name, a large price with a small `/month`, one grey line such as `No card needed`, a line, what is included with a check for each, and a full width button at the bottom. Prices, lines and buttons stand on the same height in all cards. **Each feature is one line,** at every width: two to four words, with no brackets and no explanation. A longer one is split into two features, or explained in a hint (A48). One plan has a line in the accent color and the main button, with no gradient, glow or `Most popular` ribbon. It must still be found at a glance: when the line is too quiet, fill the whole card with the dark or the brand color. The things that make people choose it can stand in one tinted box. Month and year switch in one control that says what is saved.
+- **The pricing page** shows at most three plans, each a full card on a light line: name, a large price with a small `/month`, one grey line such as `No card needed`, a line, what is included with a check for each, and a full width button at the bottom. Prices, lines and buttons stand on the same height in all cards. **Each feature is one line,** at every width: two to four words, with no brackets and no explanation. A longer one is split into two features, or explained in a hint (A48). One plan has a line in the accent color and the main button, with no gradient, glow or colored ribbon. When it is true, `Most popular` may stand there as small plain words. It must still be found at a glance: when the line is too quiet, fill the whole card with the dark or the brand color. The things that make people choose it can stand in one tinted box. Month and year switch in one control that says what is saved.
 - **Plans inside the account** are a short list, so all prices fit on one screen. The chosen one opens, and the current plan is marked and has no button.
 - **Before paying,** one screen shows the plan, the price, the card and the exact amount for today. The button says the amount, such as `Pay $28.80`.
 - **Billing** is one row in settings. It opens the plan and its next payment, the cards, then the last three invoices with a row for all of them.
@@ -950,7 +950,9 @@ An app is used every day, so it is quiet. A landing page has a few seconds with 
 - **The headline says what the product does,** in the sizes of A43. In a redesign the old headline stays when it is clear. `See what happened right before it broke` is better than `It broke. See why`, which is shorter and says less.
 - **The product is seen working on the first screen,** on a phone too: the real screen with real content, and the one moment that proves the headline is marked in it. A picture beside the headline that shows nothing of the product comes second.
 - **The header** has the logo, a few links, and on a computer the main button at its end. On a phone the logo and the menu button stay in view.
-- **It has the feeling of the brand:** its color over a large area, a photo or a drawing of its subject. Minimal means few things, and not pale ones (A11).
-- **On a phone, many equal things are a short list,** not a tower of large cards. Six products are six rows with a small picture.
-- **Which rules count here:** A2, A5, A9 to A11, A15, A18 to A27, A30 to A32, A38, A43, A44, A47, A66, A67 and this one. A49 when it has prices. The rules for menus, tabs, settings, tables and chats are for apps, so there is no need to read them for a landing page.
+- **It has the feeling of the brand:** its color, a photo or a drawing of its subject. Minimal means few things, and not pale ones (A11).
+- **A large area gets a calm color:** a deep one such as dark green or navy, or a soft tint. A loud one, such as red or bright orange, stays small: the button, a mark, one band lower on the page. When the color also means something in the product, such as red for an error, it never fills the first screen.
+- **The buttons stand under the text** they belong to, on its start line, or at the end line of the picture. Never somewhere between them.
+- **On a phone, many equal things are a short list,** not a tower of large cards. Six products are six rows with a small picture, each about 100px high. Short names with a logo stay two or three in a row.
+- **Which rules count here:** A1 to A3, A5, A9 to A11, A15, A18 to A27, A30 to A32, A38, A43, A44, A47, A56, A66, A67, A70 and this one. A49 when it has prices. The rules for menus, tabs, settings, tables and chats are for apps, so there is no need to read them for a landing page.
 - **Check:** show someone only the first screen for five seconds. They can say what the product is and what to press. The script warns about a headline or section titles that are too small, and about a header without a main button.

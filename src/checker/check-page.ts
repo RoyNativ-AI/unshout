@@ -26,7 +26,7 @@ const collectJobs = `(() => { ${pageScript}\nreturn unshout.collectJobs(); })()`
 const readOpenList = (index: number) => `(() => { ${pageScript}\nreturn unshout.readOpenList(${index}); })()`;
 
 const readScreen = `(() => { ${pageScript}\nreturn unshout.readScreen(); })()`;
-const read = `(() => { ${pageScript}\nreturn unshout.readData(); })()`;
+const read = (filter: string) => `(() => { ${pageScript}\nreturn unshout.readData(${JSON.stringify(filter)}); })()`;
 const FILTER_WAIT = 1_500; // numbers may count, and data may load
 
 const SAME_IN_BOTH: Finding = {
@@ -120,10 +120,10 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
     }
     let unfiltered: Finding[] = [];
     if (options.filter.length) {
-      const before = await page.evaluate<DataSnapshot>(read);
+      const before = await page.evaluate<DataSnapshot>(read(options.filter[0]));
       for (const selector of options.filter) await page.locator(selector).first().click({ timeout: 5_000 });
       await page.waitForTimeout(FILTER_WAIT);
-      unfiltered = compareData(before, await page.evaluate<DataSnapshot>(read));
+      unfiltered = compareData(before, await page.evaluate<DataSnapshot>(read(options.filter[0])));
     }
     const answer = await readAnswer(page);
     const results: Result[] = [];

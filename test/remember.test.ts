@@ -39,6 +39,12 @@ describe("the note in the project", () => {
     assert.equal(await read("AGENTS.md"), "# Mine\n\nUse pnpm.\n");
   });
 
+  test("a file that held only the note goes away with it", async () => {
+    await remember();
+    await remember("--remove");
+    assert.deepEqual(await readdir(folder), ["DESIGN.md"]);
+  });
+
   test("a broken note stops before anything is written", async () => {
     const broken = "# Mine\n<!-- unshout:start -->\nhalf of it\n";
     await writeFile(join(folder, "CLAUDE.md"), broken);

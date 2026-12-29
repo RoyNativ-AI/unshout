@@ -259,8 +259,8 @@ var readOpenList = (index) => `(() => { ${pageScript}
 return unshout.readOpenList(${index}); })()`;
 var readScreen = `(() => { ${pageScript}
 return unshout.readScreen(); })()`;
-var read = `(() => { ${pageScript}
-return unshout.readData(); })()`;
+var read = (filter) => `(() => { ${pageScript}
+return unshout.readData(${JSON.stringify(filter)}); })()`;
 var FILTER_WAIT = 1500;
 var SAME_IN_BOTH = {
   level: "error",
@@ -338,10 +338,10 @@ async function checkWidth(browser2, options2, target, width) {
     }
     let unfiltered = [];
     if (options2.filter.length) {
-      const before = await page.evaluate(read);
+      const before = await page.evaluate(read(options2.filter[0]));
       for (const selector of options2.filter) await page.locator(selector).first().click({ timeout: 5e3 });
       await page.waitForTimeout(FILTER_WAIT);
-      unfiltered = compareData(before, await page.evaluate(read));
+      unfiltered = compareData(before, await page.evaluate(read(options2.filter[0])));
     }
     const answer = await readAnswer(page);
     const results = [];
