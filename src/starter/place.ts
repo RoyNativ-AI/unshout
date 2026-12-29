@@ -1,25 +1,21 @@
-import { isOutside, need } from "../shared/dom.ts";
+import { isOutside } from "../shared/dom.ts";
 
 export const PHONE = matchMedia("(max-width: 767px)");
 export const GAP = 8;
 const EDGE = 12;
-const PANEL_INSET = 19; // border, panel padding and option padding
 const RANGE_WIDTH = 340;
 
 export function place(panel: HTMLElement, trigger: HTMLElement) {
   panel.style.cssText = "";
   if (PHONE.matches && !panel.hasAttribute("data-attached")) return;
-  const box = trigger.getBoundingClientRect();
-  // In a form card the options line up with the value. A separate field lines up with its own border.
-  const inRow = trigger.closest(".form-row");
-  const inset = inRow ? need(panel, ".option-label").getBoundingClientRect().left - panel.getBoundingClientRect().left : 0;
-  const least = panel.matches(".range-panel") ? RANGE_WIDTH : 0;
-  const width = Math.max(least, box.width + inset + (inRow ? PANEL_INSET : 0));
+  // The panel is exactly as wide as what was pressed. In a form card that is the whole row.
+  const box = (trigger.closest(".form-row") ?? trigger).getBoundingClientRect();
+  const width = Math.max(panel.matches(".range-panel") ? RANGE_WIDTH : 0, box.width);
   panel.style.width = `${width}px`;
   const height = panel.offsetHeight;
   const fitsBelow = box.bottom + GAP + height + EDGE <= innerHeight;
   const top = fitsBelow ? box.bottom + GAP : Math.max(EDGE, box.top - GAP - height);
-  panel.style.left = `${Math.min(Math.max(EDGE, box.left - inset), innerWidth - width - EDGE)}px`;
+  panel.style.left = `${Math.min(Math.max(EDGE, box.left), innerWidth - width - EDGE)}px`;
   panel.style.top = `${top}px`;
 }
 

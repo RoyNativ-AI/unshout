@@ -29,6 +29,36 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(findings.some(({ rule, where }) => rule === "A37" && where.includes("h1")));
   });
 
+  test("question marks on every row and the hint of the browser are reported", async () => {
+    const { findings } = await check("hints.html", "--widths", "1440");
+    const places = findings.filter(({ rule }) => rule === "A48").map(({ where }) => where);
+    assert.ok(places.some((where) => where.includes("places")) && places.some((where) => where.includes("native")), places.join(", "));
+    assert.ok(
+      findings.some(({ rule, message }) => rule === "A38" && message.includes("The arrow is")),
+      "an arrow out of its line was not reported",
+    );
+    const long = findings.filter(({ message }) => message.includes("A feature takes"));
+    assert.equal(long.length, 1, "only the feature with two lines is reported");
+  });
+
+  test("a typed table name, a tower of boxes and a repeated title are reported", async () => {
+    const { findings } = await check("form.html", "--widths", "1440");
+    const places = (rule: string) => [...new Set(findings.filter((finding) => finding.rule === rule).map(({ where }) => where))];
+    assert.equal(places("A55").length, 1, "a name for something new may be typed");
+    assert.match(places("A55")[0], /table/);
+    assert.equal(places("A56").length, 1);
+    assert.equal(places("A57").length, 1);
+    assert.equal(places("A1").filter((where) => where.includes("list")).length, 1, "a list narrower than its field");
+  });
+
+  test("a chat with empty sides is reported, on a phone and on a computer", async () => {
+    const { findings } = await check("chat.html", "--widths", "375,1440");
+    const narrow = findings.filter(({ rule }) => rule === "A58");
+    assert.equal(narrow.length, 1, "the wide one uses its area");
+    assert.match(narrow[0].where, /narrow/);
+    assert.deepEqual(narrow[0].widths, [375, 1440]);
+  });
+
   test("sizes, heading ranks, lines and heading space are measured", async () => {
     const { findings } = await check("type.html", "--widths", "1440");
     const expected: [rule: string, where: string, message: string][] = [

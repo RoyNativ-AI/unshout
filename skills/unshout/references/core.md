@@ -8,6 +8,9 @@ AI styles the closed field and forgets the part that opens. A dropdown is done o
 - option states: hover, keyboard focus, selected, disabled
 - long lists that scroll, long labels, empty and loading states
 - the panel stays inside the screen and is never cut off by its container
+- **the panel is exactly as wide as the field that was pressed,** and starts and ends on the same lines. In a form card the field is the whole row, with its name. On a phone, a list that opens as a sheet from the bottom takes the width of the sheet
+
+To check: open each one with `--click`. The script reports a panel that is wider, narrower or beside its field.
 
 Never leave the browser's default menu next to designed components.
 
@@ -81,6 +84,7 @@ Choose the font before designing the screen, and write one sentence on why it fi
 ## A10. Hebrew changes the text direction, not the whole interface
 A right-to-left language is not a reason to mirror the product. AI flips everything, and the logo ends up on the right.
 - The logo, menu button, navigation, sidebar and action buttons stay where they are in the English version.
+- One thing does change sides: in a chat, a question in Hebrew stands on the left, because the answer starts on the right (A58).
 - Only the text runs right to left. Paragraphs, headings and typed text take their direction from their own language (`dir="auto"` on the text block, not `dir="rtl"` on the whole page).
 - Short titles in a list keep the list's edge, as in the reference menu.
 - A field meant only for Hebrew gets `dir="rtl"`, because with `dir="auto"` an empty field starts on the left.
@@ -140,6 +144,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 | More places, or a long history, such as chats or projects | **A menu button that opens a full sidebar** |
 
 - **Tabs:** only icons, at equal distances, with no bar, no line and no words. The page fades out under them. The chosen one is a filled icon in a soft pill about 68 by 44, and the others are grey outlines. Each has its name for screen readers. If an icon is not clear without a word, find a clearer icon. The same tabs stay in the same order on every screen. A tab is a place and never an action, so `Add` is not a tab. The last row of the page scrolls free of them.
+- **The sidebar opens over the screen** and never pushes it aside. It follows the finger, and a press outside closes it and the keyboard.
 - **Sidebar:** it covers the whole height and about 84% of the width, and comes in from the side of its button. From top to bottom: the logo, the places with icons, what was opened lately as plain words, and the account at the bottom. A swipe back or a press beside it closes it.
 - **Never a small floating list with three rows.** It hides the main places behind a press and still looks empty.
 - With an input at the bottom, such as a chat, the tabs sit under it. They leave while the keyboard is open.
@@ -180,6 +185,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - The assistant's answers are plain text with no avatar. The user's messages are in a bubble.
 - Suggestions are quiet and stay inside the chat, not stacked above the message box.
 - On a phone the chat is a full screen with one background and no frame.
+- A chat has more rules than other screens: its width (A58), the steps before an answer (A59), the answer itself (A60), replies (A61) and the message box (A62).
 
 ## A18. Icons, never emoji
 No emoji anywhere in the interface: headings, buttons, menus, badges, empty states, errors or messages the product writes.
@@ -264,6 +270,7 @@ transition: transform 0.6s var(--spring), opacity 0.25s ease-out;
 Every public page has its own title, description and cover image, so a link sent on WhatsApp, iMessage, Slack or LinkedIn shows a proper preview.
 - **Title:** the product or page name and what it does, short enough not to be cut. **Description:** one plain sentence. Both follow the copy rules, with no emoji and no long dash.
 - **Cover:** 1200 by 630, under 600KB, PNG or JPG. Minimal: the product's background, the logo or one short line, and at most one real picture from the product. Text must be readable when the cover is the width of a chat bubble. Keep important parts away from the edges, since some apps crop.
+- **One share button,** with the share icon of the platform. It opens the system's own sheet, which already has saving, copying and sending. No separate buttons for download and share beside each other.
 - **Pages people share get their own cover,** such as a game, an article or a profile: its real name and picture, not the general one.
 - **Tags:** `description`, `og:title`, `og:description`, `og:type`, `og:url`, `og:image` with its width, height and alt, and `twitter:card` set to `summary_large_image`. The image address is a full `https://` one. The tags are in the HTML the server sends, near the top.
 - Private pages behind a sign in get a general preview that reveals nothing. The script skips pages marked `noindex`, so check those by hand.
@@ -330,7 +337,7 @@ Never two lines, at any width and in any language. This covers buttons, field la
 Only one popup, sheet or side menu is open at a time.
 - **A next step or a confirmation:** the content changes inside the same popup, with a back button. Or the first one closes, and only then the second opens.
 - **A choice inside a popup:** a small list attached to its field, not another sheet from the bottom.
-- **After an action:** the popup closes and a short message appears on the page.
+- **After an action:** the popup closes. A short message appears only when the page itself does not show the result. After a copy, the icon turns into a check and nothing pops up.
 - A welcome message, a cookie notice and an offer never appear together. Show the one that matters, and keep the others for later.
 - To check: the script reports two popups open at once. Open every button inside a popup to be sure.
 
@@ -341,6 +348,7 @@ The logo has a short animation of its own. It is part of the design, not a decor
 - It ends as the exact official logo, still and in place. The accent color of A23 arrives with the movement.
 - While something long is loading, the logo may do the waiting instead of a spinner.
 - Move only the simple shapes. The name stays still, so it can be read.
+- **An opening screen shows one logo.** When the system's launch screen is followed by the app's own, the same logo stays in the same place, so people never see two. Nothing of the next screen shows through.
 - Build it as SVG with CSS. With reduced motion on, show the finished logo.
 - A logo that belongs to another company is never animated or changed (A24).
 
@@ -402,7 +410,7 @@ In a screen or a popup, there is one start line. The parts that stretch, such as
 - Inside a card there is one more line, for its own content: every row starts there.
 - In lists, all icons share one line and all texts share the next one, also between two lists on the same screen.
 - A grid that stretches, such as a calendar, starts and ends on the same lines as the card above it. So does the band that marks chosen days.
-- The end side has one line too: arrows, values and prices finish together.
+- The end side has one line too: arrows, values and prices finish together. A row with no value keeps its arrow at the end, not beside its name.
 - What is centered on purpose, such as a photo or a short title in the top row, is centered to the whole panel.
 - In Hebrew the start line is on the right.
 - To check: the script reports text that starts a little beside the card above or below it. Then put a ruler on the start line and look at the icons.
@@ -549,6 +557,10 @@ A beautiful panel that opens half a second late feels broken. Speed is part of t
 - The keyboard, the scrolling and the typing stay smooth while an answer streams in. Update the text in small groups, not on every letter, and draw only the message that changes.
 
 **Lists and screens**
+- The first screen is drawn once. A logo, a title or an icon that appears, disappears and appears again looks like a bug.
+- Icons arrive together with their words, never after them. They are part of the code, not files that load later.
+- Going back to a chat, a tab or a list shows what was there at once, from memory, and refreshes it quietly.
+- Nothing takes longer because a chat or a list became longer.
 - Long lists draw only what is on the screen: `List` or `LazyVStack` in SwiftUI, a virtual list on the web.
 - In SwiftUI nothing heavy happens in `body`: no sorting, date formatting or image decoding. Views read only the values they show, so one change does not redraw the whole screen.
 - Images are loaded in the size they are shown.
@@ -563,3 +575,212 @@ A beautiful panel that opens half a second late feels broken. Speed is part of t
 - On the web, the script reports slow animations and too much glass, and with `--click` a press that was answered after more than 0.2s.
 
 Sources: [glass performance](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views), [responsiveness](https://developer.apple.com/documentation/xcode/understanding-user-interface-responsiveness), [SwiftUI performance](https://developer.apple.com/documentation/xcode/understanding-and-improving-swiftui-performance), [INP](https://web.dev/articles/inp).
+
+## A48. A hint appears on hover, not as a question mark on every row
+
+First try to make the words clear, so that no hint is needed. When a name or a number still needs explaining:
+
+- **On a computer** the hint opens after the mouse rests on the part for half a second, and at once with keyboard focus. The part itself gets no extra icon. In a sidebar it opens beside the row, so it never covers the next one.
+- **On a phone** there is no hover. Write one grey line under the group, or make the unclear word itself pressable, with a dotted line under it.
+- **A question mark** is allowed once on a screen, beside one hard field. Never in a list, a menu or a sidebar.
+- One short sentence that adds something. A hint that repeats the label is removed. An icon with no text is the exception: its hint is its name.
+- Nothing needed to finish the task is only in a hint, such as a price, a limit or an error.
+- Do not use the `title` attribute. It is slow, looks foreign, and does not open with a keyboard.
+
+Ready part: `data-tip="..."` in the starter files. **Check:** the script reports repeated question marks and `title` hints. Then rest the mouse on each unclear part, and look for the same explanation on a phone.
+
+## A49. Paying looks like the product, not like the payment company
+
+Only for a product that takes payments. Every screen of it uses the product's font, colors, corners and words: plans, adding a card, the default card, removing a card, invoices, receipts, changing and canceling. Never send people to a hosted portal or a page with another look.
+
+- **The pricing page** shows at most three plans, each a full card on a light line: name, a large price with a small `/month`, one grey line such as `No card needed`, a line, what is included with a check for each, and a full width button at the bottom. Prices, lines and buttons stand on the same height in all cards. **Each feature is one line,** at every width: two to four words, with no brackets and no explanation. A longer one is split into two features, or explained in a hint (A48). One plan has a line in the accent color and the main button, with no gradient, glow or `Most popular` ribbon. The things that make people choose it can stand in one tinted box. Month and year switch in one control that says what is saved.
+- **Plans inside the account** are a short list, so all prices fit on one screen. The chosen one opens, and the current plan is marked and has no button.
+- **Before paying,** one screen shows the plan, the price, the card and the exact amount for today. The button says the amount, such as `Pay $28.80`.
+- **Billing** is one row in settings. It opens the plan and its next payment, the cards, then the last three invoices with a row for all of them.
+- **Cards:** the logo of the brand, the last four digits, and `Default` on one. Pressing a card opens it, with `Make default` and `Remove card`. The card that pays for a running plan has no remove button, and a line says why.
+- **Invoice and receipt** are in the product's design, on screen and on paper, with their number as the file name.
+- **Canceling** takes two presses, says until which day everything works, and can be undone until then. No begging and no hidden button.
+- **A failed payment** is one line on top of billing, with a button that solves it.
+- **One payment form.** Adding a card and checkout show the same fields, with the logos of the cards, on the same background and with the same button. Checkout only adds an email and a delivery address above them.
+- **Saved cards come first** (A54). Checkout and changing a plan show a dropdown with the saved cards, the default one chosen, and `Add card` at its end. The card fields open only then, in the same place.
+- **Card numbers never touch the product's own fields.** The card fields come from the payment company and only wear the product's look. Never build or draw plain fields for card numbers, in a demo too: a demo uses the test mode.
+- Two things cannot be hidden, so say so: the approval window of the bank, and the name on the bank statement.
+
+Ready parts and setup: [billing.md](billing.md). **Check:** go from plans to an invoice, at phone width and in both modes, and look for a font, a color or a word that is not of the product.
+
+## A50. Buying takes few steps, and the cart is always near
+
+- The picture is the largest thing on a product page. Choosing a size changes the picture and the price at once.
+- **On a phone** the price and `Add to cart` float at the bottom. On a computer they are beside the picture.
+- After adding, the same button says `View cart` and the cart icon counts. The cart does not jump open and nothing covers the page.
+- **The cart opens over the page** (A37), with a picture, a name, the choice, a price and an amount for each line. At one, minus becomes a trash icon. The total and the delivery are known before checkout.
+- Checkout continues in the same sheet, and the button says the amount. An account is never required to buy.
+- The cart stays after a reload. It empties only after the payment went through.
+- An empty cart has one line and a way back to the products.
+- **After the payment there is a real ending, not only a check mark.** What was bought moves into its place: the picture leaves the cart, or the credits are added to the balance. It takes about one second, says what happens next, and needs no confetti. With reduced motion it is simply there.
+
+**Check:** add two things, reload, change the amount, pay, and count the presses. From product to payment there should be at most three before the form.
+
+## A51. The account is the first row in settings
+
+- **On top of settings** there is one taller row with the photo, the name and the email. It opens the account. The other groups come under it, and `Sign out` is last, alone.
+- **The account screen, in this order:** photo and name, ways to sign in (email, password, two steps, connected services with their logos), devices, and `Delete account` at the end.
+- The app's version is one small grey line at the very end of settings.
+- Each row shows its present state on the right, such as `Off`, `3` or the address. Show only what the product really supports.
+- **Devices** marks the one in use, and every other one can be signed out from its row.
+- **Deleting** opens its own screen, says exactly what is lost, and `Keep account` is first.
+- With a sign in service such as Clerk, keep its logic and draw these screens in the product's design. How, and what to call: [account.md](account.md).
+
+**Check:** from settings, every account action is at most three presses away, and no screen has the look of the sign in service.
+
+## A52. New parts keep the look, long after the first design
+
+After a new design or a redesign, every later feature should come out in the same look, without asking again.
+
+- `DESIGN.md` in the project holds the font, colors, corners, sizes, and a table of the shared parts with their files.
+- A short note in `AGENTS.md` or `CLAUDE.md` tells every later session to follow it. `scripts/remember.mjs` writes both, and can remove the note.
+- A new part is built from the same tokens and shared parts (A45), and its line is added to `DESIGN.md` in the same change.
+- When the user changes a decision, change `DESIGN.md` too, so it is never older than the product.
+
+**Check:** open the new screen together with an older one in the script. It reports parts that look different.
+
+## A53. On a phone, a few gestures are felt
+
+A short vibration confirms what the hand did. It is part of the design of every phone screen, and it works only when it is rare.
+
+| Feel | When |
+|---|---|
+| **Tick**, the lightest | A value moved one step: a switch, a picker, a stepper, a slider at its marks, a tab under a dragging finger |
+| **Press** | Something was caught: a long press opened a menu, a row was picked up to move, a pulled sheet or list passed the point where letting go acts |
+| **Success** | Something important finished: paid, sent, saved, unlocked |
+| **Error** | It did not happen: the card was declined, the code is wrong |
+
+- **Never** on scrolling, typing, opening a screen, a regular button, loading, or anything that starts by itself.
+- One feel for one event, at the same moment as the change on the screen, never before the result is known. The same feel always has the same meaning.
+- It is never the only sign. The screen shows the same thing, and everything works with vibration off. Follow the setting of the phone, and never keep vibrating.
+- **iPhone app:** `.sensoryFeedback(.selection, trigger:)`, with `.success`, `.error` and `.impact`, or the feedback generators of UIKit. Switches, sliders and pickers of the system already do it, so do not add a second one.
+- **Android app:** `performHapticFeedback` with `CONFIRM`, `REJECT`, `LONG_PRESS`, `SEGMENT_TICK` or `TOGGLE_ON`. They follow the phone's own setting, a raw vibration does not. Some need a newer Android, so check the version.
+- **React Native:** `expo-haptics`, with `selectionAsync`, `impactAsync` and `notificationAsync`.
+- **Web on Android:** `navigator.vibrate`, a few milliseconds only. Ready part: `haptic("tick")` in the starter files. Its switch, tabs, cart and payments already use it.
+- **Web on iPhone:** Safari has no vibration function. Only a real switch, `<input type="checkbox" switch>`, is felt when a finger presses it. Do not hide a switch over other buttons to fake it. When this feeling matters to the product, that is a reason for an app.
+
+Sources: [Apple](https://developer.apple.com/design/human-interface-guidelines/playing-haptics), [Android](https://developer.android.com/develop/ui/views/haptics/haptics-principles). **Check:** only on a real phone. Go through the main task with closed eyes: the important moments are felt, and nothing else is.
+
+## A54. What the product already knows is never asked again
+
+- A saved card, address, email, name, language or file is offered first, already chosen. `Add card` or `New address` is the last option of the same dropdown.
+- An empty form appears only when there is nothing saved, or when adding was chosen. Then it opens in place, not in another popup (A32).
+- What was just typed in one step is filled in the next one.
+- When there is a ready part for adding something, every screen that needs it uses that part (A45). A second form for the same thing is a mistake.
+- To check: sign in as a person who already did this once, and count what has to be typed. For buying again it should be nothing.
+
+## A55. When the choices are known, show them. Never ask to type them
+
+A connected service already knows its own names. In a form for Airtable, `Table name` as an empty field makes people leave, look it up, copy it and make a mistake. The product asks the service, and shows a dropdown.
+
+- **Every field of an integration starts with this question: can the API list it?** If it can, it is a dropdown filled from the API: bases, tables, views, columns, spreadsheets, tabs, channels, calendars, projects, labels, people, models.
+- **The same for every known list** in the product: countries, states, currencies, time zones, languages, members of the team.
+- **One choice leads to the next.** The base decides the tables, and the table decides the views. All rows are there from the start, and a row that waits says so: `Choose a base first`. Changing a row clears the ones under it.
+- **Show names, save IDs.** People never see or paste an ID, so a table that was renamed keeps working.
+- **One choice is chosen alone.** What was saved before comes back chosen, and if it no longer exists the row asks again.
+- **More than 8 choices get a search** at the top of the list. With thousands, the search asks the server.
+- **Loading, empty and failed are part of the row,** which keeps its height: `Loading`, `No tables yet`, or `Did not load` with `Try again`. When access was removed, the button is `Connect again`.
+- **Coming back to the page refreshes the lists,** since people go and add a table there.
+- Matching columns works the same way: the fields of the product on one side, a dropdown with the real columns on the other, already matched where the names are alike.
+- Typing stays only for what nobody can list: a new name, a message, a search. When an API has no list, take a link and read the ID from it, and check it at once.
+- The key of the service stays on the server. The browser asks the product, and the product asks the service.
+
+Ready part: `createLiveFields` in [starter.js](../assets/starter.js). Setup for Airtable and Google Sheets: [integrations.md](integrations.md). **Check:** the script warns about an empty field that asks for an ID or for the name of a table, a sheet or a channel.
+
+## A56. The fields of one form are connected
+
+Fields that are filled together are rows of one card, with a thin line between them. Not a tower of separate boxes with a gap after each one.
+
+- The name of the field is on the start side in grey, and the value beside it. All values start on one line (A38).
+- The card has one background and one round corner. The rows have no border of their own.
+- A dropdown, a date and a switch are rows of the same card, with the same height.
+- Another subject is another card with its own small title, such as the address and then the card number.
+- Fields that belong to another company, such as card numbers, get the same rows.
+- A single field that stands alone, such as a search or an email on a landing page, keeps its own box.
+- **Check:** the script warns about three or more separate boxes under each other in one form.
+
+## A57. Everything is said once
+
+- A title appears once above its group. When a ready part brings its own title, the screen around it does not add another.
+- The same goes for a label that repeats the title, a placeholder that repeats the label, and a note that repeats the button.
+- It happens when two parts are put together, so look again at the whole screen after adding a part.
+- **Check:** the script reports the same title twice, one under the other.
+
+## A58. A chat uses the width of the screen
+
+A common mistake is a narrow column in the middle with empty sides. Everything in it looks crowded, while half of the screen does nothing.
+
+- **On a phone** the text starts 16px from the edge. The padding of the page and the padding of the chat are not added together.
+- **On a computer** the talk fills its area up to about 1080px, with 32px at the sides. The question stands at the right end, the answer starts at the left end, and the message box has the same width.
+- Only lines of text stop earlier, at about 100 characters. Tables, code, pictures and sources use the whole width.
+- A question takes up to 88% of the width before it breaks into another line.
+- **The two sides follow the language of the message.** An answer starts where a line starts, and the question stands on the other side. In English the question is on the right. In Hebrew and Arabic the answer starts on the right, so **the question is on the left**. The menu button, the plus and the send button stay where they are (A10).
+- **Check:** the script reports a talk (`role="log"`) that leaves the sides of its area empty.
+
+## A59. Until the answer comes, say what happens now
+
+- **At once:** the question appears, the message box empties, and the send button becomes a stop button in the same place.
+- **One line says the present step** in plain words, with a small spinner: `Searching the web`, `Reading 3 pages`. Each step stays at least half a second, so it can be read. Never a made up percent, three jumping dots alone, or a sentence that is not true.
+- **When the first word of the answer arrives,** the line folds into a short summary, such as `Read 3 sources in 4 seconds`. Pressing it opens all the steps with what came out of each. An answer that came at once has no such line.
+- **Pictures and videos** take longer, so they show a real percent, and they keep being made when people leave. A notification says when they are ready.
+- **A wait has an end.** When the server gives no sign for a while, it is a failure with `Try again`, not an endless spinner.
+
+## A60. An answer arrives calmly
+
+- **The page does not run after the text.** The question goes to the top of the screen, and the answer grows under it. When the end is out of view, a round arrow button goes there.
+- Words arrive in small groups, once for each frame. Parts that are finished are not drawn again, so people can mark and copy while the rest is written. A half of a table, code or bold mark is never shown as symbols.
+- **Stopping** keeps what was written, says `You stopped the answer`, and offers `Try again`. What still arrives from the server is thrown away.
+- **A failure** says what happened in one line beside `Try again`. The question is never lost.
+- **A long answer continues by itself.** There is no notice that it was cut off.
+- **Under a finished answer:** small quiet icons, for copy, reply, good, bad and try again, and up to three questions people may ask next. Under a picture there is no such row: its actions open with a long press or a right click.
+- **Every message has its time,** in small grey: under a question, and at the end of the row of icons under an answer. It has the format of the person's own language, and resting on it shows the full date. When the day changes, one small line says `Yesterday` or the date.
+- **Every message can be copied** in one step: an icon on a computer, a long press on a phone.
+- **Sources** are numbers inside the text and one row under it, such as `3 sources`, that opens the list. Only sources that were really read.
+- **For screen readers:** one quiet line announces the step and then the finished answer, not each word.
+
+## A61. People can answer one message, not only the last one
+
+- **Reply** is on every message. On a computer it is an icon beside it. On a phone the message is pulled to the side, with a vibration when it is far enough (A53).
+- Marking a few words of an answer offers `Reply` beside them, and only these words are quoted.
+- What people reply to stands as one grey line on top of the message box, with a button that removes it. Escape removes it too.
+- The sent question keeps that line. Pressing it goes to the original message, which lights up for a moment.
+- **A long press** on a question opens a small glass menu with a vibration: reply, copy, edit. The message itself gets no marker color.
+- **Editing** puts the words back in the message box and says `Editing your message`. Giving up returns what was typed before.
+
+## A62. The message box never jumps
+
+- It has the same size and the same places in every mode. Adding a file, choosing a mode or replying never moves the plus or the send button.
+- **Inside it:** a plus on the left, the modes, and one round button on the right. Nothing else. The example text starts at the side, not in the center.
+- **A mode**, such as `Think` or `Search`, is a small button with an icon and one word. When it is on, it has a soft tint of the accent color. It belongs to one message, and turns off after sending. Modes that do not fit scroll to the side.
+- One place chooses the model, and its name is never cut.
+- A picture that was added shows itself, not its file name. Pressing it opens it large.
+- On a computer Enter sends and Shift with Enter makes a new line. On a phone Enter makes a new line, and after sending the keyboard closes.
+- The first press puts the cursor in the box. While an answer is written, people can already type the next question.
+
+Ready parts and how to connect them: [chat.md](chat.md). **Check:** ask, stop, reply, edit and fail once, at phone and computer width.
+
+## A63. What does not work is not shown
+
+- **Something that is not ready** is left out. No `Soon` label, no empty screen that promises it.
+- **An option the product does not support** is hidden, such as a shape that this model cannot draw.
+- **Something that works, but not here or not now** stays in its place in grey, with the reason in a few words: `Needs a newer phone`, `No connection`. It returns by itself when it can be used.
+- **Something in a higher plan** says so and leads to it. A lock or a missing permission says what to unlock, not that the plan is wrong.
+- The connection is watched all the time, so people learn about it before they press send and not after.
+
+## A64. Credits always show what they are worth
+
+- A number of credits, tokens or points means nothing alone. Beside it stands its value in money or in real use: `4,200 credits, about $4.20`.
+- Show how much is **left**, not only a percent. What came with the plan and what was bought are two separate rows.
+- The balance has one place that is always easy to reach, and it is the same number on every screen. One part shows it everywhere (A45).
+- An action that costs a lot, such as a video, says its price before the press.
+
+## A65. A swipe never deletes
+
+- Pulling a row to the side does not delete a chat, a file or a message, and there is no full width of red behind it. It is too easy to do by mistake.
+- On a phone a long press opens `Pin`, `Rename` and `Delete`. On a computer the same menu is behind three dots, or a right click.
+- Deleting can be undone for a few seconds. When it cannot, it asks first (D8).

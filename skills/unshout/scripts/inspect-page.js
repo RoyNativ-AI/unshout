@@ -149,6 +149,21 @@ var unshout = (() => {
     return parts;
   }
 
+  // src/checker/page/rules/chat.ts
+  var SIDE = { phone: 24, computer: 40 };
+  var ENOUGH = 900;
+  function checkChatWidth({ isPhone, visible, add }) {
+    for (const talk of visible.filter((element) => element.matches("[role='log']"))) {
+      let holder = talk.parentElement;
+      while (holder?.parentElement && !/auto|scroll/.test(getComputedStyle(holder).overflowY)) holder = holder.parentElement;
+      if (!holder) continue;
+      const style = getComputedStyle(talk);
+      const width = talk.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (width < Math.min(holder.clientWidth - SIDE[isPhone ? "phone" : "computer"] * 2, ENOUGH) - 1)
+        add("warning", "A58", talk, `The chat uses ${Math.round(width)}px of ${holder.clientWidth}px, let it use the width of the screen`);
+    }
+  }
+
   // src/checker/page/color.ts
   var pen = createPen();
   function createPen() {
@@ -203,6 +218,17 @@ var unshout = (() => {
 
   // src/checker/page/rules/controls.ts
   var MIN_TAP_SIZE = 44;
+  function checkHints({ visible, add }) {
+    const MAX_ON_SCREEN = 2;
+    const isMark = (element) => element.matches("button, a, [role='button'], abbr, span") && element.getBoundingClientRect().width <= 48 && (/^[?\u24d8\u2139]$/.test(element.textContent?.trim() ?? "") || /^(help|info|more info)$/i.test(element.getAttribute("aria-label") ?? ""));
+    const marks = visible.filter((element) => isMark(element) && ![...element.children].some(isMark));
+    const list = marks.map((mark) => mark.closest("nav, ul, ol, table, [role='menu'], .form-card")).find((group, index, all) => group && all.indexOf(group) !== index);
+    if (list) add("warning", "A48", list, "A question mark on several rows, explain on hover or in one line under the group");
+    else if (marks.length > MAX_ON_SCREEN)
+      add("warning", "A48", marks[0], `${marks.length} question marks on one screen, keep the one that is needed`);
+    for (const element of visible.filter((item) => item.matches("button[title], a[title], [role='button'][title]")))
+      add("warning", "A48", element, "The hint of the browser comes late and has its own look, use the hint of the design");
+  }
   function checkMenuIcons({ visible, add }) {
     for (const button of visible.filter((element) => element.matches("button, [role='button'], summary, a"))) {
       const icon = button.querySelector("svg");
@@ -385,6 +411,80 @@ var unshout = (() => {
     }
   }
 
+  // src/checker/page/rules/forms.ts
+  var FIELD2 = "input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='file'], [type='button'], [type='submit']), textarea, select, .select-trigger, [role='combobox']";
+  var LISTED = /\b(table|base|sheet|spreadsheet|worksheet|channel|calendar|database|folder|workspace|project|board|bucket|repository)\b.{0,12}\b(id|name|key)\b/i;
+  var MAKES_NEW = /\b(new|create|add|rename)\b/i;
+  var nameOf = (field) => {
+    const labels = field instanceof HTMLInputElement ? [...field.labels ?? []].map((label) => label.textContent) : [];
+    return [field.getAttribute("aria-label"), ...labels, field.getAttribute("placeholder")].filter(Boolean).join(" ");
+  };
+  function checkTypedChoices({ visible, add }) {
+    for (const field of visible.filter((element) => element.matches("input[type='text'], input:not([type])"))) {
+      const name = nameOf(field);
+      if (!LISTED.test(name) || field.hasAttribute("list") || field.getAttribute("role") === "combobox") continue;
+      const around = field.closest("form, dialog, section")?.querySelector("h1, h2, h3, [type='submit']")?.textContent ?? "";
+      if (MAKES_NEW.test(`${name} ${around}`)) continue;
+      add("warning", "A55", field, `"${name.trim().slice(0, 40)}" is typed by hand, show the real ones in a dropdown`);
+    }
+  }
+  function checkConnectedFields({ visible, add }) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const field of visible.filter((element) => element.matches(FIELD2))) {
+      const style = getComputedStyle(field);
+      const hasBox = parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none" && parseFloat(style.borderLeftWidth) > 0;
+      const form = field.closest("form, dialog, fieldset, section, main");
+      if (hasBox && form && !field.closest("table, [role='grid'], [role='search']")) groups.set(form, [...groups.get(form) ?? [], field]);
+    }
+    for (const fields of groups.values()) {
+      let tower = 1;
+      for (const [index, field] of fields.entries()) {
+        const above = fields[index - 1]?.getBoundingClientRect();
+        const box = field.getBoundingClientRect();
+        const gap = above ? box.top - above.bottom : 0;
+        tower = above && Math.abs(above.left - box.left) < 2 && Math.abs(above.width - box.width) < 2 && gap > 4 && gap < 80 ? tower + 1 : 1;
+        if (tower !== 3) continue;
+        add("warning", "A56", field, "Three or more separate boxes under each other, make them rows of one card");
+        break;
+      }
+    }
+  }
+  function checkRepeatedTitles({ visible, add }) {
+    const titles = visible.filter((element) => element.matches("h1, h2, h3, h4, legend, label, .label, [role='heading']"));
+    for (const [index, title] of titles.entries()) {
+      const before = titles[index - 1];
+      const text = title.textContent.trim().toLowerCase();
+      if (!before || !text || before.contains(title) || before.textContent.trim().toLowerCase() !== text) continue;
+      const gap = title.getBoundingClientRect().top - before.getBoundingClientRect().bottom;
+      if (gap > -4 && gap < 48)
+        add("error", "A57", title, `"${title.textContent.trim().slice(0, 40)}" is written twice, one under the other`);
+    }
+  }
+  function checkDropdownWidth({ visible, add }) {
+    for (const trigger of visible.filter(
+      (element) => element.matches(
+        "[aria-expanded='true'][aria-haspopup='listbox'], [role='combobox'][aria-expanded='true'], .select-trigger[aria-expanded='true']"
+      )
+    )) {
+      const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "") ?? (trigger instanceof HTMLButtonElement ? trigger.popoverTargetElement : null) ?? trigger.parentElement?.querySelector("[role='listbox']");
+      if (!(panel instanceof HTMLElement) || !visible.includes(panel) || trigger.closest("table, [role='grid']")) continue;
+      const list = panel.getBoundingClientRect();
+      if (innerWidth - list.width <= 24) continue;
+      const isSame = (element) => {
+        const box = element.getBoundingClientRect();
+        return Math.abs(box.left - list.left) <= 1.5 && Math.abs(box.width - list.width) <= 1.5;
+      };
+      if ([trigger, trigger.parentElement, trigger.parentElement?.parentElement].some((element) => element && isSame(element))) continue;
+      const field = trigger.closest(".form-row") ?? trigger;
+      add(
+        "warning",
+        "A1",
+        panel,
+        `The open list is ${Math.round(list.width)}px wide and its field ${Math.round(field.getBoundingClientRect().width)}px, make them the same`
+      );
+    }
+  }
+
   // src/checker/page/rules/icons.ts
   function checkIcons({ add }) {
     const isIcon = (svg) => {
@@ -500,6 +600,39 @@ var unshout = (() => {
       if (rows.length < 2 || !rows.every(isRow)) continue;
       const heights = rows.map((row) => Math.round(row.getBoundingClientRect().height));
       if (Math.max(...heights) - Math.min(...heights) > 4) add("warning", "B17", list, `Rows have different heights: ${heights.join(", ")}`);
+    }
+  }
+  function checkRowEnds({ visible, add }) {
+    for (const list of visible.filter((element) => element.matches("ul, ol, [role='list']"))) {
+      const isRtl = getComputedStyle(list).direction === "rtl";
+      const ends = [...list.children].filter(isVisible).flatMap((item) => {
+        const row = item.matches("button, a") ? item : item.querySelector(":scope > button, :scope > a") ?? item;
+        const last = [...row.children].filter(isVisible).at(-1);
+        if (!last?.matches("svg") || last === row.children[0]) return [];
+        const [box, area] = [last.getBoundingClientRect(), row.getBoundingClientRect()];
+        return [{ last, gap: Math.round(isRtl ? box.left - area.left : area.right - box.right), width: area.width }];
+      });
+      const nearest = Math.min(...ends.map(({ gap }) => gap));
+      const wrong = ends.find(({ gap }) => gap - nearest > 4);
+      const isColumn = ends.every(({ width }) => Math.abs(width - ends[0].width) < 2);
+      if (wrong && isColumn)
+        add("error", "A38", wrong.last, `The arrow is ${wrong.gap}px from the end of its row, and ${nearest}px in the other rows`);
+    }
+  }
+  function checkPlanFeatures({ visible, add }) {
+    const PRICE = /[$€£₪]\s?\d|\d\s?[€₪]/;
+    for (const list of visible.filter((element) => element.matches("ul"))) {
+      const items = [...list.children].filter(isVisible);
+      const card = list.closest("article, section, li, [class*='card'], [class*='plan']");
+      if (items.length < 2 || !card || !PRICE.test(card.textContent ?? "")) continue;
+      if (!items.every((item) => item.querySelector(":scope > svg, :scope > img") && !item.querySelector("button, a"))) continue;
+      for (const item of items) {
+        const range = document.createRange();
+        range.selectNodeContents(item.querySelector(":scope > span") ?? item);
+        const tops = new Set([...range.getClientRects()].filter(({ width }) => width > 0).map(({ top }) => Math.round(top / 6)));
+        if (item.querySelector(":scope > span") && tops.size > 1)
+          add("error", "A49", item, `A feature takes ${tops.size} lines, shorten it to one`);
+      }
     }
   }
   function checkStartLine({ visible, add }) {
@@ -678,7 +811,10 @@ var unshout = (() => {
   function checkButtonSets({ visible, add }) {
     for (const parent of visible.filter((element) => element.closest("dialog, [role='dialog'], [role='alertdialog'], form"))) {
       const buttons = [...parent.children].filter(isVisible);
-      if (buttons.length < 2 || !buttons.every((child) => child.matches("button, [role='button']") && child.textContent.trim())) continue;
+      if (buttons.length < 2 || !buttons.every(
+        (child) => child.matches("button:not([aria-pressed]), [role='button']:not([aria-pressed])") && child.textContent.trim()
+      ))
+        continue;
       const boxes = buttons.map((button) => button.getBoundingClientRect());
       const differs = (side) => Math.max(...boxes.map((box) => box[side])) - Math.min(...boxes.map((box) => box[side])) > 1;
       if (differs("height") || differs("width")) add("warning", "A15", parent, "Buttons in this panel have different sizes");
@@ -944,7 +1080,9 @@ var unshout = (() => {
   function checkLineLength({ isPhone, visible, add }) {
     const MAX_CHARACTERS = 85;
     if (isPhone) return;
-    for (const paragraph of visible.filter((element) => element.localName === "p" && !isDecorative(element))) {
+    for (const paragraph of visible.filter(
+      (element) => element.localName === "p" && !isDecorative(element) && !element.closest("[role='log']")
+    )) {
       const lines = lineCount(paragraph);
       const perLine = Math.round(paragraph.innerText.trim().length / lines);
       if (lines > 1 && perLine > MAX_CHARACTERS) add("warning", "D15", paragraph, `About ${perLine} characters in a line, keep it under 75`);
@@ -975,8 +1113,11 @@ var unshout = (() => {
   var CHECKS = [
     checkOverflow,
     checkCards,
+    checkRowEnds,
+    checkPlanFeatures,
     checkLastLines,
     checkMenuIcons,
+    checkHints,
     checkSheets,
     checkNavigation,
     checkStackedPopups,
@@ -984,6 +1125,11 @@ var unshout = (() => {
     checkSettingsTitle,
     checkButtonSets,
     checkInputs,
+    checkTypedChoices,
+    checkConnectedFields,
+    checkDropdownWidth,
+    checkRepeatedTitles,
+    checkChatWidth,
     checkLogo,
     checkStyles,
     checkText,

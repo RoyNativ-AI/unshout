@@ -50,4 +50,4 @@ Measured from the account screen of an AI app on iPhone.
 
 ## Defaults
 - B21. The first screen of a tall popup has an X on the left. Deeper screens have a back arrow in the same place, see A13 and A14.
-- B22. A short greeting is allowed only on an empty chat screen, without an emoji.
+- B22. A short greeting is allowed only on a home screen or an empty chat, without an emoji. When the name is known, it is used: `Good evening, Dana`. The hour comes from the person's own clock.

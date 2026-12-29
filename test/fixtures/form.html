@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A table name that is typed, a tower of boxes, and a title that is written twice">
+<title>Form</title>
+<style>:root { color-scheme: light dark } body { font: 16px/1.5 Georgia, serif; margin: 16px } label, input { display: block; width: 300px; box-sizing: border-box } input { height: 44px; margin-bottom: 16px; font: inherit; border: 1px solid gray } h3 { margin: 0 }</style>
+</head>
+<body>
+<form id="connect"><h2>Airtable</h2>
+<label for="table">Table name</label><input id="table" type="text">
+<label for="note">Note</label><input id="note" type="text">
+<label for="email">Email</label><input id="email" type="email">
+</form>
+<form id="make"><h2>New table</h2><label for="made">Table name</label><input id="made" type="text"></form>
+<section id="twice"><h3>Pay with</h3><h3>Pay with</h3><p>Visa</p></section>
+<div id="pick" style="position:relative"><button type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="list" style="width:300px;height:44px">Table</button><div id="list" role="listbox" style="width:240px;margin-left:40px;border:1px solid gray"><div role="option">Orders</div><div role="option">Customers</div></div></div>
+</body>
+</html>

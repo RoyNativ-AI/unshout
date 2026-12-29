@@ -74,7 +74,9 @@ export function checkLineHeight({ visible, add }: Page) {
 export function checkLineLength({ isPhone, visible, add }: Page) {
   const MAX_CHARACTERS = 85; // the rule is 75, and an average line is a little shorter than the longest one
   if (isPhone) return;
-  for (const paragraph of visible.filter((element) => element.localName === "p" && !isDecorative(element))) {
+  for (const paragraph of visible.filter(
+    (element) => element.localName === "p" && !isDecorative(element) && !element.closest("[role='log']"),
+  )) {
     const lines = lineCount(paragraph);
     const perLine = Math.round(paragraph.innerText.trim().length / lines);
     if (lines > 1 && perLine > MAX_CHARACTERS) add("warning", "D15", paragraph, `About ${perLine} characters in a line, keep it under 75`);

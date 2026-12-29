@@ -1,0 +1,50 @@
+/* Hint: a short explanation on hover, on keyboard focus, or by pressing a word (A48) */
+.tip {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 24px));
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: start;
+  text-wrap: balance;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease-out,
+    display 0.15s allow-discrete,
+    overlay 0.15s allow-discrete;
+}
+
+.tip:popover-open {
+  opacity: 1;
+}
+
+@starting-style {
+  .tip:popover-open {
+    opacity: 0;
+  }
+}
+
+/* A word that explains itself when pressed: <button class="term" type="button" data-tip="...">Proration</button> */
+.term {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+/* A larger area to tap than what is seen */
+.term::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
