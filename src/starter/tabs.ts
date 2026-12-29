@@ -1,4 +1,5 @@
 import { closest, need } from "../shared/dom.ts";
+import { haptic } from "../shared/haptic.ts";
 
 const DRAG_START = 8; // pixels
 const TRAVEL = 480; // milliseconds
@@ -71,6 +72,7 @@ export function setUpTabs(tabs: HTMLElement) {
   // The pill can be dragged from tab to tab
   let start: number | null = null;
   let isDragging = false;
+  let under: Element | null = null; // the tab the pill is on while it is dragged
   tabs.addEventListener("dragstart", (event) => event.preventDefault());
   tabs.addEventListener("pointerdown", ({ clientX }) => {
     start = clientX;
@@ -89,11 +91,15 @@ export function setUpTabs(tabs: HTMLElement) {
     const current = links.find((link) => link.getAttribute("aria-current") === "page") ?? links[0];
     const at = Math.min(Math.max(event.clientX, first), last);
     pill.style.translate = `${at - middleOf(current)}px 0`;
+    const next = links.reduce((best, link) => (Math.abs(middleOf(link) - at) < Math.abs(middleOf(best) - at) ? link : best));
+    if (next !== (under ?? current)) haptic("tick");
+    under = next;
   });
   const finish = (event: PointerEvent) => {
     const wasDragging = isDragging;
     start = null;
     isDragging = false;
+    under = null;
     if (!wasDragging) return;
     const away = (link: Element) => Math.abs(middleOf(link) - middleOf(pill));
     const nearest = links.reduce((best, link) => (away(link) < away(best) ? link : best));

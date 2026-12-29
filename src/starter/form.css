@@ -115,7 +115,7 @@
 
 /* With a mouse or keyboard the row shows the focus. On touch the text cursor is enough, like iOS. */
 @media (hover: hover) {
-  .form-row:has(:focus-visible) {
+  .form-row:has(> :focus-visible) {
     outline: 2px solid var(--text);
     outline-offset: -2px;
   }

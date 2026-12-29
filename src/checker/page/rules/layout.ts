@@ -57,6 +57,43 @@ export function checkRows({ visible, add }: Page) {
   }
 }
 
+// The arrows at the end of rows, and the small icons there, stand on one line
+export function checkRowEnds({ visible, add }: Page) {
+  for (const list of visible.filter((element) => element.matches("ul, ol, [role='list']"))) {
+    const isRtl = getComputedStyle(list).direction === "rtl";
+    const ends = [...list.children].filter(isVisible).flatMap((item) => {
+      const row = item.matches("button, a") ? item : (item.querySelector(":scope > button, :scope > a") ?? item);
+      const last = [...row.children].filter(isVisible).at(-1);
+      if (!last?.matches("svg") || last === row.children[0]) return [];
+      const [box, area] = [last.getBoundingClientRect(), row.getBoundingClientRect()];
+      return [{ last, gap: Math.round(isRtl ? box.left - area.left : area.right - box.right), width: area.width }];
+    });
+    const nearest = Math.min(...ends.map(({ gap }) => gap));
+    const wrong = ends.find(({ gap }) => gap - nearest > 4);
+    const isColumn = ends.every(({ width }) => Math.abs(width - ends[0].width) < 2);
+    if (wrong && isColumn)
+      add("error", "A38", wrong.last, `The arrow is ${wrong.gap}px from the end of its row, and ${nearest}px in the other rows`);
+  }
+}
+
+// What a plan includes: a word or two on a second line makes the whole price list look untidy
+export function checkPlanFeatures({ visible, add }: Page) {
+  const PRICE = /[$€£₪]\s?\d|\d\s?[€₪]/;
+  for (const list of visible.filter((element) => element.matches("ul"))) {
+    const items = [...list.children].filter(isVisible);
+    const card = list.closest("article, section, li, [class*='card'], [class*='plan']");
+    if (items.length < 2 || !card || !PRICE.test(card.textContent ?? "")) continue;
+    if (!items.every((item) => item.querySelector(":scope > svg, :scope > img") && !item.querySelector("button, a"))) continue;
+    for (const item of items) {
+      const range = document.createRange();
+      range.selectNodeContents(item.querySelector(":scope > span") ?? item);
+      const tops = new Set([...range.getClientRects()].filter(({ width }) => width > 0).map(({ top }) => Math.round(top / 6)));
+      if (item.querySelector(":scope > span") && tops.size > 1)
+        add("error", "A49", item, `A feature takes ${tops.size} lines, shorten it to one`);
+    }
+  }
+}
+
 export function checkStartLine({ visible, add }: Page) {
   const popups = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog']"));
   const root = popups.at(-1) ?? document.body;

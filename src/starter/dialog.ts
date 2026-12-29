@@ -1,4 +1,5 @@
 import { closest } from "../shared/dom.ts";
+import { haptic } from "../shared/haptic.ts";
 import { setUpScreens } from "./screens.ts";
 
 const CLOSE_DISTANCE = 0.3; // part of the panel's size
@@ -25,6 +26,7 @@ function followFinger(dialog: HTMLDialogElement, area: HTMLElement, way: "down" 
   const isDown = way === "down";
   let start: { x: number; y: number; time: number } | null = null;
   let isDragging = false;
+  let isPast = false; // far enough to close when it is let go
   const moved = ({ clientX, clientY }: PointerEvent) => {
     if (!start) return { along: 0, across: 0 };
     const [x, y] = [clientX - start.x, clientY - start.y];
@@ -43,6 +45,7 @@ function followFinger(dialog: HTMLDialogElement, area: HTMLElement, way: "down" 
     const shouldClose = isDragging && (along > size * CLOSE_DISTANCE || (along > 20 && speed > CLOSE_SPEED));
     start = null;
     isDragging = false;
+    isPast = false;
     delete dialog.dataset.dragging;
     dialog.style.removeProperty("--drag");
     if (event.type === "pointerup" && shouldClose) dialog.close();
@@ -57,7 +60,11 @@ function followFinger(dialog: HTMLDialogElement, area: HTMLElement, way: "down" 
     const { along, across } = moved(event);
     // The sidebar holds links, so a press becomes a drag only after a clear move to the side
     if (!isDragging && along > DRAG_START && along > Math.abs(across)) take(event);
-    if (isDragging) dialog.style.setProperty("--drag", `${Math.max(0, along) * (isDown ? 1 : -1)}px`);
+    if (!isDragging) return;
+    dialog.style.setProperty("--drag", `${Math.max(0, along) * (isDown ? 1 : -1)}px`);
+    const wasPast = isPast;
+    isPast = along > (isDown ? dialog.offsetHeight : dialog.offsetWidth) * CLOSE_DISTANCE;
+    if (isPast && !wasPast) haptic("press");
   });
   area.addEventListener("pointerup", finish);
   area.addEventListener("pointercancel", finish);

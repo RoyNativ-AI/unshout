@@ -11,28 +11,54 @@
   var byKey = (event, actions) => actions[event.key];
   var indexOfFocused = (items) => items.findIndex((item) => item.matches(":focus"));
 
+  // src/shared/haptic.ts
+  var PATTERNS = {
+    tick: [10],
+    // a value moved one step: a switch, a tab under the finger, a stepper
+    press: [18],
+    // something was caught: a long press, a sheet that will close when it is let go
+    success: [12, 70, 20],
+    // paid, saved, sent
+    error: [24, 60, 24, 60, 24]
+    // declined, not saved
+  };
+  function haptic(kind) {
+    const isOff = document.documentElement.dataset.haptics === "off";
+    if (isOff || !matchMedia("(pointer: coarse)").matches || !navigator.userActivation?.hasBeenActive) return;
+    navigator.vibrate?.(PATTERNS[kind]);
+  }
+
   // src/starter/screens.ts
   function setUpScreens(dialog) {
-    const screens = [...dialog.querySelectorAll("[data-screen]")];
-    if (screens.length < 2) return;
+    const openers = /* @__PURE__ */ new Map();
+    const list = () => [...dialog.querySelectorAll("[data-screen]")];
     const show = (name) => {
-      for (const screen of screens) screen.hidden = screen.dataset.screen !== name;
+      for (const screen of list()) screen.hidden = screen.dataset.screen !== name;
+      dialog.scrollTop = 0;
+      dialog.dispatchEvent(new CustomEvent("screenchange", { detail: { name } }));
     };
-    let opener = null;
+    const go = (name, isBack, opener) => {
+      const left = list().find(({ hidden }) => !hidden)?.dataset.screen ?? "";
+      if (opener && !isBack) openers.set(name, opener);
+      dialog.dataset.moved = isBack ? "back" : "in";
+      show(name);
+      const screen = list().find(({ hidden }) => !hidden);
+      const known = openers.get(left);
+      const row = known?.isConnected ? known : screen?.querySelector(`[data-go="${left}"]`);
+      const target = isBack && row || screen?.querySelector(".screen-top button");
+      target?.focus({ preventScroll: !isBack });
+    };
     dialog.addEventListener("click", (event) => {
       const link = closest(event, "[data-go]");
-      if (!link) return;
-      const isBack = Boolean(link.closest(".screen-top"));
-      dialog.dataset.moved = isBack ? "back" : "in";
-      show(link.dataset.go);
-      dialog.scrollTop = 0;
-      if (isBack) opener?.focus();
-      else dialog.querySelector("[data-screen]:not([hidden]) .screen-top button")?.focus();
-      opener = isBack ? null : link;
+      if (link?.dataset.go) go(link.dataset.go, Boolean(link.closest(".screen-top")), link);
+    });
+    dialog.addEventListener("go", (event) => {
+      if (event instanceof CustomEvent) go(event.detail.name, event.detail.isBack === true);
     });
     dialog.addEventListener("close", () => {
       delete dialog.dataset.moved;
-      show(screens[0].dataset.screen);
+      const [first] = list();
+      if (first) show(first.dataset.screen);
     });
   }
 
@@ -57,6 +83,7 @@
     const isDown = way === "down";
     let start = null;
     let isDragging = false;
+    let isPast = false;
     const moved = ({ clientX, clientY }) => {
       if (!start) return { along: 0, across: 0 };
       const [x, y] = [clientX - start.x, clientY - start.y];
@@ -75,6 +102,7 @@
       const shouldClose = isDragging && (along > size * CLOSE_DISTANCE || along > 20 && speed > CLOSE_SPEED);
       start = null;
       isDragging = false;
+      isPast = false;
       delete dialog.dataset.dragging;
       dialog.style.removeProperty("--drag");
       if (event.type === "pointerup" && shouldClose) dialog.close();
@@ -88,10 +116,326 @@
       if (!start) return;
       const { along, across } = moved(event);
       if (!isDragging && along > DRAG_START && along > Math.abs(across)) take(event);
-      if (isDragging) dialog.style.setProperty("--drag", `${Math.max(0, along) * (isDown ? 1 : -1)}px`);
+      if (!isDragging) return;
+      dialog.style.setProperty("--drag", `${Math.max(0, along) * (isDown ? 1 : -1)}px`);
+      const wasPast = isPast;
+      isPast = along > (isDown ? dialog.offsetHeight : dialog.offsetWidth) * CLOSE_DISTANCE;
+      if (isPast && !wasPast) haptic("press");
     });
     area.addEventListener("pointerup", finish);
     area.addEventListener("pointercancel", finish);
+  }
+
+  // src/data/make.ts
+  var SVG = "http://www.w3.org/2000/svg";
+  function make(name, props = {}, ...children) {
+    const element = document.createElement(name);
+    for (const [key, value] of Object.entries(props)) {
+      if (key in element && key !== "role") Object.assign(element, { [key]: value });
+      else element.setAttribute(key, String(value));
+    }
+    element.append(...children);
+    return element;
+  }
+  function draw(name, props = {}, ...children) {
+    const element = document.createElementNS(SVG, name);
+    for (const [key, value] of Object.entries(props)) element.setAttribute(key, String(value));
+    element.append(...children);
+    return element;
+  }
+
+  // src/shared/icons.ts
+  var PATHS = {
+    base: "M128,26C75.29,26,34,49.72,34,80v96c0,30.28,41.29,54,94,54s94-23.72,94-54V80C222,49.72,180.71,26,128,26Zm0,12c44.45,0,82,19.23,82,42s-37.55,42-82,42S46,102.77,46,80,83.55,38,128,38Zm82,138c0,22.77-37.55,42-82,42s-82-19.23-82-42V154.79C62,171.16,92.37,182,128,182s66-10.84,82-27.21Zm0-48c0,22.77-37.55,42-82,42s-82-19.23-82-42V106.79C62,123.16,92.37,134,128,134s66-10.84,82-27.21Z",
+    table: "M224,50H32a6,6,0,0,0-6,6V192a14,14,0,0,0,14,14H216a14,14,0,0,0,14-14V56A6,6,0,0,0,224,50ZM38,110H82v36H38Zm56,0H218v36H94ZM218,62V98H38V62ZM38,192V158H82v36H40A2,2,0,0,1,38,192Zm178,2H94V158H218v34A2,2,0,0,1,216,194Z",
+    view: "M245.48,125.57c-.34-.78-8.66-19.23-27.24-37.81C201,70.54,171.38,50,128,50S55,70.54,37.76,87.76c-18.58,18.58-26.9,37-27.24,37.81a6,6,0,0,0,0,4.88c.34.77,8.66,19.22,27.24,37.8C55,185.47,84.62,206,128,206s73-20.53,90.24-37.75c18.58-18.58,26.9-37,27.24-37.8A6,6,0,0,0,245.48,125.57ZM128,194c-31.38,0-58.78-11.42-81.45-33.93A134.77,134.77,0,0,1,22.69,128,134.56,134.56,0,0,1,46.55,95.94C69.22,73.42,96.62,62,128,62s58.78,11.42,81.45,33.94A134.56,134.56,0,0,1,233.31,128C226.94,140.21,195,194,128,194Zm0-112a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162Z",
+    card: "M224,50H32A14,14,0,0,0,18,64V192a14,14,0,0,0,14,14H224a14,14,0,0,0,14-14V64A14,14,0,0,0,224,50ZM32,62H224a2,2,0,0,1,2,2V90H30V64A2,2,0,0,1,32,62ZM224,194H32a2,2,0,0,1-2-2V102H226v90A2,2,0,0,1,224,194Zm-18-26a6,6,0,0,1-6,6H168a6,6,0,0,1,0-12h32A6,6,0,0,1,206,168Zm-64,0a6,6,0,0,1-6,6H120a6,6,0,0,1,0-12h16A6,6,0,0,1,142,168Z",
+    bill: "M182,104a6,6,0,0,1-6,6H80a6,6,0,0,1,0-12h96A6,6,0,0,1,182,104Zm-6,26H80a6,6,0,0,0,0,12h96a6,6,0,0,0,0-12Zm54-74V208a6,6,0,0,1-2.85,5.1,5.93,5.93,0,0,1-3.15.9,6,6,0,0,1-2.68-.63L192,198.71l-29.32,14.66a6,6,0,0,1-5.36,0L128,198.71,98.68,213.37a6,6,0,0,1-5.36,0L64,198.71,34.68,213.37A6,6,0,0,1,26,208V56A14,14,0,0,1,40,42H216A14,14,0,0,1,230,56Zm-12,0a2,2,0,0,0-2-2H40a2,2,0,0,0-2,2V198.29l23.32-11.66a6,6,0,0,1,5.36,0L96,201.29l29.32-14.66a6,6,0,0,1,5.36,0L160,201.29l29.32-14.66a6,6,0,0,1,5.36,0L218,198.29Z",
+    plan: "M237.28,97.87A14.18,14.18,0,0,0,224.76,88l-60.25-4.87-23.22-56.2a14.37,14.37,0,0,0-26.58,0L91.49,83.11,31.24,88a14.18,14.18,0,0,0-12.52,9.89A14.43,14.43,0,0,0,23,113.32L69,152.93l-14,59.25a14.4,14.4,0,0,0,5.59,15,14.1,14.1,0,0,0,15.91.6L128,196.12l51.58,31.71a14.1,14.1,0,0,0,15.91-.6,14.4,14.4,0,0,0,5.59-15l-14-59.25L233,113.32A14.43,14.43,0,0,0,237.28,97.87Zm-12.14,6.37-48.69,42a6,6,0,0,0-1.92,5.92l14.88,62.79a2.35,2.35,0,0,1-.95,2.57,2.24,2.24,0,0,1-2.6.1L131.14,184a6,6,0,0,0-6.28,0L70.14,217.61a2.24,2.24,0,0,1-2.6-.1,2.35,2.35,0,0,1-1-2.57l14.88-62.79a6,6,0,0,0-1.92-5.92l-48.69-42a2.37,2.37,0,0,1-.73-2.65,2.28,2.28,0,0,1,2.07-1.65l63.92-5.16a6,6,0,0,0,5.06-3.69l24.63-59.6a2.35,2.35,0,0,1,4.38,0l24.63,59.6a6,6,0,0,0,5.06,3.69l63.92,5.16a2.28,2.28,0,0,1,2.07,1.65A2.37,2.37,0,0,1,225.14,104.24Z",
+    plus: "M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z",
+    minus: "M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128Z",
+    check: "M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z",
+    next: "M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z",
+    back: "M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z",
+    down: "M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z",
+    close: "M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z",
+    bag: "M234.47,70.73A14.09,14.09,0,0,0,223.92,66H174V64a46,46,0,0,0-92,0v2H32.08a14,14,0,0,0-14,15.64l14.25,120a14.06,14.06,0,0,0,14,12.36H209.67a14.06,14.06,0,0,0,14-12.36l14.25-120A14,14,0,0,0,234.47,70.73ZM94,64a34,34,0,0,1,68,0v2H94ZM211.73,200.23a2,2,0,0,1-2.06,1.77H46.33a2,2,0,0,1-2.06-1.77L30,80.23a1.92,1.92,0,0,1,.49-1.53,2.07,2.07,0,0,1,1.58-.7H223.92a2.07,2.07,0,0,1,1.58.7,1.92,1.92,0,0,1,.49,1.53Z",
+    trash: "M216,50H174V40a22,22,0,0,0-22-22H104A22,22,0,0,0,82,40V50H40a6,6,0,0,0,0,12H50V208a14,14,0,0,0,14,14H192a14,14,0,0,0,14-14V62h10a6,6,0,0,0,0-12ZM94,40a10,10,0,0,1,10-10h48a10,10,0,0,1,10,10V50H94ZM194,208a2,2,0,0,1-2,2H64a2,2,0,0,1-2-2V62H194ZM110,104v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Zm48,0v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Z"
+  };
+  var isIcon = (name) => Object.hasOwn(PATHS, name);
+  var icon = (name, size = 24) => draw(
+    "svg",
+    { width: size, height: size, viewBox: "0 0 256 256", fill: "currentColor", "aria-hidden": "true" },
+    draw("path", { d: PATHS[name] })
+  );
+
+  // src/starter/place.ts
+  var PHONE = matchMedia("(max-width: 767px)");
+  var GAP = 8;
+  var EDGE = 12;
+  var RANGE_WIDTH = 340;
+  function place(panel, trigger) {
+    panel.style.cssText = "";
+    if (PHONE.matches && !panel.hasAttribute("data-attached")) return;
+    const box = (trigger.closest(".form-row") ?? trigger).getBoundingClientRect();
+    const width = Math.max(panel.matches(".range-panel") ? RANGE_WIDTH : 0, box.width);
+    panel.style.width = `${width}px`;
+    const height = panel.offsetHeight;
+    const fitsBelow = box.bottom + GAP + height + EDGE <= innerHeight;
+    const top = fitsBelow ? box.bottom + GAP : Math.max(EDGE, box.top - GAP - height);
+    panel.style.left = `${Math.min(Math.max(EDGE, box.left), innerWidth - width - EDGE)}px`;
+    panel.style.top = `${top}px`;
+  }
+  function prepare(panel, trigger) {
+    panel.toggleAttribute("data-attached", Boolean(trigger.closest("dialog")));
+    if (!PHONE.matches || panel.hasAttribute("data-attached")) panel.style.visibility = "hidden";
+  }
+  function follow(panel, trigger) {
+    const update = () => {
+      if (panel.matches(":popover-open")) place(panel, trigger);
+    };
+    addEventListener("resize", update);
+    addEventListener("scroll", (event) => isOutside(event, panel) && update(), true);
+  }
+
+  // src/starter/select.ts
+  var LONG = 8;
+  var labelOf = (option) => need(option, ".option-label").textContent.trim();
+  function setUpSelect(root) {
+    const trigger = need(root, ".select-trigger");
+    const value = need(root, ".select-value");
+    const field = root.querySelector("input[type=hidden]");
+    const panel = need(root, ".select-panel");
+    const options = [...panel.querySelectorAll(".option")];
+    const enabled = options.filter((option) => option.getAttribute("aria-disabled") !== "true");
+    panel.dataset.title = root.querySelector(".label")?.textContent.trim() ?? "";
+    const search = options.length > LONG ? addSearch(panel, options, trigger) : null;
+    const shown = () => enabled.filter((option) => !option.hidden);
+    let typed = "";
+    let typedAt = 0;
+    const choose = (option) => {
+      if (!(option instanceof HTMLElement) || !enabled.includes(option)) return;
+      for (const item of options) item.setAttribute("aria-selected", String(item === option));
+      value.textContent = labelOf(option);
+      if (field) {
+        field.value = option.dataset.value ?? value.textContent;
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      panel.hidePopover();
+    };
+    const move = (event) => {
+      const items = shown();
+      const now = indexOfFocused(items);
+      const last = items.length - 1;
+      const isTyping = event.target === search;
+      if (isTyping && !["ArrowDown", "Enter", "Tab"].includes(event.key)) return;
+      const target = byKey(event, { ArrowDown: Math.min(now + 1, last), ArrowUp: Math.max(now - 1, 0), Home: 0, End: last });
+      if (target !== void 0) {
+        event.preventDefault();
+        items[target]?.focus();
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        choose(isTyping ? items[0] ?? null : document.activeElement);
+      } else if (event.key === "Tab") {
+        panel.hidePopover();
+      } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        typed = event.timeStamp - typedAt < 600 ? typed + event.key.toLowerCase() : event.key.toLowerCase();
+        typedAt = event.timeStamp;
+        enabled.find((option) => labelOf(option).toLowerCase().startsWith(typed))?.focus();
+      }
+    };
+    const enter = () => {
+      if (search) {
+        search.value = "";
+        search.dispatchEvent(new Event("input"));
+        panel.style.minHeight = "";
+      }
+      if (panel.contains(document.activeElement)) return;
+      place(panel, trigger);
+      if (search) panel.style.minHeight = `${panel.offsetHeight}px`;
+      const chosen = enabled.find((option) => option.getAttribute("aria-selected") === "true");
+      if (search && chosen) chosen.scrollIntoView({ block: "center" });
+      (search && !PHONE.matches ? search : chosen ?? enabled[0])?.focus({ preventScroll: true });
+    };
+    for (const option of options) option.tabIndex = -1;
+    trigger.popoverTargetElement = panel;
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      panel.showPopover();
+      enter();
+    });
+    panel.addEventListener("beforetoggle", (event) => {
+      trigger.setAttribute("aria-expanded", String(event.newState === "open"));
+      if (event.newState === "open") prepare(panel, trigger);
+    });
+    panel.addEventListener("toggle", (event) => event.newState === "open" && enter());
+    panel.addEventListener("keydown", move);
+    panel.addEventListener("click", (event) => choose(closest(event, ".option")));
+    follow(panel, trigger);
+  }
+  function addSearch(panel, options, trigger) {
+    const input = make("input", {
+      className: "select-search",
+      type: "search",
+      placeholder: "Search",
+      autocomplete: "off",
+      "aria-label": "Search"
+    });
+    const nothing = make("p", { className: "select-nothing quiet", role: "status" });
+    const name = panel.getAttribute("aria-labelledby");
+    const list = make("div", { role: "listbox", ...name ? { "aria-labelledby": name } : {} }, ...options);
+    panel.setAttribute("role", "dialog");
+    trigger.setAttribute("aria-haspopup", "dialog");
+    panel.replaceChildren(input, list, nothing);
+    input.addEventListener("input", () => {
+      const wanted = input.value.trim().toLowerCase();
+      for (const option of options) option.hidden = !labelOf(option).toLowerCase().includes(wanted);
+      nothing.textContent = options.some((option) => !option.hidden) ? "" : "Nothing found";
+    });
+    return input;
+  }
+
+  // src/starter/select-row.ts
+  function choiceIcon(value) {
+    if (isIcon(value)) return make("span", { className: "option-icon", "aria-hidden": "true" }, icon(value));
+    const isPicture = /[/.]/.test(value);
+    return make(
+      "span",
+      { className: `option-icon${isPicture ? "" : " option-code"}`, "aria-hidden": "true" },
+      isPicture ? make("img", { src: value, alt: "", width: 24, height: 24 }) : value
+    );
+  }
+  function selectRow({ id, label, choices, chosen, empty = "Choose", onChange }) {
+    const now = choices.find(({ value: value2 }) => value2 === chosen);
+    const field = make("input", { type: "hidden", value: now?.value ?? "" });
+    const value = make("span", { className: `select-value${now ? "" : " quiet"}`, id: `${id}-value` }, now?.label ?? empty);
+    const row = make(
+      "div",
+      { className: "form-row" },
+      make("span", { className: "label", id: `${id}-label` }, label),
+      field,
+      make(
+        "button",
+        {
+          className: "select-trigger",
+          type: "button",
+          "aria-haspopup": "listbox",
+          "aria-expanded": "false",
+          "aria-labelledby": `${id}-label ${id}-value`
+        },
+        value,
+        icon("down", 18)
+      ),
+      make(
+        "div",
+        { className: "select-panel", popover: "auto", role: "listbox", "aria-labelledby": `${id}-label` },
+        ...choices.map(
+          (choice) => make(
+            "div",
+            { className: "option", role: "option", "aria-selected": String(choice === now), "data-value": choice.value },
+            ...choice.icon ? [choiceIcon(choice.icon)] : [],
+            make("span", { className: "option-label" }, choice.label)
+          )
+        )
+      )
+    );
+    setUpSelect(row);
+    field.addEventListener("change", () => {
+      value.classList.remove("quiet");
+      onChange(field.value);
+    });
+    return row;
+  }
+
+  // src/starter/live-fields.ts
+  var FRESH = 1e4;
+  function createLiveFields(host, { fields, saved = {}, onChange }) {
+    const id = `live-${crypto.randomUUID()}`;
+    const card = make("div", { className: "form-card", "aria-live": "polite" });
+    const known = /* @__PURE__ */ new Map();
+    let chosen = { ...saved };
+    let running = new AbortController();
+    let loadedAt = 0;
+    const textRow = (field, text, ...more) => make(
+      "div",
+      { className: "form-row live-row" },
+      make("span", { className: "label" }, field.label),
+      make("span", { className: "live-state quiet" }, make("span", {}, text), ...more)
+    );
+    const show = (index, row) => {
+      const old = card.children[index];
+      if (old) old.replaceWith(row);
+      else card.append(row);
+    };
+    const tell = () => onChange?.(
+      { ...chosen },
+      fields.every(({ name }) => chosen[name])
+    );
+    const showChoices = (index, choices) => {
+      const field = fields[index];
+      show(
+        index,
+        selectRow({
+          id: `${id}-${field.name}`,
+          label: field.label,
+          choices,
+          chosen: chosen[field.name] ?? null,
+          onChange(value) {
+            if (value === chosen[field.name]) return;
+            const above = fields.slice(0, index).map(({ name }) => [name, chosen[name]]);
+            chosen = { ...Object.fromEntries(above), [field.name]: value };
+            for (let below = index + 1; below < fields.length; below++) show(below, waitFor(below));
+            void fill(index + 1);
+          }
+        })
+      );
+    };
+    const waitFor = (index) => textRow(fields[index], `Choose a ${fields[index - 1].label.toLowerCase()} first`);
+    async function fill(from, isQuiet = false) {
+      running.abort();
+      running = new AbortController();
+      const { signal } = running;
+      for (const [index, field] of fields.entries()) {
+        if (index < from) continue;
+        const parent = fields[index - 1];
+        if (parent && !chosen[parent.name]) {
+          show(index, waitFor(index));
+          continue;
+        }
+        if (!isQuiet) show(index, textRow(field, "Loading", make("span", { className: "spinner", "aria-hidden": "true" })));
+        try {
+          const loaded = await field.load({ ...chosen }, signal);
+          const choices = loaded.map((choice) => ({ icon: field.icon, ...choice }));
+          if (signal.aborted) return;
+          const isSame = isQuiet && JSON.stringify(choices) === JSON.stringify(known.get(field.name));
+          known.set(field.name, choices);
+          if (!choices.some(({ value }) => value === chosen[field.name])) delete chosen[field.name];
+          if (choices.length === 1) chosen[field.name] = choices[0].value;
+          if (!choices.length) show(index, textRow(field, `No ${field.many} yet`));
+          else if (!isSame) showChoices(index, choices);
+        } catch (error) {
+          if (signal.aborted) return;
+          known.delete(field.name);
+          console.error(error);
+          const again = make("button", { className: "button button-small", type: "button" }, make("span", {}, "Try again"));
+          again.addEventListener("click", () => fill(index));
+          show(index, textRow(field, "Did not load", again));
+          for (const [below, other] of fields.entries())
+            if (below > index) show(below, textRow(other, `Waiting for the ${field.label.toLowerCase()}`));
+          break;
+        }
+      }
+      loadedAt = Date.now();
+      tell();
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || !card.isConnected || card.querySelector(":popover-open") || Date.now() - loadedAt < FRESH) return;
+      void fill(0, known.size === fields.length);
+    });
+    for (const index of fields.keys()) show(index, index ? waitFor(index) : textRow(fields[0], "Loading"));
+    host.append(card);
+    return fill(0);
   }
 
   // src/starter/period.ts
@@ -146,39 +490,6 @@
     return [...weekdayNames(month), ...days];
   }
 
-  // src/starter/place.ts
-  var PHONE = matchMedia("(max-width: 767px)");
-  var GAP = 8;
-  var EDGE = 12;
-  var PANEL_INSET = 19;
-  var RANGE_WIDTH = 340;
-  function place(panel, trigger) {
-    panel.style.cssText = "";
-    if (PHONE.matches && !panel.hasAttribute("data-attached")) return;
-    const box = trigger.getBoundingClientRect();
-    const inRow = trigger.closest(".form-row");
-    const inset = inRow ? need(panel, ".option-label").getBoundingClientRect().left - panel.getBoundingClientRect().left : 0;
-    const least = panel.matches(".range-panel") ? RANGE_WIDTH : 0;
-    const width = Math.max(least, box.width + inset + (inRow ? PANEL_INSET : 0));
-    panel.style.width = `${width}px`;
-    const height = panel.offsetHeight;
-    const fitsBelow = box.bottom + GAP + height + EDGE <= innerHeight;
-    const top = fitsBelow ? box.bottom + GAP : Math.max(EDGE, box.top - GAP - height);
-    panel.style.left = `${Math.min(Math.max(EDGE, box.left - inset), innerWidth - width - EDGE)}px`;
-    panel.style.top = `${top}px`;
-  }
-  function prepare(panel, trigger) {
-    panel.toggleAttribute("data-attached", Boolean(trigger.closest("dialog")));
-    if (!PHONE.matches || panel.hasAttribute("data-attached")) panel.style.visibility = "hidden";
-  }
-  function follow(panel, trigger) {
-    const update = () => {
-      if (panel.matches(":popover-open")) place(panel, trigger);
-    };
-    addEventListener("resize", update);
-    addEventListener("scroll", (event) => isOutside(event, panel) && update(), true);
-  }
-
   // src/starter/range.ts
   function setUpRange(root) {
     const find = (selector) => need(root, selector);
@@ -213,7 +524,7 @@
       panel.hidePopover();
       root.dispatchEvent(new CustomEvent("rangechange", { detail: { period, from, to } }));
     };
-    const draw = () => {
+    const draw2 = () => {
       const today = dayOf(/* @__PURE__ */ new Date());
       month.replaceChildren(...buildMonth({ shown, start, end, focused, onlyPast, firstDay, format }));
       find(".month-name").textContent = format({ month: "long", year: "numeric" }).format(shown);
@@ -231,7 +542,7 @@
       if (onlyPast && day > dayOf(/* @__PURE__ */ new Date())) return;
       focused = day;
       shown = day;
-      draw();
+      draw2();
       if (panel.matches(":popover-open")) place(panel, trigger);
       month.querySelector('[tabindex="0"]')?.focus();
     };
@@ -279,7 +590,7 @@
         shown = new Date(shown.getFullYear(), shown.getMonth() + step, 1);
         const isVisible = focused.getMonth() === shown.getMonth() && focused.getFullYear() === shown.getFullYear();
         if (!isVisible) focused = shown;
-        draw();
+        draw2();
       }
       const day = closest(event, ".day");
       if (!day) return;
@@ -316,69 +627,6 @@
       if (isWholeDays) to = endOf(to);
       send("custom", from, to, isOneDay ? text.format(from) : `${text.format(from)} ${root.dataset.to ?? "to"} ${text.format(to)}`);
     });
-    follow(panel, trigger);
-  }
-
-  // src/starter/select.ts
-  var labelOf = (option) => need(option, ".option-label").textContent.trim();
-  function setUpSelect(root) {
-    const trigger = need(root, ".select-trigger");
-    const value = need(root, ".select-value");
-    const field = root.querySelector("input[type=hidden]");
-    const panel = need(root, ".select-panel");
-    const options = [...panel.querySelectorAll(".option")];
-    const enabled = options.filter((option) => option.getAttribute("aria-disabled") !== "true");
-    panel.dataset.title = root.querySelector(".label")?.textContent.trim() ?? "";
-    let typed = "";
-    let typedAt = 0;
-    const choose = (option) => {
-      if (!(option instanceof HTMLElement) || !enabled.includes(option)) return;
-      for (const item of options) item.setAttribute("aria-selected", String(item === option));
-      value.textContent = labelOf(option);
-      if (field) {
-        field.value = option.dataset.value ?? value.textContent;
-        field.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      panel.hidePopover();
-    };
-    const move = (event) => {
-      const now = indexOfFocused(enabled);
-      const last = enabled.length - 1;
-      const target = byKey(event, { ArrowDown: Math.min(now + 1, last), ArrowUp: Math.max(now - 1, 0), Home: 0, End: last });
-      if (target !== void 0) {
-        event.preventDefault();
-        enabled[target]?.focus();
-      } else if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        choose(document.activeElement);
-      } else if (event.key === "Tab") {
-        panel.hidePopover();
-      } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        typed = event.timeStamp - typedAt < 600 ? typed + event.key.toLowerCase() : event.key.toLowerCase();
-        typedAt = event.timeStamp;
-        enabled.find((option) => labelOf(option).toLowerCase().startsWith(typed))?.focus();
-      }
-    };
-    const enter = () => {
-      if (panel.contains(document.activeElement)) return;
-      place(panel, trigger);
-      (enabled.find((option) => option.getAttribute("aria-selected") === "true") ?? enabled[0])?.focus({ preventScroll: PHONE.matches });
-    };
-    for (const option of options) option.tabIndex = -1;
-    trigger.popoverTargetElement = panel;
-    trigger.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
-      panel.showPopover();
-      enter();
-    });
-    panel.addEventListener("beforetoggle", (event) => {
-      trigger.setAttribute("aria-expanded", String(event.newState === "open"));
-      if (event.newState === "open") prepare(panel, trigger);
-    });
-    panel.addEventListener("toggle", (event) => event.newState === "open" && enter());
-    panel.addEventListener("keydown", move);
-    panel.addEventListener("click", (event) => choose(closest(event, ".option")));
     follow(panel, trigger);
   }
 
@@ -443,6 +691,7 @@
     });
     let start = null;
     let isDragging = false;
+    let under = null;
     tabs.addEventListener("dragstart", (event) => event.preventDefault());
     tabs.addEventListener("pointerdown", ({ clientX }) => {
       start = clientX;
@@ -461,11 +710,15 @@
       const current = links.find((link) => link.getAttribute("aria-current") === "page") ?? links[0];
       const at = Math.min(Math.max(event.clientX, first), last);
       pill.style.translate = `${at - middleOf(current)}px 0`;
+      const next = links.reduce((best, link) => Math.abs(middleOf(link) - at) < Math.abs(middleOf(best) - at) ? link : best);
+      if (next !== (under ?? current)) haptic("tick");
+      under = next;
     });
     const finish = (event) => {
       const wasDragging = isDragging;
       start = null;
       isDragging = false;
+      under = null;
       if (!wasDragging) return;
       const away = (link) => Math.abs(middleOf(link) - middleOf(pill));
       const nearest = links.reduce((best, link) => away(link) < away(best) ? link : best);
@@ -478,6 +731,77 @@
     tabs.addEventListener("pointercancel", finish);
     const linked = screens.find(({ id }) => id === location.hash.slice(1));
     if (linked?.hidden) show(linked);
+  }
+
+  // src/starter/tip.ts
+  var WAIT = 450;
+  var STAY = 120;
+  var GAP2 = 8;
+  var EDGE2 = 12;
+  function setUpTips() {
+    const tip = document.createElement("div");
+    tip.className = "tip";
+    tip.popover = "manual";
+    tip.setAttribute("role", "tooltip");
+    document.body.append(tip);
+    let owner = null;
+    let timer;
+    const show = (target) => {
+      clearTimeout(timer);
+      if (!target.isConnected) return;
+      owner = target;
+      tip.textContent = target.dataset.tip ?? "";
+      if (!tip.matches(":popover-open")) tip.showPopover();
+      place2(tip, target);
+    };
+    const hide = () => {
+      clearTimeout(timer);
+      owner = null;
+      if (tip.matches(":popover-open")) tip.hidePopover();
+    };
+    document.addEventListener("pointerover", (event) => {
+      if (event.pointerType !== "mouse") return;
+      const target = closest(event, "[data-tip]");
+      if (target === owner && target) return clearTimeout(timer);
+      if (event.target === tip) return clearTimeout(timer);
+      clearTimeout(timer);
+      if (target) timer = setTimeout(() => show(target), owner ? 0 : WAIT);
+      else if (owner) timer = setTimeout(hide, STAY);
+    });
+    document.addEventListener("focusin", (event) => {
+      const target = closest(event, "[data-tip]");
+      if (target?.matches(":focus-visible")) show(target);
+    });
+    document.addEventListener("focusout", hide);
+    document.addEventListener("scroll", hide, { capture: true, passive: true });
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || !owner) return;
+        event.preventDefault();
+        hide();
+      },
+      true
+    );
+    document.addEventListener("click", (event) => {
+      const word = closest(event, ".term[data-tip]");
+      if (word) show(word);
+      else hide();
+    });
+    for (const target of document.querySelectorAll("[data-tip]")) {
+      if (target.getAttribute("aria-label") !== target.dataset.tip) target.setAttribute("aria-description", target.dataset.tip ?? "");
+    }
+  }
+  function place2(tip, target) {
+    const box = target.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = tip;
+    const canFitBeside = target.closest("nav") !== null && box.right + GAP2 + width < innerWidth - EDGE2;
+    const middle = box.left + box.width / 2 - width / 2;
+    const left = canFitBeside ? box.right + GAP2 : Math.min(Math.max(middle, EDGE2), innerWidth - width - EDGE2);
+    const above = box.top - height - GAP2;
+    const top = canFitBeside ? box.top + (box.height - height) / 2 : above > EDGE2 ? above : box.bottom + GAP2;
+    tip.style.translate = `${Math.round(left)}px ${Math.round(top)}px`;
+    tip.style.inset = "0 auto auto 0";
   }
 
   // src/starter/add-menu.ts
@@ -666,7 +990,10 @@
   <button data-open="id">   opens the <dialog id="id">
   <button data-close>       closes the dialog it is in
   <button data-go="name">   shows <section data-screen="name"> in the same sheet
-  <div data-select>         a dropdown, see the markup in example.html
+  <button data-tip="words">  a hint on hover and keyboard focus. With class="term" it also opens by pressing, for phones
+  haptic("success")          a vibration at the moment something happened: tick, press, success or error. <html data-haptics="off"> stops it
+  <div data-select>         a dropdown, see the markup in example.html. With more than 8 options it gets a search field
+  createLiveFields(host, { fields, saved, onChange })   dropdowns that fill themselves from a connected service, see starter.d.ts
   <div data-range>          a time range, see the markup in example.html. It sends "rangechange" with { period, from, to }
   <div data-upload>         files by pressing or dropping, see the markup in example.html
     <button data-add> inside it opens a small menu with Camera, Photos and Files. On a computer it opens the file picker.
@@ -677,6 +1004,12 @@
   document.querySelectorAll("[data-upload]").forEach(setUpUpload);
   document.querySelectorAll(".tabs").forEach(setUpTabs);
   document.querySelectorAll("dialog").forEach(setUpDialog);
+  if (document.querySelector("[data-tip]")) setUpTips();
+  for (const input of document.querySelectorAll("input[role='switch']")) input.setAttribute("switch", "");
+  document.addEventListener("change", ({ target }) => {
+    if (target instanceof HTMLInputElement && target.matches("[role='switch']")) haptic("tick");
+  });
+  Object.assign(window, { haptic, createLiveFields });
   document.addEventListener("click", (event) => {
     const id = closest(event, "[data-open]")?.dataset.open;
     const next = id ? document.getElementById(id) : null;

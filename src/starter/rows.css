@@ -109,6 +109,10 @@
   color: var(--quiet);
 }
 
+.row > span:not(.quiet) + svg:last-child {
+  margin-inline-start: auto;
+}
+
 .rows > .row-link + .row-link {
   border-top: 0;
 }

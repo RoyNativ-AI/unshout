@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c">
+<title>Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../skills/unshout/assets/starter.css">
+<link rel="stylesheet" href="../skills/unshout/assets/billing.css">
+<link rel="stylesheet" href="after.css">
+</head>
+<body>
+<button class="icon-button glass floating floating-end cart-button" type="button" data-open="cart" aria-label="Cart, empty"><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.47,70.73A14.09,14.09,0,0,0,223.92,66H174V64a46,46,0,0,0-92,0v2H32.08a14,14,0,0,0-14,15.64l14.25,120a14.06,14.06,0,0,0,14,12.36H209.67a14.06,14.06,0,0,0,14-12.36l14.25-120A14,14,0,0,0,234.47,70.73ZM94,64a34,34,0,0,1,68,0v2H94ZM211.73,200.23a2,2,0,0,1-2.06,1.77H46.33a2,2,0,0,1-2.06-1.77L30,80.23a1.92,1.92,0,0,1,.49-1.53,2.07,2.07,0,0,1,1.58-.7H223.92a2.07,2.07,0,0,1,1.58.7,1.92,1.92,0,0,1,.49,1.53Z"/></svg><span data-cart-count hidden></span></button>
+<div class="top-fade"></div>
+<main class="product">
+<h1 class="top-title">Prints</h1>
+<div class="product-picture" data-size="30"><img src="logos/poster.svg" alt="A print of two green hills under an orange sun" width="320" height="400"></div>
+<div class="product-side">
+<div class="group"><h2>Hills at noon</h2><p class="quiet">Printed on cotton paper, 50 copies</p></div>
+<fieldset class="segments" id="sizes"><legend>Size</legend>
+<label><input type="radio" name="size" value="30" data-price="$60" data-item="{&quot;priceId&quot;: &quot;hills-30 x 40&quot;, &quot;name&quot;: &quot;Hills at noon&quot;, &quot;note&quot;: &quot;30 x 40 cm&quot;, &quot;amount&quot;: 6000, &quot;currency&quot;: &quot;usd&quot;, &quot;image&quot;: &quot;logos/poster.svg&quot;, &quot;max&quot;: 5}" checked><span>30 x 40</span></label>
+<label><input type="radio" name="size" value="50" data-price="$110" data-item="{&quot;priceId&quot;: &quot;hills-50 x 70&quot;, &quot;name&quot;: &quot;Hills at noon&quot;, &quot;note&quot;: &quot;50 x 70 cm&quot;, &quot;amount&quot;: 11000, &quot;currency&quot;: &quot;usd&quot;, &quot;image&quot;: &quot;logos/poster.svg&quot;, &quot;max&quot;: 5}"><span>50 x 70</span></label>
+</fieldset>
+<div class="buy-bar glass"><span><strong id="price">$60</strong><span class="quiet">Free delivery</span></span><button class="button button-main" type="button" data-add="{&quot;priceId&quot;: &quot;hills-30 x 40&quot;, &quot;name&quot;: &quot;Hills at noon&quot;, &quot;note&quot;: &quot;30 x 40 cm&quot;, &quot;amount&quot;: 6000, &quot;currency&quot;: &quot;usd&quot;, &quot;image&quot;: &quot;logos/poster.svg&quot;, &quot;max&quot;: 5}"><span>Add to cart</span></button></div>
+</div>
+</main>
+<dialog class="sheet sheet-page" id="cart" aria-label="Cart" tabindex="-1"></dialog>
+<script defer src="../skills/unshout/assets/starter.js"></script>
+<script defer src="../skills/unshout/assets/billing.js"></script>
+<script src="sample-billing.js"></script>
+<script type="module">
+const source = sampleSource();
+const logos = { visa: "logos/visa.svg", mastercard: "logos/mastercard.svg" };
+createCart(document.querySelector("#cart"), {
+  source,
+  shippingNote: "Delivery is free, and takes about 5 days",
+  storageKey: "sample-cart",
+  deliverTo: samplePerson,
+  openCheckout: sampleCheckout(source, logos, () =>
+    JSON.parse(localStorage.getItem("sample-cart")).reduce((sum, { amount, quantity }) => sum + amount * quantity, 0),
+  ),
+});
+document.querySelector("#sizes").addEventListener("change", ({ target }) => {
+  document.querySelector("#price").textContent = target.dataset.price;
+  document.querySelector(".product-picture").dataset.size = target.value;
+  document.querySelector("[data-add]").dataset.add = target.dataset.item;
+});
+</script>
+</body>
+</html>

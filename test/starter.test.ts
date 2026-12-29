@@ -223,14 +223,12 @@ describe("starter components", { concurrency: 3 }, () => {
     );
     await page.locator("[data-select] .select-panel").waitFor();
     await settled(page);
-    const [panel, trigger] = await Promise.all([
-      boxOf(page.locator("[data-select] .select-panel")),
-      boxOf(page.locator("[data-select] .select-trigger")),
-    ]);
+    const [panel, field] = await Promise.all([boxOf(page.locator("[data-select] .select-panel")), boxOf(page.locator("[data-select]"))]);
+    assert.deepEqual([panel.x, panel.width], [field.x, field.width], "not as wide as its field");
     assert.ok(panel.y >= 0 && panel.y + panel.height <= 800, "cut off");
     assert.ok(panel.width < 375, "opened as a second sheet");
     assert.ok(
-      Math.min(Math.abs(panel.y + panel.height - trigger.y), Math.abs(panel.y - trigger.y - trigger.height)) <= 12,
+      Math.min(Math.abs(panel.y + panel.height - field.y), Math.abs(panel.y - field.y - field.height)) <= 12,
       "not beside its field",
     );
     await page.locator("[data-value=he]").click();
