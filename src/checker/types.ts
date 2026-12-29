@@ -5,6 +5,13 @@ export interface Finding {
   message: string;
 }
 
+// A button, a field or a title, and how it looks
+export interface Part {
+  kind: string;
+  where: string;
+  look: string;
+}
+
 // What every check gets
 export interface Page {
   isPhone: boolean;

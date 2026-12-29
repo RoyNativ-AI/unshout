@@ -21,7 +21,9 @@ var unshout = (() => {
   // src/checker/page/index.ts
   var index_exports = {};
   __export(index_exports, {
-    inspectPage: () => inspectPage
+    collectParts: () => collectParts,
+    inspectPage: () => inspectPage,
+    readData: () => readData
   });
 
   // src/checker/page/dom.ts
@@ -77,6 +79,75 @@ var unshout = (() => {
     return boxes.filter(({ width }) => width > 0);
   };
   var POPUP = "dialog[open], [role='dialog'], [role='alertdialog']";
+
+  // src/checker/page/data.ts
+  var NOT_DATA = "nav, footer, dialog:not([open]), [popover], [role='menu'], [role='listbox'], pre, code, svg *";
+  var MIN_CHART = 100;
+  var pathOf = (element) => {
+    const parent = element.parentElement;
+    return parent ? `${pathOf(parent)}/${[...parent.children].indexOf(element)}` : "";
+  };
+  function shownValue(element) {
+    const { width, height } = element.getBoundingClientRect();
+    const isLarge = width >= MIN_CHART && height >= MIN_CHART / 2;
+    if (element instanceof SVGSVGElement) return isLarge ? element.innerHTML : null;
+    if (element instanceof HTMLCanvasElement) {
+      try {
+        return isLarge ? element.toDataURL() : null;
+      } catch {
+        return null;
+      }
+    }
+    const text = ownText(element);
+    return /\d/.test(text) ? text : null;
+  }
+  function readData() {
+    const data = {};
+    for (const element of document.body.querySelectorAll("*")) {
+      if (element.matches(NOT_DATA) || element.closest(NOT_DATA) || !isVisible(element)) continue;
+      const isChart = element.matches("svg, canvas");
+      if (isDecorative(element) && !isChart) continue;
+      const value = shownValue(element);
+      if (value !== null) data[pathOf(element)] = { where: describe(element), value, isChart };
+    }
+    return data;
+  }
+
+  // src/checker/page/parts.ts
+  var DATE = /\b(today|yesterday|last \d+|last (hour|week|month|year)|this (week|month|year)|between dates|date range)\b/i;
+  var FIELD = "input:not([type]), input:is([type='text'], [type='email'], [type='search'], [type='password'], [type='number'], [type='tel']), textarea";
+  var hasFill = (element) => !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(element).backgroundColor);
+  function kindOf(element) {
+    const isButton = element.matches("button, [role='button'], [role='combobox'], select");
+    const words = `${element.innerText ?? ""} ${element.getAttribute("aria-label") ?? ""}`;
+    if (element.matches("input[type='date'], input[type='datetime-local'], input[type='month']")) return "Date control";
+    if (isButton && DATE.test(words) && words.length < 60 && !element.closest("[role='menu'], [role='listbox'], dialog"))
+      return "Date control";
+    if (element.matches("select, [role='combobox'], button[aria-haspopup='listbox']")) return "Dropdown";
+    if (element.matches(FIELD)) return element.localName === "textarea" ? null : "Field";
+    if (isButton && element.innerText?.trim() && hasFill(element)) return "Button";
+    if (element.localName === "h1") return "Page title";
+    if (element.localName === "th") return "Table header";
+    return null;
+  }
+  function collectParts() {
+    const parts = [];
+    for (const element of document.body.querySelectorAll("*")) {
+      const kind = kindOf(element);
+      if (!kind || !isVisible(element) || isDecorative(element)) continue;
+      if (element.closest("table")?.parentElement?.clientWidth === 1) continue;
+      const text = [element, ...element.querySelectorAll("*")].find((node) => ownText(node)) ?? element;
+      if (kind === "Table header" && !ownText(text)) continue;
+      const { fontSize, fontWeight, fontFamily } = getComputedStyle(text);
+      const { height } = element.getBoundingClientRect();
+      const corner = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, height / 2);
+      const isText = kind === "Page title" || kind === "Table header";
+      const font = fontFamily.split(",")[0].replace(/["']/g, "").trim();
+      const shape = isText ? "" : `${Math.round(height)}px high, ${Math.round(corner)}px corners, `;
+      parts.push({ kind, where: describe(element), look: `${shape}${Math.round(parseFloat(fontSize))}px ${font} ${fontWeight}` });
+    }
+    return parts;
+  }
 
   // src/checker/page/rules/controls.ts
   var MIN_TAP_SIZE = 44;
@@ -708,6 +779,99 @@ var unshout = (() => {
     }
   }
 
+  // src/checker/page/rules/type.ts
+  var HEADINGS = "h1, h2, h3, h4, h5, h6";
+  var LARGE = 24;
+  var sizeOf = (element) => parseFloat(getComputedStyle(element).fontSize);
+  var levelOf = (heading) => Number(heading.localName[1]);
+  var textIn = (visible) => visible.filter((element) => ownText(element) && !isDecorative(element) && !element.closest("svg, pre, code, kbd, samp"));
+  function checkFontFamilies({ visible, add }) {
+    const MAX_FAMILIES = 2;
+    const MONO = /mono|courier|consolas|menlo/i;
+    const HEBREW = /\p{Script=Hebrew}/u;
+    const families = /* @__PURE__ */ new Set();
+    for (const element of textIn(visible)) {
+      const family = getComputedStyle(element).fontFamily.split(",")[0].replace(/["']/g, "").trim();
+      if (!MONO.test(family) && !HEBREW.test(ownText(element))) families.add(family);
+    }
+    if (families.size > MAX_FAMILIES) {
+      add("warning", "A9", document.body, `${families.size} font families on one page: ${[...families].join(", ")}`);
+    }
+  }
+  function checkTextSizes({ visible, add }) {
+    const MIN_SIZE = 12;
+    const MAX_SIZES = 6;
+    const sizes = /* @__PURE__ */ new Set();
+    for (const element of textIn(visible)) {
+      const size = sizeOf(element);
+      sizes.add(Math.round(size));
+      if (size < MIN_SIZE) add("error", "A43", element, `Text of ${Number(size.toFixed(1))}px is too small, use at least ${MIN_SIZE}px`);
+    }
+    if (sizes.size > MAX_SIZES) {
+      const list = [...sizes].sort((a, b) => a - b).join(", ");
+      add("warning", "A43", document.body, `${sizes.size} text sizes on one page (${list}), use at most ${MAX_SIZES}`);
+    }
+  }
+  function checkHeadingOrder({ visible, add }) {
+    const MAX_SCREEN_TITLE = 18;
+    const layerOf = (element) => element.closest("dialog, [role='dialog'], [role='alertdialog'], [popover]");
+    const previousIn = /* @__PURE__ */ new Map();
+    for (const heading of visible.filter((element) => element.matches(HEADINGS))) {
+      const previous = previousIn.get(layerOf(heading));
+      previousIn.set(layerOf(heading), heading);
+      if (!previous || levelOf(heading) <= levelOf(previous)) continue;
+      if (levelOf(heading) > levelOf(previous) + 1) {
+        add("warning", "A43", heading, `The heading jumps from ${previous.localName} to ${heading.localName}`);
+      }
+      const isScreenTitle = previous.localName === "h1" && sizeOf(previous) <= MAX_SCREEN_TITLE;
+      if (!isScreenTitle && sizeOf(heading) > sizeOf(previous)) {
+        add("error", "A43", heading, `This heading is larger than the one above it in rank, ${describe(previous)}`);
+      }
+    }
+  }
+  function checkLineHeight({ visible, add }) {
+    const MIN_FOR_READING = 1.35;
+    const MAX_FOR_LARGE = 1.35;
+    for (const element of textIn(visible)) {
+      const size = sizeOf(element);
+      const lineHeight = parseFloat(getComputedStyle(element).lineHeight) / size;
+      const isLarge = size >= LARGE;
+      if (!(isLarge ? lineHeight > MAX_FOR_LARGE : lineHeight < MIN_FOR_READING)) continue;
+      if (lineCount(element) < (isLarge ? 2 : 3)) continue;
+      const advice = isLarge ? "too loose for large text, use 1.05 to 1.25" : "too tight to read, use about 1.5";
+      add("warning", "A43", element, `Line height ${lineHeight.toFixed(2)} is ${advice}`);
+    }
+  }
+  function checkLineLength({ isPhone, visible, add }) {
+    const MAX_CHARACTERS = 85;
+    if (isPhone) return;
+    for (const paragraph of visible.filter((element) => element.localName === "p" && !isDecorative(element))) {
+      const lines = lineCount(paragraph);
+      const perLine = Math.round(paragraph.innerText.trim().length / lines);
+      if (lines > 1 && perLine > MAX_CHARACTERS) add("warning", "D15", paragraph, `About ${perLine} characters in a line, keep it under 75`);
+    }
+  }
+  function checkHeadingSpace({ visible, add }) {
+    const seen = new Set(visible);
+    for (const heading of visible.filter((element) => element.matches(HEADINGS))) {
+      const [before, after] = [heading.previousElementSibling, heading.nextElementSibling];
+      if (!before || !after || !seen.has(before) || !seen.has(after) || before.matches(HEADINGS)) continue;
+      const box = heading.getBoundingClientRect();
+      const above = box.top - before.getBoundingClientRect().bottom;
+      const below = after.getBoundingClientRect().top - box.bottom;
+      if (above < 0 || below < 0) continue;
+      const isSmallLabel = sizeOf(before) < sizeOf(heading) && lineCount(before) === 1 && above < 16;
+      if (above <= below && below > 0 && !isSmallLabel) {
+        add(
+          "warning",
+          "A44",
+          heading,
+          `${Math.round(above)}px above and ${Math.round(below)}px below, a heading sits closer to its own text`
+        );
+      }
+    }
+  }
+
   // src/checker/page/index.ts
   var CHECKS = [
     checkOverflow,
@@ -747,7 +911,13 @@ var unshout = (() => {
     checkHypeWords,
     checkHiddenSections,
     checkNumberColumns,
-    checkTapTargets
+    checkTapTargets,
+    checkFontFamilies,
+    checkTextSizes,
+    checkHeadingOrder,
+    checkLineHeight,
+    checkLineLength,
+    checkHeadingSpace
   ];
   function inspectPage({ isPhone }) {
     const findings = [];

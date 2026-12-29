@@ -19,7 +19,7 @@ Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On
 
 ## A4. One component, used everywhere
 Before building a component, search the project for one that does the job, then use or extend it.
-Never make a second version for another page. A fix in one place must reach every page.
+Never make a second version for another page. A fix in one place must reach every page. How to build it that way is in A45.
 
 ## A5. Cards carry the same amount of text
 Cards in one group have the same number of lines in the title and in the text, at every width.
@@ -70,7 +70,7 @@ Choose the font before designing the screen, and write one sentence on why it fi
   - **Instrument Sans**: the default. Apps, dashboards, forms, anything with a lot of text.
   - **Bricolage Grotesque**: products and landing pages that need a bold personality, mainly in large headlines.
 - Hebrew is **Rubik**, with either one.
-- One family per language. Another one only with a clear job, like a mono for code, or Bricolage Grotesque headlines over Instrument Sans text.
+- One family per language. A second one only with a clear job, such as Bricolage Grotesque headlines over Instrument Sans text. Never a third, except a mono for code. Two families that look almost the same are a mistake, not a pair.
 - Test the font with real content: the longest headline, numbers, small text, and every language in the product.
 - Neither English family contains Hebrew, so always name Rubik right after it in the font stack. Never let the browser pick the fallback, and check that Hebrew and Latin look the same size side by side.
 - Two or three weights. Size and color make the hierarchy before weight does.
@@ -388,7 +388,7 @@ A round plus button opens a small glass menu with the places a file can come fro
 
 ## A40. A dashboard shows summary cards, and each one over time
 A number alone does not say whether things are good. Every main number is seen over time and next to the period before it.
-- **Top to bottom:** the period (A36), up to four summary cards, one chart, then one or two groups of parts.
+- **Top to bottom:** the period (A36), which changes everything under it (A46), up to four summary cards, one chart, then one or two groups of parts.
 - **A summary card** has a name, a number and its change in words, such as `12% more`. All cards have the same lines (A5). No icon, small chart or colored badge on them.
 - **Pressing a card shows it over time** in the chart below. One chart serves all the cards, so the screen stays calm. The chosen card has a thin border in the color of the line.
 - **The chart:** this period in the product's color, the period before it in grey. No filled area, no gradient, no glow, no dots on every point.
@@ -424,3 +424,80 @@ A search field with a button beside it, or two buttons, have the same height, th
 - **The search is never squeezed.** On a phone it takes the whole row, and the icons move together into one glass pill at the top right.
 - A name that is already in a field is not repeated as a large title above it.
 - To check: the script compares the height and corners of fields and buttons that stand side by side.
+
+## A43. Text has a small, fixed set of sizes
+Pick the sizes once, before the first screen, and use only them. AI picks a new size for every block, so nothing looks more important than anything else.
+
+| Text | Phone | Desktop | Line height |
+|---|---|---|---|
+| Headline of a landing page | 32 to 40 | 48 to 64 | 1.05 to 1.15 |
+| Page title on a website | 28 | 32 | 1.2 |
+| Section title | 22 | 24 | 1.25 |
+| Title of a card, a popup or an app screen | 17 or 18 | 17 or 18 | 1.3 |
+| Text | 16 | 16 | 1.5 |
+| Second line, field label, table | 14 | 14 | 1.45 |
+| Smallest: chart axis, badge | 12 or 13 | 12 or 13 | 1.4 |
+
+- **At most six sizes on one page**, and one large one. Neighbors differ clearly: 16 beside 17 looks like a mistake.
+- **The larger the text, the tighter the lines.** Large headlines may also have slightly tighter letters, up to -0.02em. Normal and small text keeps its letter spacing.
+- **Rank follows size.** One `h1`, then `h2`, then `h3`, with no level skipped. A lower heading is never larger than the one above it. Only the small title in the top row of an app screen may be smaller than what is under it (A37). Choose the level by meaning and the size with CSS.
+- **Before making text larger,** try a stronger color, a heavier weight or more space around it. Change one or two of them, not all three.
+- Sizes are in `rem`, so text grows with the user's own setting. A headline that grows with the window uses `clamp()` with a `rem` part in it, never `vw` alone.
+- On Apple platforms use the system text styles in place of this table.
+- To check: the script reports text under 12px, more than six sizes, a skipped or larger lower heading, and lines that are too tight or too loose.
+
+## A44. Space shows what belongs together
+Distance is read before words. When every gap is the same, the eye cannot tell where one group ends.
+- **A heading sits closer to its own text than to what is above it.** The space above is about twice the space below.
+- Three distances do most of the work: 8 inside a group, 16 to 24 between groups, 48 to 96 between sections of a page. All of them are steps of 4 (C24).
+- Try space first, then a thin line, then a card. A border around everything means the spacing did not do its job.
+- The space inside a card is the same on all sides, and never smaller than the gaps between the things in it.
+- To check: the script compares the space above and below each heading. For the rest, blur your eyes: the groups should still be clear.
+
+Sources for A43 and A44: [line length, line height and fluid sizes](https://web.dev/learn/design/typography), [heading levels](https://www.w3.org/WAI/tutorials/page-structure/headings/). The sizes in the table are our choice.
+
+## A45. A part designed once is used on every page
+The most common way a product falls apart: a date control on the dashboard gets hours of work, and then the reports page gets a new one, made from nothing. Every page alone looks fine, and together they look like different products.
+
+**Before building anything, look for it**
+1. Read the list of parts, if the project has one (below).
+2. Search the whole project by the job and not only by the name. For a date control: `date`, `calendar`, `range`, `period`, `picker`.
+3. **It is in the shared folder:** use it.
+4. **It lives inside another page:** move it to the shared folder first, make that page import it from there, and then use it on the new page.
+5. **It almost fits:** add an option to it. Build a new part only when the job is really different, and say why.
+
+**How the code is arranged**
+
+| Layer | Holds | Example |
+|---|---|---|
+| Tokens | Colors, sizes, corners, distances | `--accent`, `--radius` |
+| Parts | One control and all its states | `Button`, `Field`, `DateRange` |
+| Patterns | Parts that repeat together | `PageHeader`, `FilterBar`, `DataTable` |
+| Pages | Data, texts, and which parts to show | `Dashboard`, `Reports` |
+
+- A page never sets its own colors, corners or control sizes. When it needs to, the part is missing an option.
+- **The look and the behavior belong to the part. What changes between pages is passed in.** The same `DateRange` gets hours and days on Orders, and months on Reports. It is one file, not two.
+- The top of the page, with the title and the filters, is one pattern too. It stays in the same place on every page.
+- Wait for the second use before making a pattern, and do not build one part with twenty options. Two clear parts are better than one that does everything.
+
+**After changing the design of a part**
+- Search for every page that has an older version of it, and replace each one with the shared part. The work is done when one version is left, not when the first page looks good.
+- When there are many pages, list them first and agree on the order. Do not leave the old ones without saying so.
+- Delete the old version once nothing uses it.
+
+**So the next session knows too**
+Keep a short list in `DESIGN.md` of the project: each shared part, its file, its job and its options, one line each, with the font, the accent and the sizes. Link to it from `CLAUDE.md` or `AGENTS.md`. Update it in the same change as the part.
+
+- To check: run the script on several pages together. It reports a button, a field, a dropdown, a date control or a title that looks different from one page to another.
+
+## A46. A filter changes everything it covers
+When a period or any other filter changes, every number, chart, table and total on the screen changes with it. AI connects the filter to one chart and leaves the cards beside it with the old numbers. The screen looks right and says something false, which is worse than an error.
+- **One source.** The filters live in one place for the whole screen, and every part reads from it. No card keeps its own period or its own copy of the data.
+- **Go over the screen part by part:** cards, the change against the period before, charts and their axis, lists, tables, the count and the total, the exported file, and the titles that name the period. Nothing is left with a fixed number.
+- **Filters work together.** Period and city and status narrow the same data, and all of them are sent to the server. Filtering only the rows that are already loaded gives wrong totals.
+- **The comparison moves too.** With `This month`, the change is against last month up to the same day and hour.
+- **All parts change together.** Until the new data is here, the old numbers stay a little lighter (A40). If an earlier answer arrives after a later one, it is thrown away.
+- **A place where a filter does not reach** is rare, such as `Balance now`. It sits apart from the filter, and its name says so.
+- What is chosen stays when the user refreshes, goes back or sends the link, so it is part of the address. Moving to another page that has the same filter keeps it.
+- With no results, say which filter caused it and offer to clear it. A zero is shown as a zero, and missing data is not shown as zero.
+- To check: `--filter "<css selector>"` presses the filter, and reports every number and chart that stayed the same. Repeat it when a menu opens first. A number can stay the same by chance, so try two periods. Then compare one total with the real data.

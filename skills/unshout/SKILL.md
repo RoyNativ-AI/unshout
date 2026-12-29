@@ -1,6 +1,6 @@
 ---
 name: unshout
-description: Designs and cleans up interfaces so they look minimal, native and deliberate instead of AI-generated. Covers dropdowns, bottom sheets, cards with equal text, glass controls, Apple components, fonts, Hebrew without mirroring, and iOS-like motion, link previews and general UI best practice, and checks the rendered screen with a script. Use when building, redesigning, polishing or reviewing any app screen, landing page or component, or when the user says a UI looks generic, AI-made or cluttered.
+description: Designs and cleans up interfaces so they look minimal, native and deliberate instead of AI-generated. Covers dropdowns, bottom sheets, cards with equal text, glass controls, Apple components, fonts, Hebrew without mirroring, and iOS-like motion, link previews and general UI best practice, keeps the same components on every page, and checks the rendered screens with a script. Use when building, redesigning, polishing or reviewing any app screen, landing page or component, or when the user says a UI looks generic, AI-made or cluttered.
 license: CC-BY-4.0 for text, MIT for code
 ---
 
@@ -44,14 +44,15 @@ When the request can be read both ways and there is a real design to lose, use F
 
 ## Work
 
-1. **Look.** Open the screen at phone and desktop width. Find the components the project already has, since a new one is the last resort.
+1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, and find the components it already has on every page, not only on this one. A new component is the last resort (A45).
 2. **List.** Write the problems, one line each with its place. If the screen is already good, say so and suggest at most three small changes.
 3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.
 4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. In Fix mode, list these and ask first.
 5. **Build in this order.** Spacing, color, components, copy, type, layout, states, motion. Finish one across the whole screen before the next.
 6. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
-7. **Check.** Run the script below, fix what it finds, then look at the screenshots yourself.
-8. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
+7. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
+8. **Check.** Run the script below, on several pages together when the product has them, fix what it finds, then look at the screenshots yourself.
+9. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 
 For button, heading and sheet motion follow A25. For an explaining animation, follow A12: propose ideas in words before drawing anything.
 
@@ -82,11 +83,13 @@ node <skill folder>/scripts/check.mjs <url or file.html> --shots <folder>
 It needs `playwright-core` or `playwright` in the project, and Chrome. Ask before installing anything.
 
 - It opens the page at 320, 375, 768 and 1440 wide, each in light and dark mode. Change that with `--widths 375,1440`.
+- Give it several pages of one product, and it also reports parts that look different between them: `check.mjs <url>/dashboard <url>/reports`. The first page is the one the others are compared with.
 - `--click "<css selector>"` opens a menu or dialog before checking. `--type "<css selector> => <text>"` fills a field and leaves it, to see its error. Repeat and mix both, they run in order. Run once per open state.
+- `--filter "<css selector>"` presses a filter, and reports the numbers and charts that did not change (A46). Repeat it when a menu opens first.
 - `--json` prints the findings as data.
 - It exits with 1 when there are errors. Warnings need a judgment: fix them or say why they stay.
 
-The script cannot judge taste, hierarchy, reused components, native apps or whether copy is true. Check those by reading and looking. A clean run is not proof of good design.
+The script cannot judge taste, hierarchy, whether two parts share one file, native apps or whether copy is true. Check those by reading and looking. A clean run is not proof of good design.
 
 ## Adding rules
 

@@ -32,12 +32,12 @@ Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir 
 
 ## Type and numbers
 - C21. No extra-bold headings. Size and color carry the hierarchy.
-- C22. Few sizes and at most three weights on a screen. No italic for emphasis.
+- C22. Few sizes, see A43, and at most three weights on a screen. No italic for emphasis.
 - C23. Numbers share one format, with equal-width digits in columns.
 
 ## Spacing and layout
 - C24. Spacing moves in steps of 4px. No random values.
-- C25. Space inside a group is smaller than the space between groups.
+- C25. Space inside a group is smaller than the space between groups. See A44.
 - C26. The same thing has the same size: rows, gaps, paddings, buttons.
 - C27. Inner corner radius equals the outer radius minus the padding between them.
 - C28. No row of three identical feature cards with an icon, a title and a vague line as the automatic answer.

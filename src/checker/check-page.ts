@@ -2,17 +2,24 @@ import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser } from "playwright-core";
-import type { Options } from "./options.ts";
-import type { Finding } from "./types.ts";
+import { compareData } from "./filter.ts";
+import type { Options, Target } from "./options.ts";
+import type { DataSnapshot } from "./page/data.ts";
+import type { Finding, Part } from "./types.ts";
 
 const PHONE_MAX = 767;
 
 export type Scheme = "light" | "dark";
-export type Result = { width: number; scheme: Scheme; findings: Finding[] };
+export type Result = { width: number; scheme: Scheme; findings: Finding[]; parts: Part[] };
 
 // Built from the page folder, beside this script
 const pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
 const inspect = (isPhone: boolean) => `(() => { ${pageScript}\nreturn unshout.inspectPage({ isPhone: ${isPhone} }); })()`;
+
+const collect = `(() => { ${pageScript}\nreturn unshout.collectParts(); })()`;
+
+const read = `(() => { ${pageScript}\nreturn unshout.readData(); })()`;
+const FILTER_WAIT = 1_500; // numbers may count, and data may load
 
 const SAME_IN_BOTH: Finding = {
   level: "error",
@@ -29,7 +36,8 @@ function readColors() {
     .join();
 }
 
-export async function checkWidth(browser: Browser, options: Options, width: number): Promise<Result[]> {
+export async function checkWidth(browser: Browser, options: Options, target: Target, width: number): Promise<Result[]> {
+  const prefix = options.targets.length > 1 ? `${target.name.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "home"}-` : "";
   const isPhone = width <= PHONE_MAX;
   const context = await browser.newContext({
     viewport: { width, height: isPhone ? 800 : 900 },
@@ -39,7 +47,7 @@ export async function checkWidth(browser: Browser, options: Options, width: numb
   });
   try {
     const page = await context.newPage();
-    await page.goto(options.target, { waitUntil: "load", timeout: 30_000 });
+    await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     for (const { selector, text } of options.steps) {
@@ -52,6 +60,13 @@ export async function checkWidth(browser: Browser, options: Options, width: numb
       }
       await page.waitForTimeout(400);
     }
+    let unfiltered: Finding[] = [];
+    if (options.filter.length) {
+      const before = await page.evaluate<DataSnapshot>(read);
+      for (const selector of options.filter) await page.locator(selector).first().click({ timeout: 5_000 });
+      await page.waitForTimeout(FILTER_WAIT);
+      unfiltered = compareData(before, await page.evaluate<DataSnapshot>(read));
+    }
     const results: Result[] = [];
     const looks: string[] = [];
     for (const scheme of ["light", "dark"] as const) {
@@ -59,9 +74,14 @@ export async function checkWidth(browser: Browser, options: Options, width: numb
       await page.waitForTimeout(400);
       if (options.shots) {
         mkdirSync(options.shots, { recursive: true });
-        await page.screenshot({ path: join(options.shots, `${width}-${scheme}.png`), fullPage: options.steps.length === 0 });
+        await page.screenshot({ path: join(options.shots, `${prefix}${width}-${scheme}.png`), fullPage: options.steps.length === 0 });
       }
-      results.push({ width, scheme, findings: await page.evaluate<Finding[]>(inspect(isPhone)) });
+      results.push({
+        width,
+        scheme,
+        findings: [...unfiltered, ...(await page.evaluate<Finding[]>(inspect(isPhone)))],
+        parts: await page.evaluate<Part[]>(collect),
+      });
       looks.push(await page.evaluate(readColors));
     }
     if (looks[0] === looks[1]) results[0].findings.push(SAME_IN_BOTH);

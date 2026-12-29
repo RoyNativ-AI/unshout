@@ -1,3 +1,6 @@
+export { readData } from "./data.ts";
+export { collectParts } from "./parts.ts";
+
 import type { Finding, Page } from "../types.ts";
 import { describe, isVisible } from "./dom.ts";
 import {
@@ -26,6 +29,7 @@ import {
   checkOneLineLabels,
   checkText,
 } from "./rules/text.ts";
+import { checkFontFamilies, checkHeadingOrder, checkHeadingSpace, checkLineHeight, checkLineLength, checkTextSizes } from "./rules/type.ts";
 
 const CHECKS = [
   checkOverflow,
@@ -66,6 +70,12 @@ const CHECKS = [
   checkHiddenSections,
   checkNumberColumns,
   checkTapTargets,
+  checkFontFamilies,
+  checkTextSizes,
+  checkHeadingOrder,
+  checkLineHeight,
+  checkLineLength,
+  checkHeadingSpace,
 ];
 
 // Runs inside the page. The build turns this folder into one script, which cli.ts sends to the browser.
