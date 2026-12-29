@@ -102,7 +102,13 @@ export function checkSettingsTitle({ isPhone, visible, add }: Page) {
 export function checkButtonSets({ visible, add }: Page) {
   for (const parent of visible.filter((element) => element.closest("dialog, [role='dialog'], [role='alertdialog'], form"))) {
     const buttons = [...parent.children].filter(isVisible);
-    if (buttons.length < 2 || !buttons.every((child) => child.matches("button, [role='button']") && child.textContent.trim())) continue;
+    if (
+      buttons.length < 2 ||
+      !buttons.every(
+        (child) => child.matches("button:not([aria-pressed]), [role='button']:not([aria-pressed])") && child.textContent.trim(),
+      )
+    )
+      continue;
     const boxes = buttons.map((button) => button.getBoundingClientRect());
     const differs = (side: "width" | "height") =>
       Math.max(...boxes.map((box) => box[side])) - Math.min(...boxes.map((box) => box[side])) > 1;

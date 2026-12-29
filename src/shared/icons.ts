@@ -24,9 +24,10 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 export const isIcon = (name: string): name is IconName => Object.hasOwn(PATHS, name);
-export const icon = (name: IconName, size = 24) =>
+export const drawIcon = (path: string, size = 24) =>
   draw(
     "svg",
     { width: size, height: size, viewBox: "0 0 256 256", fill: "currentColor", "aria-hidden": "true" },
-    draw("path", { d: PATHS[name] }),
+    draw("path", { d: path }),
   );
+export const icon = (name: IconName, size = 24) => drawIcon(PATHS[name], size);

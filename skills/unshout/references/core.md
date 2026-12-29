@@ -84,6 +84,7 @@ Choose the font before designing the screen, and write one sentence on why it fi
 ## A10. Hebrew changes the text direction, not the whole interface
 A right-to-left language is not a reason to mirror the product. AI flips everything, and the logo ends up on the right.
 - The logo, menu button, navigation, sidebar and action buttons stay where they are in the English version.
+- One thing does change sides: in a chat, a question in Hebrew stands on the left, because the answer starts on the right (A58).
 - Only the text runs right to left. Paragraphs, headings and typed text take their direction from their own language (`dir="auto"` on the text block, not `dir="rtl"` on the whole page).
 - Short titles in a list keep the list's edge, as in the reference menu.
 - A field meant only for Hebrew gets `dir="rtl"`, because with `dir="auto"` an empty field starts on the left.
@@ -143,6 +144,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 | More places, or a long history, such as chats or projects | **A menu button that opens a full sidebar** |
 
 - **Tabs:** only icons, at equal distances, with no bar, no line and no words. The page fades out under them. The chosen one is a filled icon in a soft pill about 68 by 44, and the others are grey outlines. Each has its name for screen readers. If an icon is not clear without a word, find a clearer icon. The same tabs stay in the same order on every screen. A tab is a place and never an action, so `Add` is not a tab. The last row of the page scrolls free of them.
+- **The sidebar opens over the screen** and never pushes it aside. It follows the finger, and a press outside closes it and the keyboard.
 - **Sidebar:** it covers the whole height and about 84% of the width, and comes in from the side of its button. From top to bottom: the logo, the places with icons, what was opened lately as plain words, and the account at the bottom. A swipe back or a press beside it closes it.
 - **Never a small floating list with three rows.** It hides the main places behind a press and still looks empty.
 - With an input at the bottom, such as a chat, the tabs sit under it. They leave while the keyboard is open.
@@ -183,6 +185,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - The assistant's answers are plain text with no avatar. The user's messages are in a bubble.
 - Suggestions are quiet and stay inside the chat, not stacked above the message box.
 - On a phone the chat is a full screen with one background and no frame.
+- A chat has more rules than other screens: its width (A58), the steps before an answer (A59), the answer itself (A60), replies (A61) and the message box (A62).
 
 ## A18. Icons, never emoji
 No emoji anywhere in the interface: headings, buttons, menus, badges, empty states, errors or messages the product writes.
@@ -333,7 +336,7 @@ Never two lines, at any width and in any language. This covers buttons, field la
 Only one popup, sheet or side menu is open at a time.
 - **A next step or a confirmation:** the content changes inside the same popup, with a back button. Or the first one closes, and only then the second opens.
 - **A choice inside a popup:** a small list attached to its field, not another sheet from the bottom.
-- **After an action:** the popup closes and a short message appears on the page.
+- **After an action:** the popup closes. A short message appears only when the page itself does not show the result. After a copy, the icon turns into a check and nothing pops up.
 - A welcome message, a cookie notice and an offer never appear together. Show the one that matters, and keep the others for later.
 - To check: the script reports two popups open at once. Open every button inside a popup to be sure.
 
@@ -552,6 +555,10 @@ A beautiful panel that opens half a second late feels broken. Speed is part of t
 - The keyboard, the scrolling and the typing stay smooth while an answer streams in. Update the text in small groups, not on every letter, and draw only the message that changes.
 
 **Lists and screens**
+- The first screen is drawn once. A logo, a title or an icon that appears, disappears and appears again looks like a bug.
+- Icons arrive together with their words, never after them. They are part of the code, not files that load later.
+- Going back to a chat, a tab or a list shows what was there at once, from memory, and refreshes it quietly.
+- Nothing takes longer because a chat or a list became longer.
 - Long lists draw only what is on the screen: `List` or `LazyVStack` in SwiftUI, a virtual list on the web.
 - In SwiftUI nothing heavy happens in `body`: no sorting, date formatting or image decoding. Views read only the values they show, so one change does not redraw the whole screen.
 - Images are loaded in the size they are shown.
@@ -615,6 +622,7 @@ Ready parts and setup: [billing.md](billing.md). **Check:** go from plans to an 
 
 - **On top of settings** there is one taller row with the photo, the name and the email. It opens the account. The other groups come under it, and `Sign out` is last, alone.
 - **The account screen, in this order:** photo and name, ways to sign in (email, password, two steps, connected services with their logos), devices, and `Delete account` at the end.
+- The app's version is one small grey line at the very end of settings.
 - Each row shows its present state on the right, such as `Off`, `3` or the address. Show only what the product really supports.
 - **Devices** marks the one in use, and every other one can be signed out from its row.
 - **Deleting** opens its own screen, says exactly what is lost, and `Keep account` is first.
@@ -699,3 +707,77 @@ Fields that are filled together are rows of one card, with a thin line between t
 - The same goes for a label that repeats the title, a placeholder that repeats the label, and a note that repeats the button.
 - It happens when two parts are put together, so look again at the whole screen after adding a part.
 - **Check:** the script reports the same title twice, one under the other.
+
+## A58. A chat uses the width of the screen
+
+A common mistake is a narrow column in the middle with empty sides. Everything in it looks crowded, while half of the screen does nothing.
+
+- **On a phone** the text starts 16px from the edge. The padding of the page and the padding of the chat are not added together.
+- **On a computer** the talk fills its area up to about 1080px, with 32px at the sides. The question stands at the right end, the answer starts at the left end, and the message box has the same width.
+- Only lines of text stop earlier, at about 100 characters. Tables, code, pictures and sources use the whole width.
+- A question takes up to 88% of the width before it breaks into another line.
+- **The two sides follow the language of the message.** An answer starts where a line starts, and the question stands on the other side. In English the question is on the right. In Hebrew and Arabic the answer starts on the right, so **the question is on the left**. The menu button, the plus and the send button stay where they are (A10).
+- **Check:** the script reports a talk (`role="log"`) that leaves the sides of its area empty.
+
+## A59. Until the answer comes, say what happens now
+
+- **At once:** the question appears, the message box empties, and the send button becomes a stop button in the same place.
+- **One line says the present step** in plain words, with a small spinner: `Searching the web`, `Reading 3 pages`. Each step stays at least half a second, so it can be read. Never a made up percent, three jumping dots alone, or a sentence that is not true.
+- **When the first word of the answer arrives,** the line folds into a short summary, such as `Read 3 sources in 4 seconds`. Pressing it opens all the steps with what came out of each. An answer that came at once has no such line.
+- **Pictures and videos** take longer, so they show a real percent, and they keep being made when people leave. A notification says when they are ready.
+- **A wait has an end.** When the server gives no sign for a while, it is a failure with `Try again`, not an endless spinner.
+
+## A60. An answer arrives calmly
+
+- **The page does not run after the text.** The question goes to the top of the screen, and the answer grows under it. When the end is out of view, a round arrow button goes there.
+- Words arrive in small groups, once for each frame. Parts that are finished are not drawn again, so people can mark and copy while the rest is written. A half of a table, code or bold mark is never shown as symbols.
+- **Stopping** keeps what was written, says `You stopped the answer`, and offers `Try again`. What still arrives from the server is thrown away.
+- **A failure** says what happened in one line beside `Try again`. The question is never lost.
+- **A long answer continues by itself.** There is no notice that it was cut off.
+- **Under a finished answer:** small quiet icons, for copy, reply, good, bad and try again, and up to three questions people may ask next. Under a picture there is no such row: its actions open with a long press or a right click.
+- **Every message has its time,** in small grey: under a question, and at the end of the row of icons under an answer. It has the format of the person's own language, and resting on it shows the full date. When the day changes, one small line says `Yesterday` or the date.
+- **Every message can be copied** in one step: an icon on a computer, a long press on a phone.
+- **Sources** are numbers inside the text and one row under it, such as `3 sources`, that opens the list. Only sources that were really read.
+- **For screen readers:** one quiet line announces the step and then the finished answer, not each word.
+
+## A61. People can answer one message, not only the last one
+
+- **Reply** is on every message. On a computer it is an icon beside it. On a phone the message is pulled to the side, with a vibration when it is far enough (A53).
+- Marking a few words of an answer offers `Reply` beside them, and only these words are quoted.
+- What people reply to stands as one grey line on top of the message box, with a button that removes it. Escape removes it too.
+- The sent question keeps that line. Pressing it goes to the original message, which lights up for a moment.
+- **A long press** on a question opens a small glass menu with a vibration: reply, copy, edit. The message itself gets no marker color.
+- **Editing** puts the words back in the message box and says `Editing your message`. Giving up returns what was typed before.
+
+## A62. The message box never jumps
+
+- It has the same size and the same places in every mode. Adding a file, choosing a mode or replying never moves the plus or the send button.
+- **Inside it:** a plus on the left, the modes, and one round button on the right. Nothing else. The example text starts at the side, not in the center.
+- **A mode**, such as `Think` or `Search`, is a small button with an icon and one word. When it is on, it has a soft tint of the accent color. It belongs to one message, and turns off after sending. Modes that do not fit scroll to the side.
+- One place chooses the model, and its name is never cut.
+- A picture that was added shows itself, not its file name. Pressing it opens it large.
+- On a computer Enter sends and Shift with Enter makes a new line. On a phone Enter makes a new line, and after sending the keyboard closes.
+- The first press puts the cursor in the box. While an answer is written, people can already type the next question.
+
+Ready parts and how to connect them: [chat.md](chat.md). **Check:** ask, stop, reply, edit and fail once, at phone and computer width.
+
+## A63. What does not work is not shown
+
+- **Something that is not ready** is left out. No `Soon` label, no empty screen that promises it.
+- **An option the product does not support** is hidden, such as a shape that this model cannot draw.
+- **Something that works, but not here or not now** stays in its place in grey, with the reason in a few words: `Needs a newer phone`, `No connection`. It returns by itself when it can be used.
+- **Something in a higher plan** says so and leads to it. A lock or a missing permission says what to unlock, not that the plan is wrong.
+- The connection is watched all the time, so people learn about it before they press send and not after.
+
+## A64. Credits always show what they are worth
+
+- A number of credits, tokens or points means nothing alone. Beside it stands its value in money or in real use: `4,200 credits, about $4.20`.
+- Show how much is **left**, not only a percent. What came with the plan and what was bought are two separate rows.
+- The balance has one place that is always easy to reach, and it is the same number on every screen. One part shows it everywhere (A45).
+- An action that costs a lot, such as a video, says its price before the press.
+
+## A65. A swipe never deletes
+
+- Pulling a row to the side does not delete a chat, a file or a message, and there is no full width of red behind it. It is too easy to do by mistake.
+- On a phone a long press opens `Pin`, `Rename` and `Delete`. On a computer the same menu is behind three dots, or a right click.
+- Deleting can be undone for a few seconds. When it cannot, it asks first (D8).

@@ -13,6 +13,11 @@ Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir 
 - Format money and dates with `Intl` and the `he-IL` locale.
 - A one-letter prefix joins a Latin word or number with a hyphen: `ב-2026`.
 
+## Chat
+- The answer starts on the right, so the question stands on the left. The message box and its buttons do not move.
+- Code, addresses and commands stay left to right inside a Hebrew answer.
+- An empty message box with a Hebrew example text starts on the right.
+
 ## Copy
 - Buttons use a noun or infinitive, like `הרשמה` or `שמירה`, instead of slash forms like `הירשם/י`.
 - Avoid hype such as `מהפכני`, `חוויה חלקה` and `בלחיצת כפתור`.

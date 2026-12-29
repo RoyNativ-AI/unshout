@@ -20,6 +20,7 @@ Parts of this skill are adapted from [unslop](https://github.com/heydamir/unslop
 | [references/screens.md](references/screens.md) | App screens, menus, settings, chat and phone layouts |
 | [references/components.md](references/components.md) | Any dropdown, form, sheet, dialog or badge |
 | [references/integrations.md](references/integrations.md) | Connecting an outside service such as Airtable or Google Sheets |
+| [references/chat.md](references/chat.md) | A chat with an AI or a message box |
 | [references/billing.md](references/billing.md) | Pricing, payments, invoices or a cart |
 | [references/account.md](references/account.md) | Profile, sign in settings or my account |
 | [references/hebrew.md](references/hebrew.md) | Any screen with Hebrew |
@@ -67,6 +68,8 @@ For button, heading and sheet motion follow A25, and for speed A47. For an expla
 [assets/data.css](assets/data.css) and [assets/data.js](assets/data.js) add summary cards, a line chart and an editable table (A40, A41). They need the starter files. In a TypeScript project copy `data.d.ts` too, it holds their types. The markup is in `examples/dashboard.html` and `examples/table.html` of the repository.
 
 [assets/billing.css](assets/billing.css) and [assets/billing.js](assets/billing.js) add pricing, billing, invoices and a cart (A49, A50), and [assets/server](assets/server) connects them to Stripe. Use them only when the product takes payments, and read [references/billing.md](references/billing.md) first.
+
+[assets/chat.css](assets/chat.css) and [assets/chat.js](assets/chat.js) add a whole chat: the message box, modes, thinking steps, sources, replies, stop and try again (A58 to A62). Read [references/chat.md](references/chat.md) first.
 
 - **The project has a design system or component library:** keep it (A4). Take only the values, such as the tokens, the spring and the phone sheet behavior. With shadcn/ui, put the tokens in its CSS variables and use its Drawer on phones.
 - **A web project has nothing yet:** copy both files, then set the font and the accent. In React or Vue, rebuild the same parts as components on an accessible library instead of attaching `starter.js`.

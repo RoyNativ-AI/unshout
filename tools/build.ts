@@ -14,6 +14,7 @@ const SCRIPTS: [source: string, output: string, options: BuildOptions][] = [
   ["starter/index.ts", "assets/starter.js", PAGE],
   ["data/index.ts", "assets/data.js", PAGE],
   ["billing/index.ts", "assets/billing.js", PAGE],
+  ["chat/index.ts", "assets/chat.js", PAGE],
   ["checker/page/index.ts", "scripts/inspect-page.js", { ...PAGE, globalName: "unshout" }],
   ["checker/cli.ts", "scripts/check.mjs", NODE],
   ["logo.ts", "scripts/logo.mjs", NODE],
@@ -95,11 +96,25 @@ declare function createLiveFields(
 `;
 }
 
+async function buildChatTypes() {
+  const types = (await readFile(join(SRC, "chat/types.ts"), "utf8")).replace(/^import .*\n+/, "").replaceAll("export ", "");
+  const words = (await readFile(join(SRC, "chat/words.ts"), "utf8")).match(/^ {2}\w+(?=: ".*",$)/gm) ?? [];
+  const names = [...new Set(words.map((word) => `"${word.trim()}"`))].join(" | ");
+  return `declare namespace Chat {
+type ChatWords = Record<${names}, string>;
+${types}}
+declare function createChat(root: HTMLElement, options: Chat.ChatOptions): { ask(text: string): void; clear(): void };
+declare function readChatEvents(response: Response): AsyncGenerator<Chat.ChatEvent>;
+`;
+}
+
 const files = new Map<string, string>([
   ["assets/starter.css", await buildStyles("starter/index.css")],
   ["assets/starter.d.ts", await buildStarterTypes()],
   ["assets/data.css", await buildStyles("data/index.css")],
   ["assets/data.d.ts", await buildTypes()],
+  ["assets/chat.css", await readFile(join(SRC, "chat/index.css"), "utf8")],
+  ["assets/chat.d.ts", await buildChatTypes()],
   ["assets/billing.css", await buildStyles("billing/index.css")],
   ["assets/billing.d.ts", await buildBillingTypes()],
   ["assets/server/stripe.ts", (await readFile(join(SRC, "server/stripe.ts"), "utf8")).replace("../billing/types.ts", "./types.ts")],

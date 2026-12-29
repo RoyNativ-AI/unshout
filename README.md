@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 57 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 65 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -75,6 +75,14 @@ In an Apple app the skill uses the system tab bar. On the web, where Apple's com
 - **A table that works like a spreadsheet.** Edit in the cell, move with the arrow keys, sort and filter every column, group, and change several rows at once. On a phone it stays a table that scrolls inside itself, and pressing a name opens the whole row.
 
 Try them in [dashboard.html](examples/dashboard.html) and [table.html](examples/table.html). The numbers are samples.
+
+## A chat
+
+![On a phone, a question is asked. One line says what happens: planning, searching the web, reading three pages. The answer is written under it, with sources. Then one message is replied to. In dark mode, an answer is stopped and tried again.](docs/chat.gif)
+
+A chat has its own rules. This one uses the whole width of the screen, says what happens until the answer comes, and lets people reply to one message or to a few marked words. Stop, try again, edit, files, modes, sources and a long press menu are included. Your server sends one line for each event. [How to connect it](skills/unshout/references/chat.md).
+
+Try it in [chat.html](examples/chat.html). The answers are samples.
 
 ## Pricing, billing and a cart
 
@@ -184,6 +192,7 @@ The code is TypeScript, with one small file for each part and each group of chec
 |---|---|
 | `src/starter` | The basic parts. Each one has its behavior and its styles side by side, such as `select.ts` and `select.css` |
 | `src/data` | The chart, the summary cards and the table |
+| `src/chat` | The chat: message box, steps, answers, replies |
 | `src/billing`, `src/shop`, `src/server` | Pricing, billing, the cart, and the server side for Stripe |
 | `src/checker` | The checker. The checks themselves are in `page/rules`, grouped by subject |
 | `skills/unshout` | What people install. The rules are written here, and `assets` and `scripts` are built from `src` |

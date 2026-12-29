@@ -51,6 +51,14 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.equal(places("A1").filter((where) => where.includes("list")).length, 1, "a list narrower than its field");
   });
 
+  test("a chat with empty sides is reported, on a phone and on a computer", async () => {
+    const { findings } = await check("chat.html", "--widths", "375,1440");
+    const narrow = findings.filter(({ rule }) => rule === "A58");
+    assert.equal(narrow.length, 1, "the wide one uses its area");
+    assert.match(narrow[0].where, /narrow/);
+    assert.deepEqual(narrow[0].widths, [375, 1440]);
+  });
+
   test("sizes, heading ranks, lines and heading space are measured", async () => {
     const { findings } = await check("type.html", "--widths", "1440");
     const expected: [rule: string, where: string, message: string][] = [

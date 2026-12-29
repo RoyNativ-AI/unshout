@@ -149,6 +149,21 @@ var unshout = (() => {
     return parts;
   }
 
+  // src/checker/page/rules/chat.ts
+  var SIDE = { phone: 24, computer: 40 };
+  var ENOUGH = 900;
+  function checkChatWidth({ isPhone, visible, add }) {
+    for (const talk of visible.filter((element) => element.matches("[role='log']"))) {
+      let holder = talk.parentElement;
+      while (holder?.parentElement && !/auto|scroll/.test(getComputedStyle(holder).overflowY)) holder = holder.parentElement;
+      if (!holder) continue;
+      const style = getComputedStyle(talk);
+      const width = talk.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (width < Math.min(holder.clientWidth - SIDE[isPhone ? "phone" : "computer"] * 2, ENOUGH) - 1)
+        add("warning", "A58", talk, `The chat uses ${Math.round(width)}px of ${holder.clientWidth}px, let it use the width of the screen`);
+    }
+  }
+
   // src/checker/page/color.ts
   var pen = createPen();
   function createPen() {
@@ -796,7 +811,10 @@ var unshout = (() => {
   function checkButtonSets({ visible, add }) {
     for (const parent of visible.filter((element) => element.closest("dialog, [role='dialog'], [role='alertdialog'], form"))) {
       const buttons = [...parent.children].filter(isVisible);
-      if (buttons.length < 2 || !buttons.every((child) => child.matches("button, [role='button']") && child.textContent.trim())) continue;
+      if (buttons.length < 2 || !buttons.every(
+        (child) => child.matches("button:not([aria-pressed]), [role='button']:not([aria-pressed])") && child.textContent.trim()
+      ))
+        continue;
       const boxes = buttons.map((button) => button.getBoundingClientRect());
       const differs = (side) => Math.max(...boxes.map((box) => box[side])) - Math.min(...boxes.map((box) => box[side])) > 1;
       if (differs("height") || differs("width")) add("warning", "A15", parent, "Buttons in this panel have different sizes");
@@ -1062,7 +1080,9 @@ var unshout = (() => {
   function checkLineLength({ isPhone, visible, add }) {
     const MAX_CHARACTERS = 85;
     if (isPhone) return;
-    for (const paragraph of visible.filter((element) => element.localName === "p" && !isDecorative(element))) {
+    for (const paragraph of visible.filter(
+      (element) => element.localName === "p" && !isDecorative(element) && !element.closest("[role='log']")
+    )) {
       const lines = lineCount(paragraph);
       const perLine = Math.round(paragraph.innerText.trim().length / lines);
       if (lines > 1 && perLine > MAX_CHARACTERS) add("warning", "D15", paragraph, `About ${perLine} characters in a line, keep it under 75`);
@@ -1109,6 +1129,7 @@ var unshout = (() => {
     checkConnectedFields,
     checkDropdownWidth,
     checkRepeatedTitles,
+    checkChatWidth,
     checkLogo,
     checkStyles,
     checkText,
