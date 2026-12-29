@@ -1,3 +1,6 @@
+export { readData } from "./data.ts";
+export { collectParts } from "./parts.ts";
+
 import type { Finding, Page } from "../types.ts";
 import { describe, isVisible } from "./dom.ts";
 import {
@@ -15,6 +18,7 @@ import { checkAccess, checkLinkPreview, checkLogo, checkMotion } from "./rules/d
 import { checkIcons, checkListIcons, checkProviderLogos } from "./rules/icons.ts";
 import { checkCards, checkLonelyButtons, checkOverflow, checkRowOfControls, checkRows, checkStartLine } from "./rules/layout.ts";
 import { checkButtonSets, checkCloseButtons, checkSettingsTitle, checkSheets, checkStackedPopups } from "./rules/popups.ts";
+import { checkGlassCount, checkSlowMotion } from "./rules/speed.ts";
 import { checkSideStripes, checkStyles } from "./rules/style.ts";
 import { checkNumberColumns, checkTables } from "./rules/tables.ts";
 import {
@@ -26,6 +30,7 @@ import {
   checkOneLineLabels,
   checkText,
 } from "./rules/text.ts";
+import { checkFontFamilies, checkHeadingOrder, checkHeadingSpace, checkLineHeight, checkLineLength, checkTextSizes } from "./rules/type.ts";
 
 const CHECKS = [
   checkOverflow,
@@ -66,6 +71,14 @@ const CHECKS = [
   checkHiddenSections,
   checkNumberColumns,
   checkTapTargets,
+  checkSlowMotion,
+  checkGlassCount,
+  checkFontFamilies,
+  checkTextSizes,
+  checkHeadingOrder,
+  checkLineHeight,
+  checkLineLength,
+  checkHeadingSpace,
 ];
 
 // Runs inside the page. The build turns this folder into one script, which cli.ts sends to the browser.

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, "../skills/unshout/scripts/check.mjs");
-type Finding = { rule: string; where: string; message: string; widths: number[] };
+type Finding = { level: "error" | "warning"; rule: string; where: string; message: string; widths: number[] };
 type Output = { status: number; stdout: string; stderr: string };
 
 const run = (...args: string[]) =>
@@ -27,6 +27,71 @@ describe("check.mjs", { concurrency: 3 }, () => {
   test("a large title on an app screen is reported", async () => {
     const { findings } = await check("large-title.html", "--widths", "375");
     assert.ok(findings.some(({ rule, where }) => rule === "A37" && where.includes("h1")));
+  });
+
+  test("sizes, heading ranks, lines and heading space are measured", async () => {
+    const { findings } = await check("type.html", "--widths", "1440");
+    const expected: [rule: string, where: string, message: string][] = [
+      ["A9", "body", "3 font families"],
+      ["A43", "tiny", "10px is too small"],
+      ["A43", "body", "text sizes on one page"],
+      ["A43", "h2", "larger than the one above it in rank"],
+      ["A43", "h4", "jumps from h2 to h4"],
+      ["A43", "tight", "too tight"],
+      ["A43", "loose", "too loose"],
+      ["A44", "h2", "8px above and 32px below"],
+      ["D15", "long", "characters in a line"],
+    ];
+    for (const [rule, where, message] of expected) {
+      const isFound = findings.some(
+        (finding) => finding.rule === rule && finding.where.includes(where) && finding.message.includes(message),
+      );
+      assert.ok(isFound, `${rule} ${message} was not reported`);
+    }
+  });
+
+  test("a part that looks different on another page is reported", async () => {
+    const { findings } = await check("product-dashboard.html", fixture("product-reports.html"), "--widths", "375,1440");
+    const different = findings.filter(({ rule }) => rule === "A45");
+    assert.equal(different.length, 1, "the button and the field are the same on both pages");
+    assert.match(different[0].message, /^Date control looks different here: 36px high, 6px corners.+On product-dashboard\.html: 44px high/);
+    assert.deepEqual(different[0].widths, [375, 1440]);
+  });
+
+  test("numbers and charts that ignore the filter are reported", async () => {
+    const { findings } = await check("filter.html", "--widths", "1440", "--filter", "#month");
+    const ignored = findings.filter(({ rule }) => rule === "A46").map(({ where }) => where);
+    assert.deepEqual(ignored.sort(), ["strong#refunds", "svg#chart"]);
+    const broken = await check("filter.html", "--widths", "1440", "--filter", "#nothing");
+    assert.ok(
+      broken.findings.some(({ rule, level, message }) => rule === "A46" && level === "error" && message.includes("changed nothing")),
+    );
+  });
+
+  test("the dashboard follows its period", async () => {
+    const period = ["--filter", ".select-trigger", "--filter", "[data-range-value='today']"];
+    const { findings } = await check("../../examples/dashboard.html", "--widths", "375", ...period);
+    // An average or a percentage can be equal by chance. Totals of one day and of seven cannot.
+    const ignored = findings.filter(
+      ({ rule, where }) => rule === "A46" && /svg|chart|numbers|button:nth-of-type\(2\) > strong/.test(where),
+    );
+    assert.deepEqual(ignored, []);
+  });
+
+  test("slow motion, too much glass and a late answer are reported", async () => {
+    const { findings } = await check("slow.html", "--widths", "375,1440", "--click", "#open");
+    const speed = findings.filter(({ rule }) => rule === "A47").map(({ where, message }) => `${where} ${message}`);
+    assert.ok(speed.some((text) => text.includes("#grows") && text.includes("height")));
+    assert.ok(speed.some((text) => text.includes("#all")));
+    assert.ok(!speed.some((text) => text.includes("#fine")));
+    assert.ok(speed.some((text) => text.includes("7 glass surfaces")));
+    assert.ok(speed.some((text) => /answered after [3-9]\d\dms/.test(text)));
+  });
+
+  test("clicks need one page", async () => {
+    const { status, stderr } = await run(fixture("good.html"), fixture("bad.html"), "--click", "#open");
+    assert.equal(status, 2);
+    assert.match(stderr, /one page at a time/);
   });
 
   test("a clean page passes with no findings", async () => {

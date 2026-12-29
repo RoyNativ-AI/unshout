@@ -217,22 +217,23 @@
 
 .bars .bar {
   grid-column: 1 / -1;
+  overflow: hidden;
   height: 6px;
 }
 
 .bars .bar::before {
   content: "";
   display: block;
-  width: calc(var(--part) * 100%);
   height: 100%;
   border-radius: 0 3px 3px 0;
   background: var(--chart);
-  transition: width 0.5s var(--spring);
+  translate: calc((var(--part) - 1) * 100%); /* moving is cheaper than changing the width */
+  transition: translate 0.5s var(--spring);
 }
 
 @starting-style {
   .bars .bar::before {
-    width: 0;
+    translate: -100%;
   }
 }
 

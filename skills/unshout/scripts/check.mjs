@@ -35,10 +35,52 @@ async function launch(chromium) {
 import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join as join2 } from "node:path";
+
+// src/checker/filter.ts
+function compareData(before, after) {
+  const places = Object.keys(before).filter((place) => place in after);
+  const same = places.filter((place) => before[place].value === after[place].value);
+  if (Object.keys(before).length && same.length === places.length && places.length === Object.keys(after).length) {
+    return [{ level: "error", rule: "A46", where: "body", message: "The filter changed nothing on the page" }];
+  }
+  return same.map((place) => {
+    const { where, value, isChart } = before[place];
+    const name = isChart ? "The chart" : `"${value.slice(0, 40)}"`;
+    return {
+      level: "warning",
+      rule: "A46",
+      where,
+      message: `${name} did not change with the filter. Connect it, or say on the screen that it is not filtered`
+    };
+  });
+}
+
+// src/checker/response.ts
+var GOOD = 200;
+var watchAnswers = (page) => page.addInitScript(() => {
+  new PerformanceObserver((list) => {
+    const watched = window;
+    for (const { duration } of list.getEntries()) watched.slowestAnswer = Math.max(watched.slowestAnswer ?? 0, duration);
+  }).observe({ type: "event", durationThreshold: 16 });
+});
+var readAnswer = (page) => page.evaluate(() => window.slowestAnswer ?? 0);
+function checkAnswer(results) {
+  const fastest = Math.min(...results.map(({ answer }) => answer));
+  if (fastest <= GOOD) return [];
+  const message = `A press was answered after ${Math.round(fastest)}ms, it should take less than ${GOOD}ms`;
+  return [{ level: "warning", rule: "A47", where: "html", message }];
+}
+
+// src/checker/check-page.ts
 var PHONE_MAX = 767;
 var pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
 var inspect = (isPhone) => `(() => { ${pageScript}
 return unshout.inspectPage({ isPhone: ${isPhone} }); })()`;
+var collect = `(() => { ${pageScript}
+return unshout.collectParts(); })()`;
+var read = `(() => { ${pageScript}
+return unshout.readData(); })()`;
+var FILTER_WAIT = 1500;
 var SAME_IN_BOTH = {
   level: "error",
   rule: "A27",
@@ -48,7 +90,8 @@ var SAME_IN_BOTH = {
 function readColors() {
   return [...document.querySelectorAll("html, body, body *")].map((element) => getComputedStyle(element)).map(({ color, backgroundColor }) => `${color}${backgroundColor}`).join();
 }
-async function checkWidth(browser2, options2, width) {
+async function checkWidth(browser2, options2, target, width) {
+  const prefix = options2.targets.length > 1 ? `${target.name.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "home"}-` : "";
   const isPhone = width <= PHONE_MAX;
   const context = await browser2.newContext({
     viewport: { width, height: isPhone ? 800 : 900 },
@@ -58,7 +101,8 @@ async function checkWidth(browser2, options2, width) {
   });
   try {
     const page = await context.newPage();
-    await page.goto(options2.target, { waitUntil: "load", timeout: 3e4 });
+    await watchAnswers(page);
+    await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     for (const { selector, text } of options2.steps) {
@@ -71,6 +115,14 @@ async function checkWidth(browser2, options2, width) {
       }
       await page.waitForTimeout(400);
     }
+    let unfiltered = [];
+    if (options2.filter.length) {
+      const before = await page.evaluate(read);
+      for (const selector of options2.filter) await page.locator(selector).first().click({ timeout: 5e3 });
+      await page.waitForTimeout(FILTER_WAIT);
+      unfiltered = compareData(before, await page.evaluate(read));
+    }
+    const answer = await readAnswer(page);
     const results = [];
     const looks = [];
     for (const scheme of ["light", "dark"]) {
@@ -78,9 +130,15 @@ async function checkWidth(browser2, options2, width) {
       await page.waitForTimeout(400);
       if (options2.shots) {
         mkdirSync(options2.shots, { recursive: true });
-        await page.screenshot({ path: join2(options2.shots, `${width}-${scheme}.png`), fullPage: options2.steps.length === 0 });
+        await page.screenshot({ path: join2(options2.shots, `${prefix}${width}-${scheme}.png`), fullPage: options2.steps.length === 0 });
       }
-      results.push({ width, scheme, findings: await page.evaluate(inspect(isPhone)) });
+      results.push({
+        width,
+        scheme,
+        findings: [...unfiltered, ...await page.evaluate(inspect(isPhone))],
+        parts: await page.evaluate(collect),
+        answer
+      });
       looks.push(await page.evaluate(readColors));
     }
     if (looks[0] === looks[1]) results[0].findings.push(SAME_IN_BOTH);
@@ -90,12 +148,24 @@ async function checkWidth(browser2, options2, width) {
   }
 }
 
+// src/checker/compare.ts
+var byKind = (parts) => Map.groupBy(parts, ({ kind }) => kind);
+function comparePages(first, other, firstName) {
+  const known = byKind(first.parts);
+  return [...byKind(other.parts)].flatMap(([kind, parts]) => {
+    const looks = known.get(kind)?.map(({ look: look2 }) => look2);
+    if (!looks || parts.some(({ look: look2 }) => looks.includes(look2))) return [];
+    const [{ where, look }] = parts;
+    return [{ level: "warning", rule: "A45", where, message: `${kind} looks different here: ${look}. On ${firstName}: ${looks[0]}` }];
+  });
+}
+
 // src/checker/options.ts
 import { statSync } from "node:fs";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { pathToFileURL as pathToFileURL2 } from "node:url";
 import { parseArgs } from "node:util";
-var USAGE = 'usage: node check.mjs <url or file.html> [--widths 320,375,768,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--shots <folder>] [--json]';
+var USAGE = 'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--shots <folder>] [--json]';
 function parse() {
   try {
     return parseArgs({
@@ -105,6 +175,7 @@ function parse() {
         widths: { type: "string", default: "320,375,768,1440" },
         click: { type: "string", multiple: true, default: [] },
         type: { type: "string", multiple: true, default: [] },
+        filter: { type: "string", multiple: true, default: [] },
         shots: { type: "string" },
         json: { type: "boolean", default: false }
       }
@@ -114,10 +185,16 @@ function parse() {
 ${USAGE}`);
   }
 }
+function readTarget(input) {
+  if (statSync(input, { throwIfNoEntry: false })?.isFile()) return { name: basename(input), url: pathToFileURL2(resolve(input)).href };
+  if (!URL.canParse(input) || !/^https?:/i.test(input)) fail(`"${input}" is not a file or an http(s) URL`);
+  const { pathname, search } = new URL(input);
+  return { name: pathname + search, url: input };
+}
 function readOptions() {
   const parsed = parse();
-  const [input] = parsed.positionals;
-  if (!input) fail(USAGE);
+  if (!parsed.positionals.length) fail(USAGE);
+  const targets = parsed.positionals.map(readTarget);
   const widths = parsed.values.widths.split(",").map(Number);
   if (widths.some((width) => !Number.isInteger(width) || width < 200)) {
     fail("--widths needs whole numbers of at least 200, like 375,1440");
@@ -128,27 +205,35 @@ function readOptions() {
     if (text === void 0 || rest.length) fail('--type needs "<selector> => <text>"');
     return { selector, text };
   });
-  const isFile = statSync(input, { throwIfNoEntry: false })?.isFile();
-  if (!isFile && !/^https?:\/\//i.test(input)) fail(`"${input}" is not a file or an http(s) URL`);
-  return { ...parsed.values, steps, widths, target: isFile ? pathToFileURL2(resolve(input)).href : input };
+  if ((steps.length || parsed.values.filter.length) && targets.length > 1)
+    fail("--click, --type and --filter work with one page at a time");
+  return { ...parsed.values, steps, widths, targets };
 }
 
 // src/checker/report.ts
 function merge(results) {
   const merged = /* @__PURE__ */ new Map();
-  for (const { width, scheme, findings: findings2 } of results) {
+  for (const { page, width, scheme, findings: findings2 } of results) {
     for (const finding of findings2) {
-      const key = `${finding.rule}|${finding.where}`;
-      const entry = merged.get(key) ?? { ...finding, widths: [], schemes: [] };
+      const key = `${page}|${finding.rule}|${finding.where}`;
+      const entry = merged.get(key) ?? { page, ...finding, widths: [], schemes: [] };
       merged.set(key, entry);
       if (!entry.widths.includes(width)) entry.widths.push(width);
       if (!entry.schemes.includes(scheme)) entry.schemes.push(scheme);
     }
   }
-  return [...merged.values()].sort((a, b) => a.level.localeCompare(b.level) || a.rule.localeCompare(b.rule));
+  const order = results.map(({ page }) => page);
+  return [...merged.values()].sort(
+    (a, b) => order.indexOf(a.page) - order.indexOf(b.page) || a.level.localeCompare(b.level) || a.rule.localeCompare(b.rule)
+  );
 }
 function print(findings2) {
-  for (const { level, rule, where, message, widths, schemes } of findings2) {
+  const hasPages = new Set(findings2.map(({ page }) => page)).size > 1;
+  let current = "";
+  for (const { page, level, rule, where, message, widths, schemes } of findings2) {
+    if (hasPages && page !== current) console.log(`
+${page}`);
+    current = page;
     const mode = schemes.length === 1 && rule !== "A27" ? `, ${schemes[0]} mode only` : "";
     console.log(`${level.padEnd(7)} ${rule.padEnd(4)} ${message}
              at ${where} [${widths.join(", ")}${mode}]`);
@@ -160,8 +245,20 @@ var options = readOptions();
 var browser = await launch(await loadChromium()).catch((error) => fail(`Could not start the browser: ${messageOf(error)}`));
 var findings;
 try {
-  const results = await Promise.all(options.widths.map((width) => checkWidth(browser, options, width)));
-  findings = merge(results.flat());
+  const pages = [];
+  const [first, ...others] = options.targets;
+  const check = (target) => Promise.all(options.widths.map((width) => checkWidth(browser, options, target, width))).then((all) => all.flat());
+  const firstResults = await check(first);
+  const slow = checkAnswer(firstResults);
+  pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
+  for (const target of others) {
+    const results = await check(target);
+    results.forEach((result, i) => {
+      const different = comparePages(firstResults[i], result, first.name);
+      pages.push({ ...result, page: target.name, findings: [...result.findings, ...different] });
+    });
+  }
+  findings = merge(pages);
 } catch (error) {
   await browser.close();
   fail(`Could not check the page: ${messageOf(error)}`);
@@ -169,7 +266,7 @@ try {
 await browser.close();
 var errors = findings.filter((finding) => finding.level === "error").length;
 if (options.json) {
-  console.log(JSON.stringify({ target: options.target, widths: options.widths, findings }, null, 2));
+  console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings }, null, 2));
 } else {
   print(findings);
   console.log(`${errors} errors, ${findings.length - errors} warnings`);

@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 42 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 47 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -91,6 +91,10 @@ The skill also teaches the agent to explain a product with a small moving illust
 | A time filter has four or five periods that fit the screen, and exact dates | A long list is work, and "Last 30 days" alone is not enough |
 | Summary cards open over time in one chart | A number alone does not say if things are good |
 | Every table column can be filtered | People look for a few rows, not for all of them |
+| A part designed once is used on every page | A date control that took hours should not be made again for the next page |
+| A filter changes every number on the screen | One old number makes the whole screen wrong |
+| Text has six sizes at most, from one table | Many sizes make nothing look important |
+| A heading sits closer to its own text than to what is above it | Space shows what belongs together |
 | A search field and the buttons beside it share one shape | Mixed shapes look like parts of different products |
 | Files are added by pressing, and on a computer also by dragging | People expect both, and a phone has nothing to drag |
 | The logo moves, with an idea from the product | It is part of the design |
@@ -100,7 +104,8 @@ The skill also teaches the agent to explain a product with a small moving illust
 | One accent color, chosen for the product | Not the default purple |
 | Light and dark mode, always both | People already chose one |
 | Hebrew runs right to left, the logo stays in place | Translating is not mirroring |
-| On Apple devices, real system components | An imitation always feels off |
+| On Apple devices, real system components | An imitation always feels off, and is slower |
+| A press is answered at once, and the content loads after | A beautiful panel that opens late feels broken |
 
 All of them are in [core.md](skills/unshout/references/core.md), with ways to check them. Another 70 short ones, about habits that make a screen look generated, are in [ai-tells.md](skills/unshout/references/ai-tells.md).
 
@@ -111,7 +116,17 @@ npm install playwright-core
 node skills/unshout/scripts/check.mjs http://localhost:3000
 ```
 
-It opens the page at four widths, in light and dark mode. Add `--click "<selector>"` to check an open popup, or `--shots <folder>` to save screenshots. It needs Chrome. The exit code is 1 when there are errors, so it also fits in CI.
+It opens the page at four widths, in light and dark mode. Add `--click "<selector>"` to check an open popup, `--filter "<selector>"` to find numbers that ignore a filter, or `--shots <folder>` to save screenshots. It needs Chrome. The exit code is 1 when there are errors, so it also fits in CI.
+
+Give it several pages, and it also finds parts that do not match:
+
+```bash
+node skills/unshout/scripts/check.mjs http://localhost:3000/dashboard http://localhost:3000/reports
+```
+
+```
+warning A45  Date control looks different here: 36px high, 6px corners, 14px Arial 400. On /dashboard: 44px high, 22px corners, 16px Arial 500
+```
 
 A clean result means that nothing measurable is wrong. It does not mean that the design is good, so look at the screen too.
 
