@@ -1,5 +1,5 @@
 import { atom, type Register, read, update } from "claude-code";
-import type { Report, State } from "../types";
+import type { State } from "../types";
 import { EMPTY, readCheck, readSteps, setAgent, summarize } from "./report";
 
 const PANE = "progress";
