@@ -34,7 +34,7 @@ Fix it by rewriting the copy, not by cutting it off or forcing a height. Prefer 
 Two horizontal lines, the lower one shorter.
 
 ## A7. Controls are Apple-style glass
-Everything that floats above content is translucent glass: round buttons, capsules, the floating chat input, the bottom bar, menus and sheets.
+Everything that floats above content is translucent glass: round buttons, capsules, the floating chat input, the bottom bar, the main menu at the side, menus and sheets.
 - The content behind shows through blurred, so the layer feels like it sits above the page.
 - A thin light edge, brighter at the top, defines the shape. No colored glow and no heavy shadow.
 - A glass panel floats a little away from the screen edges with large round corners, so content is seen around it and through it. A panel that fills the whole screen has nothing behind it, and looks like a plain white page.
@@ -159,7 +159,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 
 - **Tabs:** only icons, at equal distances, with no bar, no line and no words. The page fades out under them. The chosen one is a filled icon in a soft pill about 68 by 44, and the others are grey outlines. Each has its name for screen readers. If an icon is not clear without a word, find a clearer icon. The same tabs stay in the same order on every screen. A tab is a place and never an action, so `Add` is not a tab. The last row of the page scrolls free of them.
 - **The sidebar opens over the screen** and never pushes it aside. It follows the finger, and a press outside closes it and the keyboard.
-- **Sidebar:** it covers the whole height and about 84% of the width, and comes in from the side of its button. From top to bottom: the logo, the places with icons, what was opened lately as plain words, and the account at the bottom. A swipe back or a press beside it closes it.
+- **Sidebar:** a floating pane of glass (A7), 8px from the top, the side and the bottom, with corners of about 32px. It takes the height of the screen and about 84% of the width, and comes in from the side of its button. From top to bottom: the logo, the places with icons, what was opened lately as plain words, and the account at the bottom. A swipe back or a press beside it closes it.
 - **Never a small floating list with three rows.** It hides the main places behind a press and still looks empty.
 - With an input at the bottom, such as a chat, the tabs sit under it. They leave while the keyboard is open.
 - **Moving between tabs:** one pill travels to the new tab. On the way it is lifted: a little larger and clear like glass, with a bright edge. It lands and turns back into the quiet pill, in about half a second. A finger can also drag it from tab to tab. The screen itself changes at once, without a slide or a fade, and each tab keeps its place in the page.
@@ -840,7 +840,7 @@ One field without a design makes the whole page look unfinished. Look at every f
 - **The arrow of a dropdown stands at the end of its field,** in the same place in all of them, and never right after the word.
 - **A sign such as `$` or `%` lives inside the field.** Outside, it pushes the field off the line of its name.
 - **An icon beside a title has 6 to 8px of air,** and stands in the middle of the line.
-- **Check:** the script reports a control without a design, an arrow after the word, a sign outside its field, and an icon that touches a title.
+- **Check:** the script reports a control without a design, an arrow after the word, a sign outside its field, an icon that touches a title, and a closed menu that is still seen.
 
 ## A68. A refresh stays on the same screen
 
@@ -932,17 +932,18 @@ In a list that people scan, the level of each row is seen before it is read.
 - In a table where the status is edited in its cell, a dot with a word is enough (A41).
 - **Check:** look at the list from two meters away. The worst rows are found at once. Ready parts: `.status` and `.items` in [starter.css](../assets/starter.css).
 
-## A75. The main menu is quiet, and the chosen place looks raised
+## A75. The main menu is a floating pane of glass
 
 On a computer, a working tool keeps its menu open at the side. On a phone the same places follow A14.
 
-- The menu has a slightly grey surface and the page is white, with one thin line between them. About 232px wide.
+- **It floats:** 8px from the top, the side and the bottom, with corners of about 20px, a thin light edge and one soft shadow. Never a grey column that is glued to the edge, with a line beside it.
+- **It is glass (A7):** see-through with a strong blur, so the page, a photo or a color passes behind it. White glass on a pure white page looks like a plain card, so the page gets a very light tone. About 232px wide, and the content starts 8px after it.
 - Five places or so, each with a thin grey icon and one or two words, 13 to 14px, about 30px high.
-- The chosen place is a white pill with a thin line and a very small shadow, and darker text. Only its icon gets the accent color.
+- The chosen place is a see-through pill with darker text, and no line or shadow of its own, since glass never sits on glass. Only its icon gets the accent color.
 - A count stands at the end of the row in small grey numbers, only when someone has to act on it.
 - The logo and the name are at the top, and small facts such as the last update are at the bottom, in grey.
 - The places inside a section are tabs at the top of the page, not a second level in the menu.
-- **Check:** the page is seen before the menu, and the chosen place is clear without reading. Ready part: `.side-menu` in [starter.css](../assets/starter.css).
+- **Check:** the page is seen before the menu, and the chosen place is clear without reading. The script warns about a flat column at the edge. In Fix mode an existing menu stays, and this is a suggestion, unless the user asked for glass. Ready part: `.side-menu` in [starter.css](../assets/starter.css).
 
 ## A76. A landing page is not an app
 

@@ -54,10 +54,30 @@ In **Redesign** mode the old screen is the target to beat, not a blank page:
 - **A landing page keeps its strength:** the headline, its size, the color and the main button in the header are part of what works (A76).
 - **Keep the structure:** the places in the menu, what each row shows and the order of the parts, unless the user asks to change them.
 - **Improve before removing.** Order, spacing, type and contrast come first. Remove last, and only what nobody would miss.
-- **Let the user choose from pictures.** Show the old screen beside one new version of the same real screen, or two when the direction is open.
+- **Let the user choose from pictures.** Show the old screen (see "Before and after") beside one new version of the same real screen, or two when the direction is open.
 - **Someone else judges.** The one who built it likes it too much. Give a new agent only the old and the new screenshots, with the same data, width and mode, and ask: what is found slower now, what information is gone, and which one would a person who works here all day keep? Fix what it finds. When there is no second agent, answer these in writing yourself.
 
 When the request can be read both ways and there is a real design to lose, use Fix, and offer the redesign in one line.
+
+## Before and after
+
+**The user always sees what changed, in Fix and in Redesign mode.** Words and a list of problems do not tell them which one is better.
+
+```bash
+node <skill folder>/scripts/compare.mjs before <url or file.html> [more pages] --out <folder>
+node <skill folder>/scripts/compare.mjs after --out <folder> --labels "Before,After"
+```
+
+1. **Before the first edit,** photograph every page that will change, in one command. Use a new folder for each job, outside the project.
+2. **In Fix mode the changes are small,** so also photograph up to three parts that show them best: the same `before` command with `--only "<selector>"`. For a menu or a dialog use `--click "<selector>"`, and for a problem of a narrow phone `--width 320`.
+3. **When a screen is finished,** run `after`. It opens the same pages again, and puts old and new beside each other in one picture, on a computer and on a phone. Look at it yourself first, and fix what looks worse. Write the labels in the user's language.
+4. **Put the picture in front of the user,** with the tool of the app that sends or shows files. Without one, give the full path, and offer to open it. With several screens, send each one as soon as it is ready.
+5. **Under it say in a few words what is better, and what is worse or was lost.** When nothing is worse, say that you looked.
+
+- `after <new url>` is for a screen that got a new address. When a part has another name in the new design, say it once: `after --name <picture> --only "<new selector>"`, or `--click`.
+- **The script cannot open the screen,** such as a phone app or a page behind a sign in: take the same screenshot before and after with the tool that can, and give both files, `before old.png` and then `after new.png`. Use the same data, size and mode. Never put a real customer's data in a picture.
+- **The work already started without a picture:** open the last commit in a separate worktree, or the live page, and photograph that. Never show a picture of the new screen as the old one.
+- A new product has nothing before it, so show the finished screen alone.
 
 ## Work
 
@@ -75,14 +95,14 @@ With the plugin installed, a panel beside the chat shows this list, the results 
 - Start the dev server in the background, and keep it for the whole work.
 - **One or two screens:** work alone. An agent has to learn everything again, so it is slower for small work.
 - **Three independent screens or more:** first agree on the direction, and finish the shared parts, such as colors, buttons and fields, yourself. Then start one agent for each screen or group of close screens, all in one message, and up to about five.
-- Each agent gets: its screen and address, its own files and the shared files that it must not change, the mode (Fix or Redesign), the list of problems, the rules by number and the path of this skill, the command to check with, and what to send back: what was fixed, what is left, and which shared part should change, in a few lines.
+- Each agent gets: its screen and address, its own files and the shared files that it must not change, the mode (Fix or Redesign), the list of problems, the rules by number and the path of this skill, the command to check with, the folder of the pictures from before with its own `after <page>` command, and what to send back: the path of its picture, what was fixed, what is left, and which shared part should change, in a few lines.
 - Each agent also gets the list of shared parts with their files, and the names of the things that appear on more than one screen, such as repos or people. It uses them. When a part is missing it says so, and does not build its own.
 - Two agents never write to the same file. When they must, use separate worktrees, or do that file yourself.
 - Then change the shared parts that they asked for, and run the checker on all pages together, since one screen can be right alone and different from the others (A45).
 
-1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, with what was rejected before, and do not propose that again. Find the components it already has on every page, not only on this one. A new component is the last resort (A45). Then write a short list: each control that this screen needs, and the file that already has it. "None" is an answer only after a search by the words on the screen, such as "All repos", and a look at the other screens.
+1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, with what was rejected before, and do not propose that again. Photograph it before any edit (see "Before and after"). Find the components it already has on every page, not only on this one. A new component is the last resort (A45). Then write a short list: each control that this screen needs, and the file that already has it. "None" is an answer only after a search by the words on the screen, such as "All repos", and a look at the other screens.
 2. **List.** Write the problems, one line each with its place. For a redesign, also write five things that already work. If the screen is already good, say so and suggest at most three small changes.
-3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead. In Redesign mode always wait, also when they said to go ahead. Show one real screen, before and after, and not only words. Other screens start only after a yes. When nobody can answer, such as in an automatic run, write the question in the report, finish this one screen and stop.
+3. **Agree on a direction.** In Fix mode, show the list and go on without waiting. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead. In Redesign mode always wait, also when they said to go ahead. Show one real screen, before and after, and not only words. Other screens start only after a yes. When nobody can answer, such as in an automatic run, write the question in the report, finish this one screen and stop.
 4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. Photos, logos, status colors and badges with a real state have a job (A70). In Redesign mode this step comes after step 5. In Fix mode, list these and ask first.
 5. **Build in this order.** Spacing, color, components, copy, type, layout, states, motion. Finish one across the whole screen before the next.
 6. **Line up the neighbors.** A part that was moved or resized takes the parts around it to the same line, at every width (A66).
@@ -90,7 +110,7 @@ With the plugin installed, a panel beside the chat shows this list, the results 
 8. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
 9. **Check.** Run the script below on all pages of the product in one command, also when only one of them changed, fix what it finds, then look at the screenshots yourself. For a redesign, run it with `--before` too.
 10. **Remember.** After New or Redesign work, run the script in "Later features" and fill in `DESIGN.md`. In Fix mode, offer it and wait.
-11. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
+11. **Report.** Show the picture of before and after for each screen, in Fix mode too. Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 
 For button, heading and sheet motion follow A25, and for speed A47. For an explaining animation, follow A12: propose ideas in words before drawing anything.
 

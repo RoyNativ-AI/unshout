@@ -8,6 +8,7 @@ const USAGE =
   'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1200,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--before <old url or file.html>] [--fix] [--shots <folder>] [--json]';
 
 export type Target = { name: string; url: string; file: string }; // file is the start of the names of its screenshots
+export type Step = { selector: string; text?: string };
 export type Options = ReturnType<typeof readOptions>;
 
 function parse() {
@@ -31,7 +32,7 @@ function parse() {
   }
 }
 
-const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
+export const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 
 function readTarget(input: string): { name: string; url: string } {
   const at = isFile(input) ? -1 : input.indexOf("#");
@@ -43,7 +44,7 @@ function readTarget(input: string): { name: string; url: string } {
 }
 
 // Two pages never share a name in the report, or the file of a screenshot
-function readTargets(inputs: string[]): Target[] {
+export function readTargets(inputs: string[]): Target[] {
   const names = new Set<string>();
   const files = new Set<string>();
   const unique = (used: Set<string>, text: string, numbered: (count: number) => string) => {
@@ -62,6 +63,19 @@ function readTargets(inputs: string[]): Target[] {
   });
 }
 
+type Token = { kind: string; name?: string; value?: string };
+
+// Clicks and typing run in the order they were written.
+export const readSteps = (tokens: Token[]): Step[] =>
+  tokens
+    .filter(({ kind, name }) => kind === "option" && (name === "click" || name === "type"))
+    .map(({ name, value = "" }) => {
+      if (name === "click") return { selector: value };
+      const [selector, text, ...rest] = value.split(" => ");
+      if (text === undefined || rest.length) fail('--type needs "<selector> => <text>"');
+      return { selector, text };
+    });
+
 export function readOptions() {
   const parsed = parse();
   if (!parsed.positionals.length) fail(USAGE);
@@ -70,16 +84,7 @@ export function readOptions() {
   if (widths.some((width) => !Number.isInteger(width) || width < 200)) {
     fail("--widths needs whole numbers of at least 200, like 375,1440");
   }
-  // Clicks and typing run in the order they were written.
-  const steps = parsed.tokens
-    .filter((token) => token.kind === "option")
-    .filter(({ name }) => name === "click" || name === "type")
-    .map(({ name, value = "" }): { selector: string; text?: string } => {
-      if (name === "click") return { selector: value };
-      const [selector, text, ...rest] = value.split(" => ");
-      if (text === undefined || rest.length) fail('--type needs "<selector> => <text>"');
-      return { selector, text };
-    });
+  const steps = readSteps(parsed.tokens);
   if ((steps.length || parsed.values.filter.length) && targets.length > 1)
     fail("--click, --type and --filter work with one page at a time");
   const { before } = parsed.values;

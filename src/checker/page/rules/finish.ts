@@ -125,6 +125,12 @@ export function checkGluedIcons({ visible, add }: Page) {
 }
 
 // After a menu opens, something may lie over it, such as the dark layer behind it. It looks fine and cannot be pressed.
+// A style such as display: grid also opens what is closed. It lies on the page, and nobody asked for it.
+export function checkClosedPopups({ visible, add }: Page) {
+  const open = visible.find((element) => element.matches("dialog:not([open]), [popover]:not(:popover-open)"));
+  if (open) add("error", "A67", open, "It is closed and still seen, a display style of the page opens it");
+}
+
 export function checkCoveredControls({ visible, add }: Page) {
   const layers = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog'], [aria-modal='true']"));
   const opened = visible.filter((element) => element.matches("[aria-expanded='true'][aria-controls]"));

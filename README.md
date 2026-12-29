@@ -189,6 +189,18 @@ It reports photos, logos, status colors, cards, actions and rows that disappeare
 
 A page that still waits for its data after 10 seconds is reported as `LOAD`, and never as a clean result.
 
+## See what changed
+
+The skill photographs your screens before it touches them, and shows you the old and the new one in one picture, on a computer and on a phone. It does this for small fixes too, with a close look at the part that changed. You can also run it yourself:
+
+```bash
+node skills/unshout/scripts/compare.mjs before http://localhost:3000/orders --out pictures
+# change the design, then
+node skills/unshout/scripts/compare.mjs after --out pictures
+```
+
+`--only "<selector>"` shows one part from close, `--click "<selector>"` opens a menu first, and `--width 320` shows one width. For a phone app or a page behind a sign in, give it your own screenshots: `before old.png`, then `after new.png`.
+
 ## See the work while it happens
 
 In Claude Code, a panel opens beside the chat when the skill starts. It shows the steps, how many problems were found and fixed on each page, and what each agent in the background is doing. `/unshout-progress` opens it again. It hears only the task list, the runs of the checker and the agents, changes none of them, and sends nothing anywhere. The panel comes with the plugin, and not with a copy of the skill folder.

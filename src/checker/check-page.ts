@@ -2,17 +2,16 @@ import { mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
-import { arrive, STILL_LOADING, watchRequests } from "./arrive.ts";
+import { STILL_LOADING } from "./arrive.ts";
 import { compareData } from "./filter.ts";
 import { openLists } from "./jobs.ts";
 import { findLostLogos } from "./lost-logos.ts";
+import { open, press } from "./open.ts";
 import type { Options, Target } from "./options.ts";
 import type { DataSnapshot } from "./page/data.ts";
-import { readAnswer, watchAnswers } from "./response.ts";
+import { readAnswer } from "./response.ts";
 import { settle } from "./settle.ts";
 import type { Finding, Job, Part, Screen } from "./types.ts";
-
-const PHONE_MAX = 767;
 
 export type Scheme = "light" | "dark";
 export type Result = { width: number; scheme: Scheme; findings: Finding[]; parts: Part[]; jobs: Job[]; screen: Screen; answer: number };
@@ -45,40 +44,6 @@ function readColors() {
     .join();
 }
 
-const PICTURE_WAIT = 3_000;
-
-// Runs in the page. Pictures that wait for a scroll would be empty in the screenshot of the whole page.
-async function loadPictures(limit: number) {
-  const pictures = [...document.querySelectorAll<HTMLImageElement>("img[loading='lazy']")];
-  for (const picture of pictures) picture.loading = "eager";
-  const all = Promise.allSettled(pictures.map((picture) => picture.decode()));
-  await Promise.race([all, new Promise((done) => setTimeout(done, limit))]);
-}
-
-// Opens a page in its own window, and waits for its data
-async function open(browser: Browser, target: Target, width: number) {
-  const isPhone = width <= PHONE_MAX;
-  const context = await browser.newContext({
-    viewport: { width, height: isPhone ? 800 : 900 },
-    hasTouch: isPhone,
-    isMobile: isPhone,
-    colorScheme: "light",
-  });
-  try {
-    const page = await context.newPage();
-    const requests = watchRequests(page);
-    await watchAnswers(page);
-    await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
-    await page.evaluate(() => document.fonts.ready);
-    const hasArrived = await arrive(page, requests);
-    await page.evaluate(loadPictures, PICTURE_WAIT);
-    return { context, page, requests, isPhone, hasArrived };
-  } catch (error) {
-    await context.close();
-    throw error;
-  }
-}
-
 async function shoot(page: Page, folder: string | undefined, name: string, fullPage: boolean) {
   if (!folder) return;
   mkdirSync(folder, { recursive: true });
@@ -109,16 +74,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
   const { context, page, requests, isPhone, ...opened } = await open(browser, target, width);
   let { hasArrived } = opened;
   try {
-    for (const { selector, text } of options.steps) {
-      const element = page.locator(selector).first();
-      if (text === undefined) {
-        await element.click({ timeout: 5_000 });
-      } else {
-        await element.fill(text, { timeout: 5_000 });
-        await element.blur();
-      }
-      hasArrived = await arrive(page, requests, 0); // a panel opens at once and loads inside
-    }
+    if (options.steps.length) hasArrived = await press(page, requests, options.steps);
     let unfiltered: Finding[] = [];
     if (options.filter.length) {
       const before = await page.evaluate<DataSnapshot>(read(options.filter[0]));

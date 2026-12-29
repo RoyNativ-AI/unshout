@@ -313,31 +313,8 @@ function checkAnswer(results) {
   return [{ level: "warning", rule: "A47", where: "html", message }];
 }
 
-// src/checker/check-page.ts
+// src/checker/open.ts
 var PHONE_MAX = 767;
-var pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
-var inspect = (isPhone) => `(() => { ${pageScript}
-return unshout.inspectPage({ isPhone: ${isPhone} }); })()`;
-var collect = `(() => { ${pageScript}
-return unshout.collectParts(); })()`;
-var collectJobs = `(() => { ${pageScript}
-return unshout.collectJobs(); })()`;
-var readOpenList = (index) => `(() => { ${pageScript}
-return unshout.readOpenList(${index}); })()`;
-var readScreen = `(() => { ${pageScript}
-return unshout.readScreen(); })()`;
-var read = (filter) => `(() => { ${pageScript}
-return unshout.readData(${JSON.stringify(filter)}); })()`;
-var FILTER_WAIT = 1500;
-var SAME_IN_BOTH = {
-  level: "error",
-  rule: "A27",
-  where: "html",
-  message: "The page looks the same in light and dark mode, it does not follow the device"
-};
-function readColors() {
-  return [...document.querySelectorAll("html, body, body *")].map((element) => getComputedStyle(element)).map(({ color, backgroundColor }) => `${color}${backgroundColor}`).join();
-}
 var PICTURE_WAIT = 3e3;
 async function loadPictures(limit) {
   const pictures = [...document.querySelectorAll("img[loading='lazy']")];
@@ -367,6 +344,45 @@ async function open(browser2, target, width) {
     throw error;
   }
 }
+async function press(page, requests, steps) {
+  let hasArrived = true;
+  for (const { selector, text } of steps) {
+    const element = page.locator(selector).first();
+    if (text === void 0) {
+      await element.click({ timeout: 5e3 });
+    } else {
+      await element.fill(text, { timeout: 5e3 });
+      await element.blur();
+    }
+    hasArrived = await arrive(page, requests, 0);
+  }
+  return hasArrived;
+}
+
+// src/checker/check-page.ts
+var pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
+var inspect = (isPhone) => `(() => { ${pageScript}
+return unshout.inspectPage({ isPhone: ${isPhone} }); })()`;
+var collect = `(() => { ${pageScript}
+return unshout.collectParts(); })()`;
+var collectJobs = `(() => { ${pageScript}
+return unshout.collectJobs(); })()`;
+var readOpenList = (index) => `(() => { ${pageScript}
+return unshout.readOpenList(${index}); })()`;
+var readScreen = `(() => { ${pageScript}
+return unshout.readScreen(); })()`;
+var read = (filter) => `(() => { ${pageScript}
+return unshout.readData(${JSON.stringify(filter)}); })()`;
+var FILTER_WAIT = 1500;
+var SAME_IN_BOTH = {
+  level: "error",
+  rule: "A27",
+  where: "html",
+  message: "The page looks the same in light and dark mode, it does not follow the device"
+};
+function readColors() {
+  return [...document.querySelectorAll("html, body, body *")].map((element) => getComputedStyle(element)).map(({ color, backgroundColor }) => `${color}${backgroundColor}`).join();
+}
 async function shoot(page, folder, name, fullPage) {
   if (!folder) return;
   mkdirSync(folder, { recursive: true });
@@ -393,16 +409,7 @@ async function checkWidth(browser2, options2, target, width) {
   const { context, page, requests, isPhone, ...opened } = await open(browser2, target, width);
   let { hasArrived } = opened;
   try {
-    for (const { selector, text } of options2.steps) {
-      const element = page.locator(selector).first();
-      if (text === void 0) {
-        await element.click({ timeout: 5e3 });
-      } else {
-        await element.fill(text, { timeout: 5e3 });
-        await element.blur();
-      }
-      hasArrived = await arrive(page, requests, 0);
-    }
+    if (options2.steps.length) hasArrived = await press(page, requests, options2.steps);
     let unfiltered = [];
     if (options2.filter.length) {
       const before = await page.evaluate(read(options2.filter[0]));
@@ -507,6 +514,12 @@ function readTargets(inputs) {
     return { url, name: unique(names, name, (count2) => `${name} (${count2})`), file: unique(files, file, (count2) => `${file}-${count2}`) };
   });
 }
+var readSteps = (tokens) => tokens.filter(({ kind, name }) => kind === "option" && (name === "click" || name === "type")).map(({ name, value = "" }) => {
+  if (name === "click") return { selector: value };
+  const [selector, text, ...rest] = value.split(" => ");
+  if (text === void 0 || rest.length) fail('--type needs "<selector> => <text>"');
+  return { selector, text };
+});
 function readOptions() {
   const parsed = parse();
   if (!parsed.positionals.length) fail(USAGE);
@@ -515,12 +528,7 @@ function readOptions() {
   if (widths.some((width) => !Number.isInteger(width) || width < 200)) {
     fail("--widths needs whole numbers of at least 200, like 375,1440");
   }
-  const steps = parsed.tokens.filter((token) => token.kind === "option").filter(({ name }) => name === "click" || name === "type").map(({ name, value = "" }) => {
-    if (name === "click") return { selector: value };
-    const [selector, text, ...rest] = value.split(" => ");
-    if (text === void 0 || rest.length) fail('--type needs "<selector> => <text>"');
-    return { selector, text };
-  });
+  const steps = readSteps(parsed.tokens);
   if ((steps.length || parsed.values.filter.length) && targets.length > 1)
     fail("--click, --type and --filter work with one page at a time");
   const { before } = parsed.values;

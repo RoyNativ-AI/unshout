@@ -140,13 +140,13 @@ describe("starter components", { concurrency: 3 }, () => {
     assert.ok(!(await page.locator("#menu").evaluate((menu: HTMLDialogElement) => menu.open)));
   });
 
-  test("the menu button opens a sidebar over the whole height, and a swipe closes it", async () => {
+  test("the menu button opens a floating sidebar over the height, and a swipe closes it", async () => {
     const page = await open(375);
     await page.locator("[data-open=menu]").click();
     await settled(page);
     const menu = page.locator("#menu");
     const box = await boxOf(menu);
-    assert.deepEqual([box.x, box.y, box.height], [0, 0, 800]);
+    assert.deepEqual([box.x, box.y, box.height], [8, 8, 784]);
     assert.ok(box.width > 300 && box.width < 340, "the page beside it should stay in view");
     const swipe = (distance: number) =>
       menu.evaluate((element, distance) => {

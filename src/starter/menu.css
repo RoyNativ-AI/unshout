@@ -1,18 +1,17 @@
-/* Sidebar: the menu button opens it over the whole height of the screen, from the side of the button (A14) */
+/* Sidebar: a floating pane of glass over the height of the screen, from the side of its button (A14) */
 .menu {
-  inset: 0 auto 0 0;
+  inset: 8px auto 8px 8px;
   flex-direction: column;
   gap: 24px;
   width: min(320px, 84vw);
   max-width: none;
-  height: 100dvh;
+  height: auto;
   max-height: none;
   margin: 0;
-  padding: calc(16px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(4px + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-width: 0 1px 0 0;
-  border-radius: 0 32px 32px 0;
+  border-radius: 32px;
   background: var(--glass-calm);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   backdrop-filter: blur(24px) saturate(1.4);

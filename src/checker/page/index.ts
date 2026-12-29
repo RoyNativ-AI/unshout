@@ -25,6 +25,7 @@ import {
 import { checkAccess, checkHeaderAction, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
 import {
   checkCardHeights,
+  checkClosedPopups,
   checkCoveredControls,
   checkDropdownArrows,
   checkFieldStart,
@@ -51,6 +52,7 @@ import {
   checkNavigation,
   checkSettingsTitle,
   checkSheets,
+  checkSideMenu,
   checkStackedPopups,
 } from "./rules/popups.ts";
 import { checkGlassCount, checkSlowMotion } from "./rules/speed.ts";
@@ -91,6 +93,7 @@ const CHECKS = [
   checkHints,
   checkSheets,
   checkNavigation,
+  checkSideMenu,
   checkStackedPopups,
   checkCloseButtons,
   checkSettingsTitle,
@@ -147,6 +150,7 @@ const CHECKS = [
   checkHeadingSpace,
   checkLandingScale,
   checkHeaderAction,
+  checkClosedPopups,
   checkCoveredControls,
 ];
 

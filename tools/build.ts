@@ -17,6 +17,7 @@ const SCRIPTS: [source: string, output: string, options: BuildOptions][] = [
   ["chat/index.ts", "assets/chat.js", PAGE],
   ["checker/page/index.ts", "scripts/inspect-page.js", { ...PAGE, globalName: "unshout" }],
   ["checker/cli.ts", "scripts/check.mjs", NODE],
+  ["compare/cli.ts", "scripts/compare.mjs", NODE],
   ["logo.ts", "scripts/logo.mjs", NODE],
   ["remember.ts", "scripts/remember.mjs", NODE],
 ];
