@@ -177,7 +177,9 @@ A clean result means that nothing measurable is wrong. It does not mean that the
 
 ## See the work while it happens
 
-In Claude Code, a panel opens beside the chat when the skill starts. It shows the steps, how many problems were found and fixed on each page, and what each agent in the background is doing. `/unshout-progress` opens it again. It only listens to the session and sends nothing anywhere. The panel comes with the plugin, and not with a copy of the skill folder.
+In Claude Code, a panel opens beside the chat when the skill starts. It shows the steps, how many problems were found and fixed on each page, and what each agent in the background is doing. `/unshout-progress` opens it again. It hears only the task list, the runs of the checker and the agents, changes none of them, and sends nothing anywhere. The panel comes with the plugin, and not with a copy of the skill folder.
+
+When you install it, Claude Code may say that a hook "may approve or rewrite every tool call". It says so about every plugin with a panel, because it does not check what the code does. The whole panel is in [`hooks`](hooks), three short files that you can read first.
 
 Three screens or more are fixed by several agents at the same time, each on its own files.
 
