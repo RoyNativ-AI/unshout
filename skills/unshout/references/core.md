@@ -270,6 +270,7 @@ transition: transform 0.6s var(--spring), opacity 0.25s ease-out;
 Every public page has its own title, description and cover image, so a link sent on WhatsApp, iMessage, Slack or LinkedIn shows a proper preview.
 - **Title:** the product or page name and what it does, short enough not to be cut. **Description:** one plain sentence. Both follow the copy rules, with no emoji and no long dash.
 - **Cover:** 1200 by 630, under 600KB, PNG or JPG. Minimal: the product's background, the logo or one short line, and at most one real picture from the product. Text must be readable when the cover is the width of a chat bubble. Keep important parts away from the edges, since some apps crop.
+- **One share button,** with the share icon of the platform. It opens the system's own sheet, which already has saving, copying and sending. No separate buttons for download and share beside each other.
 - **Pages people share get their own cover,** such as a game, an article or a profile: its real name and picture, not the general one.
 - **Tags:** `description`, `og:title`, `og:description`, `og:type`, `og:url`, `og:image` with its width, height and alt, and `twitter:card` set to `summary_large_image`. The image address is a full `https://` one. The tags are in the HTML the server sends, near the top.
 - Private pages behind a sign in get a general preview that reveals nothing. The script skips pages marked `noindex`, so check those by hand.
@@ -347,6 +348,7 @@ The logo has a short animation of its own. It is part of the design, not a decor
 - It ends as the exact official logo, still and in place. The accent color of A23 arrives with the movement.
 - While something long is loading, the logo may do the waiting instead of a spinner.
 - Move only the simple shapes. The name stays still, so it can be read.
+- **An opening screen shows one logo.** When the system's launch screen is followed by the app's own, the same logo stays in the same place, so people never see two. Nothing of the next screen shows through.
 - Build it as SVG with CSS. With reduced motion on, show the finished logo.
 - A logo that belongs to another company is never animated or changed (A24).
 
@@ -615,6 +617,7 @@ Ready parts and setup: [billing.md](billing.md). **Check:** go from plans to an 
 - Checkout continues in the same sheet, and the button says the amount. An account is never required to buy.
 - The cart stays after a reload. It empties only after the payment went through.
 - An empty cart has one line and a way back to the products.
+- **After the payment there is a real ending, not only a check mark.** What was bought moves into its place: the picture leaves the cart, or the credits are added to the balance. It takes about one second, says what happens next, and needs no confetti. With reduced motion it is simply there.
 
 **Check:** add two things, reload, change the amount, pay, and count the presses. From product to payment there should be at most three before the form.
 
