@@ -96,7 +96,7 @@ export function checkOneLineLabels({ visible, add }: Page) {
         element !== text &&
         ownText(element) &&
         isVisible(element) &&
-        getComputedStyle(element).display !== "inline" &&
+        (getComputedStyle(element).display !== "inline" || element.previousElementSibling === text) &&
         element.getBoundingClientRect().top >= bottom - 2,
     );
     return hasSecondLine || /[?\u061f]$/.test(control.innerText.trim());

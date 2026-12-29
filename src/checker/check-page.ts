@@ -5,6 +5,7 @@ import type { Browser, Page } from "playwright-core";
 import { arrive, STILL_LOADING, watchRequests } from "./arrive.ts";
 import { compareData } from "./filter.ts";
 import { openLists } from "./jobs.ts";
+import { findLostLogos } from "./lost-logos.ts";
 import type { Options, Target } from "./options.ts";
 import type { DataSnapshot } from "./page/data.ts";
 import { readAnswer, watchAnswers } from "./response.ts";
@@ -142,6 +143,8 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
         answer,
       });
       looks.push(await page.evaluate(readColors));
+      const isWidest = width === Math.max(...options.widths);
+      if (isWidest && !options.steps.length) results[results.length - 1].findings.push(...(await findLostLogos(page)));
     }
     if (!options.steps.length && !options.filter.length) {
       const jobs = await page.evaluate<Job[]>(collectJobs);

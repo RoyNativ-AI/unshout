@@ -256,6 +256,7 @@ Whenever the interface names an outside service as something to connect, choose 
 - Use the light file in light mode and the dark file in dark mode. If a logo has one file and disappears on dark, put it on a small white rounded tile, and do the same for all the logos in that list. This is the one exception to A21 and A23. If the brand offers a one-color version, that is fine too, as long as every logo in the list uses the same style.
 - All logos in a list have the same box size and the same gap to the name.
 - Logos go where the user picks or recognizes a service: integration lists, connect buttons, sign in buttons, connection status. A service mentioned inside a sentence needs no logo.
+- To check: the script reports a logo that disappears into its background, in light and in dark mode.
 - Show only services that really work with the product, and follow the brand's usage rules.
 
 ## A25. Motion feels like default iOS
@@ -335,7 +336,7 @@ A dropdown, menu or settings list is not a bare column of words. Every row start
 ## A30. A headline fits on one line
 On a phone, the main heading is one line. If it wraps, make the words fewer before making the text smaller.
 - The title of an app screen is one or two words, such as `Settings`, and small (A37).
-- A landing page may use two lines. Three only when a good headline is already there and shorter words would say less (A76).
+- A landing page may use two lines. Three only when a good headline is already there and shorter words would say less (A76). Then three large lines are better than two small ones, so the size stays in the range of A43.
 - To check: the script warns when the main heading wraps at 320 or 375.
 
 ## A31. No button is left alone on a second line
@@ -948,11 +949,11 @@ On a computer, a working tool keeps its menu open at the side. On a phone the sa
 An app is used every day, so it is quiet. A landing page has a few seconds with someone who does not know the product, so its first screen is large, clear and has a character of its own. The sizes and the empty corners of an app make it flat.
 
 - **The headline says what the product does,** in the sizes of A43. In a redesign the old headline stays when it is clear. `See what happened right before it broke` is better than `It broke. See why`, which is shorter and says less.
-- **The product is seen working on the first screen,** on a phone too: the real screen with real content, and the one moment that proves the headline is marked in it. A picture beside the headline that shows nothing of the product comes second.
+- **The product is seen working on the first screen,** on a phone too: the real screen with real content, and the one moment that proves the headline is marked in it. The demo opens where that moment is in view, with no line cut in half at its top. A picture beside the headline that shows nothing of the product comes second.
 - **The header** has the logo, a few links, and on a computer the main button at its end. On a phone the logo and the menu button stay in view.
 - **It has the feeling of the brand:** its color, a photo or a drawing of its subject. Minimal means few things, and not pale ones (A11).
 - **A large area gets a calm color:** a deep one such as dark green or navy, or a soft tint. A loud one, such as red or bright orange, stays small: the button, a mark, one band lower on the page. When the color also means something in the product, such as red for an error, it never fills the first screen.
 - **The buttons stand under the text** they belong to, on its start line, or at the end line of the picture. Never somewhere between them.
 - **On a phone, many equal things are a short list,** not a tower of large cards. Six products are six rows with a small picture, each about 100px high. Short names with a logo stay two or three in a row.
-- **Which rules count here:** A1 to A3, A5, A9 to A11, A15, A18 to A27, A30 to A32, A38, A43, A44, A47, A56, A66, A67, A70 and this one. A49 when it has prices. The rules for menus, tabs, settings, tables and chats are for apps, so there is no need to read them for a landing page.
+- **Which rules count here:** A1 to A3, A5, A6, A9 to A12, A15, A18 to A27, A30 to A32, A38, A43 to A45, A47, A56, A66, A67, A70 and this one. A49 when it has prices. The rules for menus, tabs, settings, tables and chats are for apps, so there is no need to read them for a landing page.
 - **Check:** show someone only the first screen for five seconds. They can say what the product is and what to press. The script warns about a headline or section titles that are too small, and about a header without a main button.

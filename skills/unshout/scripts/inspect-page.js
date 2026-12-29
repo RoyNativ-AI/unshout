@@ -1497,7 +1497,7 @@ var unshout = (() => {
       if (first) range.selectNodeContents(first);
       const { bottom } = range.getClientRects()[0] ?? text.getBoundingClientRect();
       const hasSecondLine = [...control.querySelectorAll("*")].some(
-        (element) => element !== text && ownText(element) && isVisible(element) && getComputedStyle(element).display !== "inline" && element.getBoundingClientRect().top >= bottom - 2
+        (element) => element !== text && ownText(element) && isVisible(element) && (getComputedStyle(element).display !== "inline" || element.previousElementSibling === text) && element.getBoundingClientRect().top >= bottom - 2
       );
       return hasSecondLine || /[?\u061f]$/.test(control.innerText.trim());
     };

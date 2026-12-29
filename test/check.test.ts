@@ -34,6 +34,12 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(findings.some(({ rule, where }) => rule === "A37" && where.includes("h1")));
   });
 
+  test("a black logo that disappears in dark mode is reported, one on a white tile is not", async () => {
+    const { findings } = await check("lost-logo.html", "--widths", "375");
+    const lost = findings.filter(({ message }) => message.includes("disappears")).map(({ where }) => where);
+    assert.deepEqual(lost, ['img "Black"']);
+  });
+
   test("question marks on every row and the hint of the browser are reported", async () => {
     const { findings } = await check("hints.html", "--widths", "1440");
     const places = findings.filter(({ rule }) => rule === "A48").map(({ where }) => where);
