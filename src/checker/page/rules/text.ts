@@ -1,6 +1,6 @@
 import type { Page } from "../../types.ts";
 import { backdropOf, blend, luminance, toRgba } from "../color.ts";
-import { isDecorative, isVisible, lineCount, ownText, wordBoxes } from "../dom.ts";
+import { isDecorative, isLanding, isVisible, lineCount, ownText, wordBoxes } from "../dom.ts";
 
 export function checkLastLines({ visible, add }: Page) {
   const MIN_WORDS = 4;
@@ -13,7 +13,8 @@ export function checkLastLines({ visible, add }: Page) {
     if (words.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
     const [previous, last] = words.slice(-2);
     if ((last.top + last.bottom) / 2 > previous.bottom) {
-      add("error", "A19", element, "The last line is a single word");
+      const isSmallest = innerWidth < 350 && !element.matches("h1, h2, h3, h4, h5, h6"); // few phones are that narrow
+      add(isSmallest ? "warning" : "error", "A19", element, "The last line is a single word");
       continue;
     }
     const isOnLastLine = ({ bottom }: DOMRect) => bottom > (last.top + last.bottom) / 2;
@@ -70,8 +71,10 @@ export function checkHeadline({ isPhone, visible, add }: Page) {
   if (!isPhone) return;
   for (const heading of visible.filter((element) => element.localName === "h1")) {
     const splitOnPurpose = [...heading.children].some((child) => child.localName === "br" || getComputedStyle(child).display === "block");
+    const isTwoSentences = /[.!?] \S.*[.!?]?$/s.test(heading.innerText.trim());
     const lines = lineCount(heading);
-    if (lines > (splitOnPurpose ? 2 : 1)) add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
+    const most = isLanding() ? 3 : splitOnPurpose || isTwoSentences ? 2 : 1;
+    if (lines > most) add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
   }
 }
 
@@ -82,17 +85,34 @@ export function checkOneLineLabels({ visible, add }: Page) {
   };
   const hasOwnText = (element: Element) =>
     [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim()));
+  // A row that can be pressed, or a question that opens its answer, holds content and not the name of an action
+  const isContent = (control: HTMLElement, text: HTMLElement) => {
+    const range = document.createRange();
+    const first = [...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+    if (first) range.selectNodeContents(first);
+    const { bottom } = range.getClientRects()[0] ?? text.getBoundingClientRect();
+    const hasSecondLine = [...control.querySelectorAll("*")].some(
+      (element) =>
+        element !== text &&
+        ownText(element) &&
+        isVisible(element) &&
+        (getComputedStyle(element).display !== "inline" || element.previousElementSibling === text) &&
+        element.getBoundingClientRect().top >= bottom - 2,
+    );
+    return hasSecondLine || /[?\u061f]$/.test(control.innerText.trim());
+  };
   const isCut = (element: Element) => getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
   for (const control of visible) {
     const isLabel =
       control.matches("button, [role='button'], [role='tab'], label") || (control.localName === "a" && looksLikeButton(control));
     if (!isLabel) continue;
     // In a card that can be pressed, only the title counts. The description may wrap.
-    const text = [control, ...control.querySelectorAll("*")].find(
+    const text = [control, ...control.querySelectorAll<HTMLElement>("*")].find(
       (element) => !element.closest("select, svg") && hasOwnText(element) && isVisible(element),
     );
     if (!text) continue;
     const lines = lineCount(text);
+    if (lines > 1 && isContent(control, text)) continue;
     if (lines > 1) add("error", "A32", control, `The text takes ${lines} lines, use fewer words or give it more room`);
     // A dropdown shows a value chosen by the user, which may be long.
     else if (!control.matches("[aria-haspopup], [role='combobox']") && (isCut(text) || isCut(control)))

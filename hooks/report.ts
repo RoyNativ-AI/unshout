@@ -45,7 +45,7 @@ function readPlan(steps: Step[], { items, advance, done, start }: Fields): Step[
 }
 
 const CHECK = /check\.mjs["']?((?:\s+(?:"[^"]*"|'[^']*'|[^\s;|&<>)]+))*)/g;
-const WITH_VALUE = ["--widths", "--shots", "--click", "--type", "--filter"];
+const WITH_VALUE = ["--widths", "--shots", "--click", "--type", "--filter", "--before"];
 
 // The pages one command opened. A page with an open menu is counted apart from the page itself.
 function namesIn(args: string) {

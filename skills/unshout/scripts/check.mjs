@@ -97,10 +97,15 @@ async function arrive(page, requests, quiet = 500) {
 var FEWER_ROWS = 2 / 3;
 var MOST_NAMES = 5;
 var count = (number, one) => `${number} ${one}${number === 1 ? "" : "s"}`;
+var wordsOf = (name) => name.toLowerCase().match(/\p{L}+|\p{N}+/gu) ?? [];
+var isSameAction = (old, now) => {
+  const same = old.filter((word) => now.includes(word)).length;
+  return same === old.length || same > old.length / 2 || now.length > 0 && now.every((word) => old.includes(word));
+};
 function compareScreens(old, now) {
   const findings2 = [];
   const add = (level, where, message) => findings2.push({ level, rule: "A70", where, message });
-  if (now.photos < old.photos / 2)
+  if (now.photos + Math.max(0, now.logos - old.logos) < old.photos / 2)
     add("error", "photos", `The old screen had ${count(old.photos, "photo")} and this one has ${now.photos || "none"}`);
   if (old.logos && !now.logos) add("error", "logos", `The old screen had ${count(old.logos, "logo")} and this one has none`);
   if (old.colors.length >= 3 && now.colors.length <= 1 || old.colors.length === 2 && !now.colors.length)
@@ -112,8 +117,8 @@ function compareScreens(old, now) {
   if (old.cards && !now.cards) add("warning", "groups", `The old screen had ${count(old.cards, "card")} and this one has none`);
   if (now.rows < old.rows * FEWER_ROWS)
     add("warning", "rows", `The first screen showed ${count(old.rows, "row")} and now it shows ${now.rows || "none"}`);
-  const known = new Set(now.known.map((name) => name.toLowerCase()));
-  const gone = old.actions.filter((name) => !known.has(name.toLowerCase()));
+  const known = now.known.map(wordsOf);
+  const gone = old.actions.filter((name) => !known.some((words) => isSameAction(wordsOf(name), words)));
   for (const name of gone.slice(0, MOST_NAMES)) add("warning", `"${name}"`, "This action was on the old screen and it is gone");
   if (gone.length > MOST_NAMES)
     add("warning", "more actions", `${gone.length - MOST_NAMES} more are gone: ${gone.slice(MOST_NAMES).join(", ").slice(0, 200)}`);
@@ -125,13 +130,15 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-async function loadChromium() {
-  const fromProject = createRequire(join(process.cwd(), "package.json"));
-  for (const name of ["playwright", "playwright-core"]) {
-    try {
-      return (await import(pathToFileURL(fromProject.resolve(name)).href)).default.chromium;
-    } catch (error) {
-      if (error.code !== "MODULE_NOT_FOUND") throw error;
+async function loadChromium(folders) {
+  for (const folder of [process.cwd(), ...folders, import.meta.dirname]) {
+    const from = createRequire(join(folder, "package.json"));
+    for (const name of ["playwright", "playwright-core"]) {
+      try {
+        return (await import(pathToFileURL(from.resolve(name)).href)).default.chromium;
+      } catch (error) {
+        if (error.code !== "MODULE_NOT_FOUND") throw error;
+      }
     }
   }
   return fail("Playwright was not found in this project. Install it with: npm install -D playwright-core");
@@ -223,6 +230,73 @@ function compareJobs(first, other, firstName) {
   });
 }
 
+// src/checker/lost-logos.ts
+function findLogos() {
+  const MAX = 80;
+  const isClipped = (image) => {
+    const box = image.getBoundingClientRect();
+    for (let parent = image.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+      if (getComputedStyle(parent).overflow === "visible") continue;
+      const { left, right, top, bottom } = parent.getBoundingClientRect();
+      if (box.left < left || box.right > right || box.top < top || box.bottom > bottom) return true;
+    }
+    return box.left < 0 || box.right > innerWidth;
+  };
+  const isShown = (image) => image.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  return [...document.images].flatMap((image) => {
+    const { left, top, width, height } = image.getBoundingClientRect();
+    const isLogo = image.complete && image.naturalWidth > 0 && width >= 12 && height >= 12 && width <= MAX && height <= MAX;
+    if (!isLogo || !isShown(image) || isClipped(image)) return [];
+    const file = image.currentSrc.startsWith("data:") ? "" : image.currentSrc.split("/").pop();
+    const name = image.alt || file || "without a name";
+    return [{ where: `img "${name}"`, x: left + scrollX, y: top + scrollY, width, height }];
+  });
+}
+async function readContrasts({ picture, places }) {
+  const image = new Image();
+  image.src = picture;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  if (!pen) throw new Error("The browser has no canvas");
+  const toLight = (value) => value <= 10 ? value / 3294 : ((value / 255 + 0.055) / 1.055) ** 2.4;
+  return places.map(({ x, y, width, height }) => {
+    canvas.width = Math.floor(width);
+    canvas.height = Math.floor(height);
+    pen.drawImage(image, -Math.ceil(x), -Math.ceil(y));
+    const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
+    let [darkest, lightest] = [1, 0];
+    for (let index = 0; index < data.length; index += 4) {
+      const light = 0.2126 * toLight(data[index]) + 0.7152 * toLight(data[index + 1]) + 0.0722 * toLight(data[index + 2]);
+      darkest = Math.min(darkest, light);
+      lightest = Math.max(lightest, light);
+    }
+    return (lightest + 0.05) / (darkest + 0.05);
+  });
+}
+var LOST = 1.6;
+async function findLostLogos(page) {
+  const places = await page.evaluate(findLogos);
+  if (!places.length) return [];
+  const picture = `data:image/png;base64,${(await page.screenshot({ fullPage: true })).toString("base64")}`;
+  const empty = await page.context().newPage();
+  try {
+    const contrasts = await empty.evaluate(readContrasts, { picture, places });
+    return places.flatMap(
+      ({ where }, index) => contrasts[index] < LOST ? [
+        {
+          level: "error",
+          rule: "A24",
+          where,
+          message: "The logo disappears into its background, use its other file or a white tile"
+        }
+      ] : []
+    );
+  } finally {
+    await empty.close();
+  }
+}
+
 // src/checker/response.ts
 var GOOD = 200;
 var watchAnswers = (page) => page.addInitScript(() => {
@@ -252,8 +326,8 @@ var readOpenList = (index) => `(() => { ${pageScript}
 return unshout.readOpenList(${index}); })()`;
 var readScreen = `(() => { ${pageScript}
 return unshout.readScreen(); })()`;
-var read = `(() => { ${pageScript}
-return unshout.readData(); })()`;
+var read = (filter) => `(() => { ${pageScript}
+return unshout.readData(${JSON.stringify(filter)}); })()`;
 var FILTER_WAIT = 1500;
 var SAME_IN_BOTH = {
   level: "error",
@@ -263,6 +337,13 @@ var SAME_IN_BOTH = {
 };
 function readColors() {
   return [...document.querySelectorAll("html, body, body *")].map((element) => getComputedStyle(element)).map(({ color, backgroundColor }) => `${color}${backgroundColor}`).join();
+}
+var PICTURE_WAIT = 3e3;
+async function loadPictures(limit) {
+  const pictures = [...document.querySelectorAll("img[loading='lazy']")];
+  for (const picture of pictures) picture.loading = "eager";
+  const all = Promise.allSettled(pictures.map((picture) => picture.decode()));
+  await Promise.race([all, new Promise((done) => setTimeout(done, limit))]);
 }
 async function open(browser2, target, width) {
   const isPhone = width <= PHONE_MAX;
@@ -278,7 +359,9 @@ async function open(browser2, target, width) {
     await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
     await page.evaluate(() => document.fonts.ready);
-    return { context, page, requests, isPhone, hasArrived: await arrive(page, requests) };
+    const hasArrived = await arrive(page, requests);
+    await page.evaluate(loadPictures, PICTURE_WAIT);
+    return { context, page, requests, isPhone, hasArrived };
   } catch (error) {
     await context.close();
     throw error;
@@ -322,10 +405,10 @@ async function checkWidth(browser2, options2, target, width) {
     }
     let unfiltered = [];
     if (options2.filter.length) {
-      const before = await page.evaluate(read);
+      const before = await page.evaluate(read(options2.filter[0]));
       for (const selector of options2.filter) await page.locator(selector).first().click({ timeout: 5e3 });
       await page.waitForTimeout(FILTER_WAIT);
-      unfiltered = compareData(before, await page.evaluate(read));
+      unfiltered = compareData(before, await page.evaluate(read(options2.filter[0])));
     }
     const answer = await readAnswer(page);
     const results = [];
@@ -344,6 +427,8 @@ async function checkWidth(browser2, options2, target, width) {
         answer
       });
       looks.push(await page.evaluate(readColors));
+      const isWidest = width === Math.max(...options2.widths);
+      if (isWidest && !options2.steps.length) results[results.length - 1].findings.push(...await findLostLogos(page));
     }
     if (!options2.steps.length && !options2.filter.length) {
       const jobs = await page.evaluate(collectJobs);
@@ -374,21 +459,22 @@ function comparePages(first, other, firstName) {
 
 // src/checker/options.ts
 import { statSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { pathToFileURL as pathToFileURL2 } from "node:url";
 import { parseArgs } from "node:util";
-var USAGE = 'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--before <old url or file.html>] [--shots <folder>] [--json]';
+var USAGE = 'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1200,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--before <old url or file.html>] [--fix] [--shots <folder>] [--json]';
 function parse() {
   try {
     return parseArgs({
       tokens: true,
       allowPositionals: true,
       options: {
-        widths: { type: "string", default: "320,375,768,1440" },
+        widths: { type: "string", default: "320,375,768,1200,1440" },
         click: { type: "string", multiple: true, default: [] },
         type: { type: "string", multiple: true, default: [] },
         filter: { type: "string", multiple: true, default: [] },
         before: { type: "string" },
+        fix: { type: "boolean", default: false },
         shots: { type: "string" },
         json: { type: "boolean", default: false }
       }
@@ -441,7 +527,8 @@ function readOptions() {
   if (before !== void 0 && (targets.length > 1 || steps.length || parsed.values.filter.length))
     fail("--before compares one new page with one old page, without other pages, --click, --type or --filter");
   const old = before === void 0 ? null : { ...readTarget(before), file: "before" };
-  return { ...parsed.values, steps, widths, targets, old };
+  const folders = [...parsed.positionals, before ?? ""].filter(isFile).map((path) => dirname(resolve(path)));
+  return { ...parsed.values, steps, widths, targets, old, folders };
 }
 
 // src/checker/pool.ts
@@ -549,6 +636,8 @@ function merge(results) {
       const key = `${page}|${finding.rule}|${finding.where}`;
       const entry = merged.get(key) ?? { page, ...finding, widths: [], schemes: [] };
       merged.set(key, entry);
+      if (finding.level === "error") entry.level = "error";
+      if (finding.message !== entry.message && !entry.message.includes(" (at ")) entry.message += ` (at ${entry.widths[0]})`;
       if (!entry.widths.includes(width)) entry.widths.push(width);
       if (!entry.schemes.includes(scheme)) entry.schemes.push(scheme);
     }
@@ -571,10 +660,26 @@ ${page}`);
   }
 }
 
+// src/checker/taste.ts
+var TASTE = "A7 A9 A10 A11 A13 A21 A23 A28 A29 A30 A56 A71 A72 A73 A74 A75 A76 C21 C33 C34".split(" ");
+var ASK = "A26 A27".split(" ");
+function splitTaste(findings2) {
+  const isTaste = ({ rule, message }) => TASTE.includes(rule) || ASK.includes(rule) || rule === "A43" && message.includes("text sizes on one page");
+  return { problems: findings2.filter((finding) => !isTaste(finding)), choices: findings2.filter(isTaste) };
+}
+function printChoices(choices2) {
+  if (!choices2.length) return;
+  console.log("\nNot changed in Fix mode. Offer them to the owner, or ask:");
+  for (const [rule, all] of Map.groupBy(choices2, (finding) => finding.rule))
+    console.log(`        ${rule.padEnd(4)} ${all[0].message}${all.length > 1 ? `, and ${all.length - 1} more` : ""}`);
+}
+
 // src/checker/cli.ts
 var OLD_LOADING = "The old screen was still loading, so the comparison is not complete";
 var options = readOptions();
-var browser = await launch(await loadChromium()).catch((error) => fail(`Could not start the browser: ${messageOf(error)}`));
+var browser = await launch(await loadChromium(options.folders)).catch(
+  (error) => fail(`Could not start the browser: ${messageOf(error)}`)
+);
 var findings;
 try {
   const pages = [];
@@ -617,11 +722,15 @@ try {
   fail(`Could not check the page: ${messageOf(error)}`);
 }
 await browser.close();
+var { problems, choices } = options.fix ? splitTaste(findings) : { problems: findings, choices: [] };
+findings = problems;
 var errors = findings.filter((finding) => finding.level === "error").length;
 if (options.json) {
-  console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings }, null, 2));
+  console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings, choices }, null, 2));
 } else {
   print(findings);
+  printChoices(choices);
+  if (!options.steps.length) console.log("Menus, panels and popups were closed. Check each one with --click.");
   if (options.targets.length === 1 && !options.steps.length)
     console.log("One page was checked. Give all pages in one command, to find parts that were built twice.");
   console.log(`${errors} errors, ${findings.length - errors} warnings`);

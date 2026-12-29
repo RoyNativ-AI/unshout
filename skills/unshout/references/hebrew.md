@@ -1,6 +1,6 @@
 # Hebrew
 
-Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: the interface is not mirrored, see A10 in [core.md](core.md).
+Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: the interface of an app is not mirrored, and only a public site that is all in Hebrew starts on the right, see A10 in [core.md](core.md).
 
 ## Type
 - The font is Rubik unless the brand has its own Hebrew font.

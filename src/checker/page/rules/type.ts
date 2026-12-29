@@ -1,5 +1,5 @@
 import type { Page } from "../../types.ts";
-import { describe, isDecorative, lineCount, ownText } from "../dom.ts";
+import { describe, isDecorative, isLanding, lineCount, ownText } from "../dom.ts";
 
 const HEADINGS = "h1, h2, h3, h4, h5, h6";
 const LARGE = 24;
@@ -7,7 +7,9 @@ const LARGE = 24;
 const sizeOf = (element: Element) => parseFloat(getComputedStyle(element).fontSize);
 const levelOf = (heading: Element) => Number(heading.localName[1]);
 const textIn = (visible: HTMLElement[]) =>
-  visible.filter((element) => ownText(element) && !isDecorative(element) && !element.closest("svg, pre, code, kbd, samp"));
+  visible.filter(
+    (element) => ownText(element) && sizeOf(element) > 0 && !isDecorative(element) && !element.closest("svg, pre, code, kbd, samp"),
+  );
 
 export function checkFontFamilies({ visible, add }: Page) {
   const MAX_FAMILIES = 2;
@@ -25,9 +27,10 @@ export function checkFontFamilies({ visible, add }: Page) {
 
 export function checkTextSizes({ visible, add }: Page) {
   const MIN_SIZE = 12;
-  const MAX_SIZES = 6;
+  const MAX_SIZES = isLanding() ? 8 : 6;
   const sizes = new Set<number>();
-  for (const element of textIn(visible)) {
+  const popup = visible.findLast((element) => element.matches("dialog:modal, [aria-modal='true']"));
+  for (const element of textIn(visible).filter((item) => !popup || popup.contains(item))) {
     const size = sizeOf(element);
     sizes.add(Math.round(size));
     if (size < MIN_SIZE) add("error", "A43", element, `Text of ${Number(size.toFixed(1))}px is too small, use at least ${MIN_SIZE}px`);
@@ -102,4 +105,17 @@ export function checkHeadingSpace({ visible, add }: Page) {
       );
     }
   }
+}
+
+// A landing page speaks to people who do not know the product, so it is larger and bolder than an app
+export function checkLandingScale({ isPhone, visible, add }: Page) {
+  const LEAST = isPhone ? { headline: 32, section: 24 } : { headline: 52, section: 32 };
+  if (!isLanding() || (!isPhone && innerWidth < 1200)) return;
+  const headline = visible.find((element) => element.localName === "h1");
+  const sections = visible.filter((element) => element.localName === "h2" && !element.closest("dialog, article, li"));
+  if (headline && sizeOf(headline) < LEAST.headline)
+    add("warning", "A76", headline, `The headline of a landing page is ${sizeOf(headline)}px, use at least ${LEAST.headline}`);
+  const largest = Math.max(...sections.map(sizeOf));
+  if (sections.length && largest < LEAST.section)
+    add("warning", "A76", sections[0], `The titles of the sections are ${largest}px, use at least ${LEAST.section}`);
 }

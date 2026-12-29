@@ -34,6 +34,12 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(findings.some(({ rule, where }) => rule === "A37" && where.includes("h1")));
   });
 
+  test("a black logo that disappears in dark mode is reported, one on a white tile is not", async () => {
+    const { findings } = await check("lost-logo.html", "--widths", "375");
+    const lost = findings.filter(({ message }) => message.includes("disappears")).map(({ where }) => where);
+    assert.deepEqual(lost, ['img "Black"']);
+  });
+
   test("question marks on every row and the hint of the browser are reported", async () => {
     const { findings } = await check("hints.html", "--widths", "1440");
     const places = findings.filter(({ rule }) => rule === "A48").map(({ where }) => where);
@@ -44,6 +50,40 @@ describe("check.mjs", { concurrency: 3 }, () => {
     );
     const long = findings.filter(({ message }) => message.includes("A feature takes"));
     assert.equal(long.length, 1, "only the feature with two lines is reported");
+  });
+
+  test("a landing page is larger than an app, and its real logos, numbers and rows are not mistakes", async () => {
+    const { findings } = await check("landing.html", "--widths", "375,1440");
+    const places = (rule: string) => findings.filter((finding) => finding.rule === rule).map(({ where }) => where);
+    assert.equal(places("A76").length, 3, "the headline, the section titles and the header without a button");
+    assert.deepEqual(places("A11"), ["div#melt"], "two colors with a clean edge are not a gradient");
+    assert.equal(places("A21").length, 1, "one color is one finding, and the tile of a company is none");
+    assert.match(findings.find(({ rule }) => rule === "A21")?.message ?? "", /1 more places/);
+    assert.deepEqual(places("A24"), [], "the logo stands beside the name");
+    assert.deepEqual(places("A38"), [], "the text of a numbered list follows its number");
+    assert.ok(!places("A32").includes("button#faq"), "a question may take two lines");
+    assert.ok(!places("A5").some((where) => where.includes("row")), "a row is not compared with its X");
+  });
+
+  test("a site that is only in Hebrew starts on the right, and a button that is cut is reported", async () => {
+    const [right, left] = await Promise.all(
+      ["hebrew-site.html", "hebrew-site-left.html"].map((name) => check(name, "--widths", "320,1440")),
+    );
+    const logo = ({ findings }: typeof right) => findings.filter(({ rule }) => rule === "A10").length;
+    assert.deepEqual([logo(right), logo(left)], [0, 1]);
+    assert.ok(right.findings.some(({ rule, where }) => rule === "A2" && where.includes("cut")));
+  });
+
+  test("a menu under its dark layer is reported", async () => {
+    const { findings } = await check("covered.html", "--widths", "375", "--click", "#open");
+    assert.ok(findings.some(({ rule, message }) => rule === "A67" && message.includes("div#shade")));
+  });
+
+  test("in fix mode the taste of the owner is a choice and not a mistake", async () => {
+    const { stdout } = await run(fixture("landing.html"), "--fix", "--json", "--widths", "1440");
+    const { findings, choices } = JSON.parse(stdout) as { findings: Finding[]; choices: Finding[] };
+    const rules = (list: Finding[]) => new Set(list.map(({ rule }) => rule));
+    assert.ok(["A11", "A21", "A76"].every((rule) => rules(choices).has(rule) && !rules(findings).has(rule)));
   });
 
   test("a typed table name, a tower of boxes and a repeated title are reported", async () => {

@@ -1,7 +1,7 @@
 // Writes the design rules into the project itself, so every new screen follows them in every later session.
 // node remember.mjs <project folder>            adds or updates the note
 // node remember.mjs <project folder> --remove   takes it out again, and leaves DESIGN.md
-import { access, readFile, stat, writeFile } from "node:fs/promises";
+import { access, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 const START = "<!-- unshout:start -->";
@@ -89,8 +89,11 @@ async function main() {
   if (!isRemoving && !(await exists(design))) changes.push({ path: design, before: "", after: DESIGN });
 
   for (const { path, before, after } of changes) {
-    if (before === after) console.log(`Already up to date: ${path}`);
-    else {
+    if (before === after || (!before && isRemoving)) console.log(`Already up to date: ${path}`);
+    else if (!after.trim()) {
+      await rm(path); // it held only this note
+      console.log(`Removed: ${path}`);
+    } else {
       await writeFile(path, after);
       console.log(`${before ? "Updated" : "Created"}: ${path}`);
     }

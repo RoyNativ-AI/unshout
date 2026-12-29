@@ -1,15 +1,36 @@
 import type { Page } from "../../types.ts";
+import { toRgba } from "../color.ts";
+import { isLanding, isVisible } from "../dom.ts";
+
+// A public site that exists in Hebrew alone. A product in several languages keeps its places (A10).
+function isHebrewSite() {
+  if (!isLanding() || document.querySelector("link[hreflang], a[hreflang], [data-language], select[name*='lang' i]")) return false;
+  const letters = document.body.innerText.match(/\p{L}/gu) ?? [];
+  return letters.filter((letter) => /\p{Script=Hebrew}/u.test(letter)).length > letters.length * 0.7;
+}
+
+// On a computer the main action of a landing page is always in reach, at the end of its header
+export function checkHeaderAction({ isPhone, add }: Page) {
+  if (isPhone || innerWidth < 1200 || !isLanding()) return;
+  const header = document.querySelector("header");
+  if (!header || !isVisible(header)) return;
+  const isFilled = (element: Element) => isVisible(element) && toRgba(getComputedStyle(element).backgroundColor)[3] > 0.5;
+  if (![...header.querySelectorAll("a, button")].some(isFilled))
+    add("warning", "A76", header, "The header has no main button, so its end is empty and the action is far away");
+}
 
 export function checkLogo({ visible, add }: Page) {
-  if (document.documentElement.dir === "rtl" || document.body.dir === "rtl") {
+  const isRight = (element: Element) => element.getBoundingClientRect().left > innerWidth / 2;
+  const isHebrew = isHebrewSite();
+  if (!isHebrew && (document.documentElement.dir === "rtl" || document.body.dir === "rtl")) {
     add("error", "A10", document.body, "The whole page is set to right-to-left. Set the direction on text blocks only");
   }
   const logo = visible.find((element) =>
     element.matches("header [class*='logo' i], header img[alt*='logo' i], nav [class*='logo' i], [data-logo], header a[href='/']"),
   );
   if (!logo) return;
-  const box = logo.getBoundingClientRect();
-  if (box.left > innerWidth / 2) add("error", "A10", logo, "The logo sits on the right side of the header");
+  if (isHebrew && !isRight(logo)) add("warning", "A10", logo, "This site is only in Hebrew, so its logo and menu start on the right");
+  if (!isHebrew && isRight(logo)) add("error", "A10", logo, "The logo sits on the right side of the header");
 }
 
 export function checkLinkPreview({ add }: Page) {
@@ -18,7 +39,11 @@ export function checkLinkPreview({ add }: Page) {
     document.querySelector<HTMLMetaElement>(`meta[property="${name}"], meta[name="${name}"]`)?.content.trim();
   if (/noindex/i.test(content("robots") ?? "")) return;
   const missing = ["description", "og:title", "og:description", "og:url", "og:image"].filter((name) => !content(name));
-  if (missing.length) add("error", "A26", root, `A shared link has no full preview, missing: ${missing.join(", ")}`);
+  // The address and the cover are known only when the site has an address
+  const isDraft = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  const isOnlyAddress = missing.every((name) => name === "og:url" || name === "og:image");
+  if (missing.length)
+    add(isDraft && isOnlyAddress ? "warning" : "error", "A26", root, `A shared link has no full preview, missing: ${missing.join(", ")}`);
   const image = content("og:image");
   if (image && !/^https?:\/\//i.test(image)) add("error", "A26", root, "og:image must be a full address starting with https://");
 }

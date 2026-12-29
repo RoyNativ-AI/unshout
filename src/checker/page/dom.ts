@@ -30,6 +30,7 @@ export const lineCount = (element: Element) => {
   const boxes: DOMRect[] = [];
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
+    if (walker.currentNode.parentElement?.closest("select")) continue; // the words of its open list
     const range = document.createRange();
     range.selectNodeContents(walker.currentNode);
     boxes.push(...[...range.getClientRects()].filter(({ width }) => width > 0));
@@ -56,6 +57,17 @@ export const wordBoxes = (element: Element) => {
     }
   }
   return boxes.filter(({ width }) => width > 0);
+};
+
+// A page that presents a product to people who do not know it yet: a large headline, sections under it and a footer
+export const isLanding = () => {
+  const headline = document.querySelector("h1");
+  return (
+    headline !== null &&
+    parseFloat(getComputedStyle(headline).fontSize) >= 28 &&
+    [...document.querySelectorAll("h2")].filter(isVisible).length >= 3 &&
+    document.querySelector("body > footer, body > * > footer") !== null
+  );
 };
 
 export const POPUP = "dialog[open], [role='dialog'], [role='alertdialog']";

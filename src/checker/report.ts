@@ -12,6 +12,8 @@ export function merge(results: PageFindings[]): MergedFinding[] {
       const key = `${page}|${finding.rule}|${finding.where}`;
       const entry = merged.get(key) ?? { page, ...finding, widths: [], schemes: [] };
       merged.set(key, entry);
+      if (finding.level === "error") entry.level = "error";
+      if (finding.message !== entry.message && !entry.message.includes(" (at ")) entry.message += ` (at ${entry.widths[0]})`;
       if (!entry.widths.includes(width)) entry.widths.push(width);
       if (!entry.schemes.includes(scheme)) entry.schemes.push(scheme);
     }

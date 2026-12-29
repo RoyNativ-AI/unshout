@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Landing page</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;font:16px/1.5 system-ui;color:light-dark(#111,#eee);background:light-dark(#fff,#111)}
+header,section,footer{padding:20px;max-width:1100px;margin:auto}header{display:flex;justify-content:space-between}
+a{color:inherit}h1{font-size:40px;line-height:1.1;margin:0}h2{font-size:22px;margin:0}
+#band{background:linear-gradient(#ddd 0 50%, #999 50%)}#melt{background:linear-gradient(#ddd, #999)}
+.neon{color:#d4f26b}.tile{display:block;width:36px;height:24px;background:#ffcc00}.tile img{width:20px;height:20px}
+.steps{counter-reset:n;list-style:none;padding:0}.steps li{counter-increment:n;padding-left:26px;position:relative}.steps li::before{content:counter(n);position:absolute;left:0}
+.panel{background:light-dark(#f2f2f2,#222);height:80px}
+</style></head><body>
+<header><a class="logo" href="/">Shop</a><nav><a href="#a">Plans</a></nav></header>
+<section><h1>Coffee from high farms</h1></section>
+<section><h2>First</h2><div id="band">Two areas</div><div id="melt">One melts</div><p class="neon">Bright</p><p class="neon">Bright too</p>
+<span class="tile" id="tile"><img alt="Carrier" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23c0392b'/%3E%3C/svg%3E"></span></section>
+<section><h2>Second</h2><div class="panel"></div><ol class="steps" id="steps"><li><p>Choose a bag</p></li><li><p>Drink it</p></li></ol>
+<div id="service"><img width="24" height="24" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23c0392b'/%3E%3C/svg%3E"><p><b>Slack</b></p></div>
+<button id="faq" aria-expanded="false" style="width:200px;text-align:left">How often will I get a new box of coffee?</button></section>
+<section><h2>Third</h2><div id="alerts" style="display:flex;width:240px"><button id="row" style="min-width:0">The van has stopped on the long road to the shop</button><button aria-label="Close" id="x"><svg width="16" height="16"></svg></button></div></section>
+<footer>Shop</footer></body></html>

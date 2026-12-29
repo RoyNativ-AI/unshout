@@ -1,11 +1,11 @@
 import { statSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { fail, messageOf } from "../shared/errors.ts";
 
 const USAGE =
-  'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--before <old url or file.html>] [--shots <folder>] [--json]';
+  'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1200,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--before <old url or file.html>] [--fix] [--shots <folder>] [--json]';
 
 export type Target = { name: string; url: string; file: string }; // file is the start of the names of its screenshots
 export type Options = ReturnType<typeof readOptions>;
@@ -16,11 +16,12 @@ function parse() {
       tokens: true,
       allowPositionals: true,
       options: {
-        widths: { type: "string", default: "320,375,768,1440" },
+        widths: { type: "string", default: "320,375,768,1200,1440" },
         click: { type: "string", multiple: true, default: [] },
         type: { type: "string", multiple: true, default: [] },
         filter: { type: "string", multiple: true, default: [] },
         before: { type: "string" },
+        fix: { type: "boolean", default: false },
         shots: { type: "string" },
         json: { type: "boolean", default: false },
       },
@@ -85,5 +86,6 @@ export function readOptions() {
   if (before !== undefined && (targets.length > 1 || steps.length || parsed.values.filter.length))
     fail("--before compares one new page with one old page, without other pages, --click, --type or --filter");
   const old: Target | null = before === undefined ? null : { ...readTarget(before), file: "before" };
-  return { ...parsed.values, steps, widths, targets, old };
+  const folders = [...parsed.positionals, before ?? ""].filter(isFile).map((path) => dirname(resolve(path)));
+  return { ...parsed.values, steps, widths, targets, old, folders };
 }

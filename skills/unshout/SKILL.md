@@ -14,7 +14,7 @@ Parts of this skill are adapted from [unslop](https://github.com/heydamir/unslop
 
 | File | When |
 | --- | --- |
-| [references/core.md](references/core.md) | Always. These rules win over all others |
+| [references/core.md](references/core.md) | Always. These rules win over all others. It is long, so read it in parts of about 250 lines. For a landing page start with A76, which names the rules that count there |
 | [references/ai-tells.md](references/ai-tells.md) | Always |
 | [references/basics.md](references/basics.md) | Always |
 | [references/screens.md](references/screens.md) | App screens, menus, settings, chat and phone layouts |
@@ -39,13 +39,19 @@ Decide this before touching anything, and say in one line which one you chose.
 
 In **Fix** mode the product must still be recognized at a glance:
 - Keep its font, brand colors, corner radius, icons, logo, texts, page order and components.
-- Rules about taste, such as the accent, the glass, the font and the large corners, do not apply. Rules about quality do.
-- When a taste rule would really help, name it at the end as a suggestion. Do not apply it.
-- Checker findings about taste, such as gradients, may stay. Say which ones stayed and why.
-- Make the smallest edit that solves each problem.
+- Make the smallest edit that solves each problem, and run the checker with `--fix`, which puts the owner's choices in a list of their own.
+
+| | Rules | What to do |
+|---|---|---|
+| **Quality** | All the others: text that is cut, wraps or cannot be read, uneven parts, small press areas, missing states, the phone. Dropdowns with the look of the browser too (A1) | Fix it |
+| **Taste** | A7, A9, A10 (the side of the logo), A11, A13 (the side of the X), A21, A23, A28 to A30, the number of sizes in A43, the ribbon in A49, A56, A71 to A76, C21, C33, C34 | Leave it. Name at most three that would really help, as suggestions |
+| **Ask first** | Dark mode (A27), the address and cover of a shared link (A26), a new address or Back behavior (A68), anything added or removed | Ask in one list at the end |
+
+- **The words stay.** Where a rule says to use fewer words (A5, A19, A30, A32), solve it with width, stacking and `text-wrap`. Offer other words only as a suggestion.
 
 In **Redesign** mode the old screen is the target to beat, not a blank page:
 - **Take from the product first.** Before editing, write its colors, sizes, corners, shared parts and the meaning of each color into `DESIGN.md`. Reuse them. A new look changes them in one place, and never throws away what they say.
+- **A landing page keeps its strength:** the headline, its size, the color and the main button in the header are part of what works (A76).
 - **Keep the structure:** the places in the menu, what each row shows and the order of the parts, unless the user asks to change them.
 - **Improve before removing.** Order, spacing, type and contrast come first. Remove last, and only what nobody would miss.
 - **Let the user choose from pictures.** Show the old screen beside one new version of the same real screen, or two when the direction is open.
@@ -76,7 +82,7 @@ With the plugin installed, a panel beside the chat shows this list, the results 
 
 1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, with what was rejected before, and do not propose that again. Find the components it already has on every page, not only on this one. A new component is the last resort (A45). Then write a short list: each control that this screen needs, and the file that already has it. "None" is an answer only after a search by the words on the screen, such as "All repos", and a look at the other screens.
 2. **List.** Write the problems, one line each with its place. For a redesign, also write five things that already work. If the screen is already good, say so and suggest at most three small changes.
-3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead. In Redesign mode always wait, also when they said to go ahead. Show one real screen, before and after, and not only words. Other screens start only after a yes.
+3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead. In Redesign mode always wait, also when they said to go ahead. Show one real screen, before and after, and not only words. Other screens start only after a yes. When nobody can answer, such as in an automatic run, write the question in the report, finish this one screen and stop.
 4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. Photos, logos, status colors and badges with a real state have a job (A70). In Redesign mode this step comes after step 5. In Fix mode, list these and ask first.
 5. **Build in this order.** Spacing, color, components, copy, type, layout, states, motion. Finish one across the whole screen before the next.
 6. **Line up the neighbors.** A part that was moved or resized takes the parts around it to the same line, at every width (A66).
@@ -124,14 +130,15 @@ It saves the real SVG files, with a light and a dark one when they exist. Read i
 node <skill folder>/scripts/check.mjs <url or file.html> --shots <folder>
 ```
 
-It needs `playwright-core` or `playwright` in the project, and Chrome. Ask before installing anything.
+It needs `playwright-core` or `playwright` in the project, beside the page or beside this skill, and Chrome. Ask before installing anything.
 
-- It opens the page at 320, 375, 768 and 1440 wide, each in light and dark mode. Change that with `--widths 375,1440`.
+- It opens the page at 320, 375, 768, 1200 and 1440 wide, each in light and dark mode. Change that with `--widths 375,1440`.
 - Give it several pages of one product, and it also reports parts that look different between them: `check.mjs <url>/dashboard <url>/reports`. The first page is the one the others are compared with.
 - `--click "<css selector>"` opens a menu or dialog before checking. `--type "<css selector> => <text>"` fills a field and leaves it, to see its error. Repeat and mix both, they run in order. Run once per open state.
 - `--filter "<css selector>"` presses a filter, and reports the numbers and charts that did not change (A46). Repeat it when a menu opens first.
-- `--before <old url or file.html>` compares a redesign with the screen it replaces, one page at a time, and reports photos, logos, status colors, cards, actions and rows that disappeared (A70). Keep a copy of the old screen before starting. With `--shots` both are saved. These are signs and not proof: when something was removed on purpose, say why in the report.
+- `--before <old url or file.html>` compares a redesign with the screen it replaces, one page at a time, and reports photos, logos, status colors, cards, actions and rows that disappeared (A70). Keep a copy of the old screen before starting. Other words for the same action may still be reported, so read the names. With `--shots` both are saved. These are signs and not proof: when something was removed on purpose, say why in the report.
 - `LOAD` means that the page still waited for its data after 10 seconds. That result is not complete, so fix the cause or run it again, and never report it as clean.
+- `--fix` is for Fix mode: findings about taste, and those that need the owner, are listed apart and are not errors.
 - `--json` prints the findings as data.
 - It exits with 1 when there are errors. Warnings need a judgment: fix them or say why they stay.
 

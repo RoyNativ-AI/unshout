@@ -1,4 +1,4 @@
-import { describe, isDecorative, isVisible, ownText } from "./dom.ts";
+import { describe, isDecorative, isLanding, isVisible, ownText } from "./dom.ts";
 
 const NOT_DATA = "nav, footer, dialog:not([open]), [popover], [role='menu'], [role='listbox'], pre, code, svg *";
 const MIN_CHART = 100;
@@ -26,9 +26,11 @@ function shownValue(element: Element): string | null {
 // Every number and chart by its place in the page, so it is found again even when the page was drawn anew
 export type DataSnapshot = Record<string, { where: string; value: string; isChart: boolean }>;
 
-export function readData(): DataSnapshot {
+// The switch of a landing page, such as month and year, belongs to its own section and not to the whole page
+export function readData(filter?: string): DataSnapshot {
+  const section = filter && isLanding() ? document.querySelector(filter)?.closest("section") : null;
   const data: DataSnapshot = {};
-  for (const element of document.body.querySelectorAll("*")) {
+  for (const element of (section ?? document.body).querySelectorAll("*")) {
     if (element.matches(NOT_DATA) || element.closest(NOT_DATA) || !isVisible(element)) continue;
     const isChart = element.matches("svg, canvas");
     if (isDecorative(element) && !isChart) continue;

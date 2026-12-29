@@ -5,6 +5,7 @@ import type { Browser, Page } from "playwright-core";
 import { arrive, STILL_LOADING, watchRequests } from "./arrive.ts";
 import { compareData } from "./filter.ts";
 import { openLists } from "./jobs.ts";
+import { findLostLogos } from "./lost-logos.ts";
 import type { Options, Target } from "./options.ts";
 import type { DataSnapshot } from "./page/data.ts";
 import { readAnswer, watchAnswers } from "./response.ts";
@@ -26,7 +27,7 @@ const collectJobs = `(() => { ${pageScript}\nreturn unshout.collectJobs(); })()`
 const readOpenList = (index: number) => `(() => { ${pageScript}\nreturn unshout.readOpenList(${index}); })()`;
 
 const readScreen = `(() => { ${pageScript}\nreturn unshout.readScreen(); })()`;
-const read = `(() => { ${pageScript}\nreturn unshout.readData(); })()`;
+const read = (filter: string) => `(() => { ${pageScript}\nreturn unshout.readData(${JSON.stringify(filter)}); })()`;
 const FILTER_WAIT = 1_500; // numbers may count, and data may load
 
 const SAME_IN_BOTH: Finding = {
@@ -44,6 +45,16 @@ function readColors() {
     .join();
 }
 
+const PICTURE_WAIT = 3_000;
+
+// Runs in the page. Pictures that wait for a scroll would be empty in the screenshot of the whole page.
+async function loadPictures(limit: number) {
+  const pictures = [...document.querySelectorAll<HTMLImageElement>("img[loading='lazy']")];
+  for (const picture of pictures) picture.loading = "eager";
+  const all = Promise.allSettled(pictures.map((picture) => picture.decode()));
+  await Promise.race([all, new Promise((done) => setTimeout(done, limit))]);
+}
+
 // Opens a page in its own window, and waits for its data
 async function open(browser: Browser, target: Target, width: number) {
   const isPhone = width <= PHONE_MAX;
@@ -59,7 +70,9 @@ async function open(browser: Browser, target: Target, width: number) {
     await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
-    return { context, page, requests, isPhone, hasArrived: await arrive(page, requests) };
+    const hasArrived = await arrive(page, requests);
+    await page.evaluate(loadPictures, PICTURE_WAIT);
+    return { context, page, requests, isPhone, hasArrived };
   } catch (error) {
     await context.close();
     throw error;
@@ -108,10 +121,10 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
     }
     let unfiltered: Finding[] = [];
     if (options.filter.length) {
-      const before = await page.evaluate<DataSnapshot>(read);
+      const before = await page.evaluate<DataSnapshot>(read(options.filter[0]));
       for (const selector of options.filter) await page.locator(selector).first().click({ timeout: 5_000 });
       await page.waitForTimeout(FILTER_WAIT);
-      unfiltered = compareData(before, await page.evaluate<DataSnapshot>(read));
+      unfiltered = compareData(before, await page.evaluate<DataSnapshot>(read(options.filter[0])));
     }
     const answer = await readAnswer(page);
     const results: Result[] = [];
@@ -130,6 +143,8 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
         answer,
       });
       looks.push(await page.evaluate(readColors));
+      const isWidest = width === Math.max(...options.widths);
+      if (isWidest && !options.steps.length) results[results.length - 1].findings.push(...(await findLostLogos(page)));
     }
     if (!options.steps.length && !options.filter.length) {
       const jobs = await page.evaluate<Job[]>(collectJobs);

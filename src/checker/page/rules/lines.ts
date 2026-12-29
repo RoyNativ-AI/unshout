@@ -11,7 +11,12 @@ const mostCommon = (values: number[]) => {
 // The wide parts of a page, and the round buttons at its top, begin and end on the same two lines
 export function checkPageLines({ visible, add }: Page) {
   if (visible.some((element) => element.matches("[role='log']"))) return; // a chat has its own lines, see chat.ts
-  const isLoose = (element: Element) => Boolean(element.closest("dialog, [popover], [role='dialog'], [aria-hidden='true']"));
+  const isLoose = (element: Element) => {
+    if (element.closest("dialog, [popover], [role='dialog'], [aria-hidden='true']")) return true;
+    for (let node = element.parentElement; node && node !== document.body; node = node.parentElement)
+      if (/auto|scroll/.test(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth + 1) return true; // it slides sideways
+    return false;
+  };
   const wide = visible.filter((element) => {
     const { left, right, width } = element.getBoundingClientRect();
     return width >= innerWidth * WIDE && left > 4 && right < document.documentElement.clientWidth - 4 && !isLoose(element);
