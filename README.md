@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 65 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 66 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -11,6 +11,21 @@ A skill for your coding agent. It brings 65 rules, ready parts, and a checker th
 ```
 
 Then ask as usual: "design a settings page", "clean up this screen". The skill turns on by itself.
+
+## Animations that explain the product
+
+![A request to clean up a screen is typed. Four problems are marked on a small phone and listed beside it. Each one is fixed, and its line changes to the result.](docs/product.gif)
+
+The skill also teaches the agent to explain a product with a small moving illustration of its interface, instead of stock art. Each one starts from an idea that belongs only to that product. This one shows what the skill itself does, and its source is in [motion.html](examples/motion.html).
+
+## Small fixes that people feel
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/small-fixes-dark.png">
+<img src="docs/small-fixes-light.png" alt="Four problems in one chat, before and after. Buttons stretched into ovals become round. A box that looks like a capsule gets calm corners. A send button that was pushed out of a narrow phone is back inside. Buttons, text and box that started on three lines now stand on the same two.">
+</picture>
+
+These are real pictures of our own chat, taken before and after one round of corrections. Nothing here is a big redesign, and each one is the kind of thing that makes an app feel unfinished. Every correction became a rule, so the next screen starts without it.
 
 ## Who it is for
 
@@ -101,12 +116,6 @@ After a redesign, the skill leaves a `DESIGN.md` and a short note in your projec
 ## Light and dark, always both
 
 ![Three phone screens made with the skill: an account page in light mode, a full sidebar, and the account page in dark mode.](docs/cover.png)
-
-## Animations that explain the product
-
-![A request to clean up a screen is typed. Four problems are marked on a small phone and listed beside it. Each one is fixed, and its line changes to the result.](docs/product.gif)
-
-The skill also teaches the agent to explain a product with a small moving illustration of its interface, instead of stock art. Each one starts from an idea that belongs only to that product. This one shows what the skill itself does, and its source is in [motion.html](examples/motion.html).
 
 ## Some of the rules
 

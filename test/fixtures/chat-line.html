@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A button off the edge of the message box, a talk off the line of its words, and a send button that is pushed out">
+<title>Chat</title>
+<style>:root { color-scheme: light dark } body { font: 16px/1.5 Georgia, serif; margin: 0 } #narrow { padding: 0 40px; max-width: 640px; margin: auto } #wide { padding: 0 20px } #box { margin: 0 4px } textarea { display: block; box-sizing: border-box; width: 100%; padding: 0 12px; border: 0 } #send { display: block; margin-left: 340px; width: 60px } p { margin: 0 }</style>
+</head>
+<body>
+<button id="off" type="button" aria-label="Menu" style="position:fixed;left:12px;top:0;width:44px;height:44px">M</button>
+<button id="on" type="button" aria-label="New chat" style="position:fixed;left:327px;top:0;width:44px;height:44px">N</button>
+<div id="wide" role="log" aria-label="Wide"><p>Three days are enough.</p></div>
+<form id="box"><textarea aria-label="Message"></textarea><button id="send" type="submit">Send</button></form>
+</body>
+</html>

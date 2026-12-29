@@ -11,19 +11,23 @@ function inline(text: string, sources: ChatSource[]) {
   for (const match of text.matchAll(INLINE)) {
     const [whole, bold, code, label, address, number] = match;
     const before = text.slice(last, match.index);
-    nodes.push(number ? before.replace(/ $/, "\u00a0") : before); // a source number never starts a line alone
+    const word = number ? (before.match(/\S+\s*$/)?.[0] ?? "") : "";
+    nodes.push(before.slice(0, before.length - word.length));
     last = match.index + whole.length;
     if (bold) nodes.push(make("strong", {}, bold));
     else if (code) nodes.push(make("code", {}, code));
     else if (address) nodes.push(link(address, label));
     else {
       const source = sources[Number(number) - 1];
-      if (!source) continue; // it comes a moment later, and then the text is drawn again
+      if (!source) {
+        nodes.push(word);
+        continue; // it comes a moment later, and then the text is drawn again
+      }
       const cite = link(source.url, number);
       cite.className = "chat-cite";
       cite.dataset.tip = source.title;
       cite.setAttribute("aria-label", fill(words.sourceName, { count: number, name: source.title }));
-      nodes.push(cite);
+      nodes.push(make("span", { className: "chat-keep" }, word, cite)); // a number never stands alone on a line
     }
   }
   nodes.push(text.slice(last));

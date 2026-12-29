@@ -78,26 +78,46 @@ export function createComposer({ placeholder = words.placeholder, modes = [], ac
     update();
   };
 
-  if (accept !== undefined)
-    row.append(
-      ...plusButton(element, accept, (added) => {
-        files = [...files, ...added];
-        drawFiles();
-      }),
-    );
   const toggles = modes.map(({ name, label, icon: kind }) => {
     const toggle = make(
       "button",
       { className: "chat-mode", type: "button", "aria-pressed": "false", value: name },
       chatIcon(kind, 18),
       make("span", {}, label),
+      icon("close", 14),
     );
     toggle.addEventListener("click", () => {
-      toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+      setMode(toggle, toggle.getAttribute("aria-pressed") !== "true");
       haptic("tick");
     });
     return toggle;
   });
+  // On a phone the same modes are rows in the menu of the plus
+  const choices = modes.map(({ label, icon: kind }, index) => {
+    const choice = make(
+      "button",
+      { type: "button", role: "menuitemcheckbox", "aria-checked": "false" },
+      make("span", { className: "add-icon" }, chatIcon(kind, 24)),
+      make("span", {}, label),
+      icon("check", 18),
+    );
+    choice.addEventListener("click", () => {
+      toggles[index].click();
+      choice.closest<HTMLElement>("[popover]")?.hidePopover();
+    });
+    return choice;
+  });
+  function setMode(toggle: HTMLElement, isOn: boolean) {
+    toggle.setAttribute("aria-pressed", String(isOn));
+    choices[toggles.indexOf(toggle as HTMLButtonElement)].setAttribute("aria-checked", String(isOn));
+  }
+  if (accept !== undefined || modes.length)
+    row.append(
+      ...plusButton(element, accept, choices, (added) => {
+        files = [...files, ...added];
+        drawFiles();
+      }),
+    );
   row.append(make("div", { className: "chat-modes" }, ...toggles), press);
 
   text.addEventListener("input", update);
@@ -127,7 +147,7 @@ export function createComposer({ placeholder = words.placeholder, modes = [], ac
     text.value = "";
     files = [];
     drawFiles();
-    for (const toggle of toggles) toggle.setAttribute("aria-pressed", "false"); // a mode belongs to one message
+    for (const toggle of toggles) setMode(toggle, false); // a mode belongs to one message
     onSend(draft);
     setAbout(null);
     if (TOUCH.matches) text.blur(); // the keyboard goes away, so the answer has the whole screen
@@ -153,8 +173,10 @@ export function createComposer({ placeholder = words.placeholder, modes = [], ac
   };
 }
 
-function plusButton(root: HTMLElement, accept: string, add: (files: File[]) => void) {
-  const input = make("input", { type: "file", accept, multiple: true, hidden: true });
+function plusButton(root: HTMLElement, accept: string | undefined, choices: HTMLElement[], add: (files: File[]) => void) {
+  const hasFiles = accept !== undefined;
+  const name = choices.length ? words.add : words.addFiles;
+  const input = make("input", { type: "file", accept: accept ?? "", multiple: true, hidden: true });
   input.addEventListener("change", () => {
     add([...(input.files ?? [])]);
     input.value = "";
@@ -166,15 +188,15 @@ function plusButton(root: HTMLElement, accept: string, add: (files: File[]) => v
       make("span", { className: "add-icon" }, chatIcon(kind, 24)),
       make("span", {}, label),
     );
-  const button = make("button", { className: "icon-button", type: "button", "data-add": "", "aria-label": words.addFiles }, icon("plus"));
+  const button = make("button", { className: "icon-button", type: "button", "data-add": "", "aria-label": name }, icon("plus"));
   const menu = make(
     "div",
-    { className: "add-menu glass", popover: "auto", role: "menu", "aria-label": words.addFiles },
-    row("camera", "camera", words.camera),
-    row("photos", "photos", words.photos),
-    row("files", "file", words.files),
+    { className: "add-menu glass", popover: "auto", role: "menu", "aria-label": name },
+    ...(hasFiles ? [row("camera", "camera", words.camera), row("photos", "photos", words.photos), row("files", "file", words.files)] : []),
+    make("div", { className: "chat-extra", role: "none" }, ...choices),
   );
   const holder = make("span", { className: "chat-plus" }, button, menu, input);
+  holder.toggleAttribute("data-modes-only", !hasFiles);
   root.append(holder);
   setUpAddMenu(holder, input, add);
   return [holder];

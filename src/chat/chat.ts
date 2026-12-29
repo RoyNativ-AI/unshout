@@ -245,6 +245,7 @@ export function createChat(root: HTMLElement, options: ChatOptions) {
   const measure = () => {
     const view = window.visualViewport;
     const keyboard = view && view.scale === 1 ? Math.max(0, innerHeight - view.height - view.offsetTop) : 0;
+    root.parentElement?.style.setProperty("--bar", `${page.offsetWidth - page.clientWidth}px`); // a scroll bar that takes room
     root.style.setProperty("--keyboard", `${keyboard}px`);
     root.style.setProperty("--foot", `${foot.offsetHeight}px`);
     root.style.setProperty("--room", `${page.clientHeight - foot.offsetHeight - keyboard}px`);

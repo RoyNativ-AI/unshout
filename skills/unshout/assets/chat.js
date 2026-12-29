@@ -71,6 +71,7 @@
 
   // src/starter/add-menu.ts
   var HAS_MOUSE = matchMedia("(hover: hover)");
+  var IS_NARROW = matchMedia("(max-width: 767px)");
   var MEDIA = /^(image|video)\/|^\.(jpe?g|png|webp|gif|heic|avif|mp4|mov)$/i;
   function setUpAddMenu(root, input, add) {
     const trigger = root.querySelector("[data-add]");
@@ -84,8 +85,9 @@
       photos: media.join(),
       files: others.join() || input.accept
     };
-    const items = [...menu.querySelectorAll("[data-source]")];
-    for (const item of items) item.hidden = item.dataset.source !== "files" && !media.length;
+    const items = [...menu.querySelectorAll("[role^='menuitem']")];
+    const extra = items.filter((item) => !item.dataset.source);
+    for (const item of items) item.hidden = !extra.includes(item) && item.dataset.source !== "files" && !media.length;
     const picker = document.createElement("input");
     picker.type = "file";
     picker.hidden = true;
@@ -98,7 +100,8 @@
     trigger.setAttribute("aria-haspopup", "menu");
     menu.addEventListener("beforetoggle", (event) => {
       if (event.newState !== "open") return;
-      if (HAS_MOUSE.matches || !media.length) {
+      const hasExtra = IS_NARROW.matches && extra.length > 0;
+      if (!hasExtra && (HAS_MOUSE.matches || !media.length)) {
         event.preventDefault();
         input.click();
         return;
@@ -181,6 +184,7 @@
     bad: "Bad answer",
     again: "Try again",
     toEnd: "Go to the end",
+    add: "Add",
     addFiles: "Add files",
     camera: "Camera",
     photos: "Photos",
@@ -217,6 +221,7 @@
     bad: "תשובה לא טובה",
     again: "ניסיון נוסף",
     toEnd: "לסוף השיחה",
+    add: "הוספה",
     addFiles: "הוספת קבצים",
     camera: "מצלמה",
     photos: "תמונות",
@@ -320,26 +325,45 @@
       );
       update();
     };
-    if (accept !== void 0)
-      row.append(
-        ...plusButton(element, accept, (added) => {
-          files = [...files, ...added];
-          drawFiles();
-        })
-      );
     const toggles = modes.map(({ name, label, icon: kind }) => {
       const toggle = make(
         "button",
         { className: "chat-mode", type: "button", "aria-pressed": "false", value: name },
         chatIcon(kind, 18),
-        make("span", {}, label)
+        make("span", {}, label),
+        icon("close", 14)
       );
       toggle.addEventListener("click", () => {
-        toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+        setMode(toggle, toggle.getAttribute("aria-pressed") !== "true");
         haptic("tick");
       });
       return toggle;
     });
+    const choices = modes.map(({ label, icon: kind }, index) => {
+      const choice = make(
+        "button",
+        { type: "button", role: "menuitemcheckbox", "aria-checked": "false" },
+        make("span", { className: "add-icon" }, chatIcon(kind, 24)),
+        make("span", {}, label),
+        icon("check", 18)
+      );
+      choice.addEventListener("click", () => {
+        toggles[index].click();
+        choice.closest("[popover]")?.hidePopover();
+      });
+      return choice;
+    });
+    function setMode(toggle, isOn) {
+      toggle.setAttribute("aria-pressed", String(isOn));
+      choices[toggles.indexOf(toggle)].setAttribute("aria-checked", String(isOn));
+    }
+    if (accept !== void 0 || modes.length)
+      row.append(
+        ...plusButton(element, accept, choices, (added) => {
+          files = [...files, ...added];
+          drawFiles();
+        })
+      );
     row.append(make("div", { className: "chat-modes" }, ...toggles), press);
     text.addEventListener("input", update);
     text.addEventListener("keydown", (event) => {
@@ -367,7 +391,7 @@
       text.value = "";
       files = [];
       drawFiles();
-      for (const toggle of toggles) toggle.setAttribute("aria-pressed", "false");
+      for (const toggle of toggles) setMode(toggle, false);
       onSend(draft);
       setAbout(null);
       if (TOUCH.matches) text.blur();
@@ -390,8 +414,10 @@
       focus: () => text.focus()
     };
   }
-  function plusButton(root, accept, add) {
-    const input = make("input", { type: "file", accept, multiple: true, hidden: true });
+  function plusButton(root, accept, choices, add) {
+    const hasFiles = accept !== void 0;
+    const name = choices.length ? words.add : words.addFiles;
+    const input = make("input", { type: "file", accept: accept ?? "", multiple: true, hidden: true });
     input.addEventListener("change", () => {
       add([...input.files ?? []]);
       input.value = "";
@@ -402,15 +428,15 @@
       make("span", { className: "add-icon" }, chatIcon(kind, 24)),
       make("span", {}, label)
     );
-    const button = make("button", { className: "icon-button", type: "button", "data-add": "", "aria-label": words.addFiles }, icon("plus"));
+    const button = make("button", { className: "icon-button", type: "button", "data-add": "", "aria-label": name }, icon("plus"));
     const menu = make(
       "div",
-      { className: "add-menu glass", popover: "auto", role: "menu", "aria-label": words.addFiles },
-      row("camera", "camera", words.camera),
-      row("photos", "photos", words.photos),
-      row("files", "file", words.files)
+      { className: "add-menu glass", popover: "auto", role: "menu", "aria-label": name },
+      ...hasFiles ? [row("camera", "camera", words.camera), row("photos", "photos", words.photos), row("files", "file", words.files)] : [],
+      make("div", { className: "chat-extra", role: "none" }, ...choices)
     );
     const holder = make("span", { className: "chat-plus" }, button, menu, input);
+    holder.toggleAttribute("data-modes-only", !hasFiles);
     root.append(holder);
     setUpAddMenu(holder, input, add);
     return [holder];
@@ -424,19 +450,23 @@
     for (const match of text.matchAll(INLINE)) {
       const [whole, bold, code, label, address, number] = match;
       const before = text.slice(last, match.index);
-      nodes.push(number ? before.replace(/ $/, " ") : before);
+      const word = number ? before.match(/\S+\s*$/)?.[0] ?? "" : "";
+      nodes.push(before.slice(0, before.length - word.length));
       last = match.index + whole.length;
       if (bold) nodes.push(make("strong", {}, bold));
       else if (code) nodes.push(make("code", {}, code));
       else if (address) nodes.push(link(address, label));
       else {
         const source = sources[Number(number) - 1];
-        if (!source) continue;
+        if (!source) {
+          nodes.push(word);
+          continue;
+        }
         const cite = link(source.url, number);
         cite.className = "chat-cite";
         cite.dataset.tip = source.title;
         cite.setAttribute("aria-label", fill(words.sourceName, { count: number, name: source.title }));
-        nodes.push(cite);
+        nodes.push(make("span", { className: "chat-keep" }, word, cite));
       }
     }
     nodes.push(text.slice(last));
@@ -1087,6 +1117,7 @@ ${lines2.join("\n")}`, draw: draw2 });
     const measure = () => {
       const view = window.visualViewport;
       const keyboard = view && view.scale === 1 ? Math.max(0, innerHeight - view.height - view.offsetTop) : 0;
+      root.parentElement?.style.setProperty("--bar", `${page.offsetWidth - page.clientWidth}px`);
       root.style.setProperty("--keyboard", `${keyboard}px`);
       root.style.setProperty("--foot", `${foot.offsetHeight}px`);
       root.style.setProperty("--room", `${page.clientHeight - foot.offsetHeight - keyboard}px`);

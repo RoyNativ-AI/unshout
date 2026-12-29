@@ -1,5 +1,5 @@
 declare namespace Chat {
-type ChatWords = Record<"title" | "placeholder" | "chat" | "message" | "question" | "answer" | "send" | "stop" | "reply" | "noReply" | "copy" | "edit" | "editing" | "noEdit" | "good" | "bad" | "again" | "toEnd" | "addFiles" | "camera" | "photos" | "files" | "remove" | "thinking" | "thought" | "read" | "oneSource" | "manySources" | "sourceName" | "oneSecond" | "manySeconds" | "stopped" | "noAnswer" | "lost", string>;
+type ChatWords = Record<"title" | "placeholder" | "chat" | "message" | "question" | "answer" | "send" | "stop" | "reply" | "noReply" | "copy" | "edit" | "editing" | "noEdit" | "good" | "bad" | "again" | "toEnd" | "add" | "addFiles" | "camera" | "photos" | "files" | "remove" | "thinking" | "thought" | "read" | "oneSource" | "manySources" | "sourceName" | "oneSecond" | "manySeconds" | "stopped" | "noAnswer" | "lost", string>;
 type ChatStep = {
   id: string; // the same ID again changes the step
   kind: "think" | "search" | "read" | "tool";

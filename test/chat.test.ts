@@ -3,7 +3,7 @@ import { after, before, describe, test } from "node:test";
 import { type Browser, chromium } from "playwright-core";
 import type { ChatOptions } from "../src/chat/types.ts";
 import { serve } from "../tools/serve.ts";
-import { boxOf } from "./helpers.ts";
+import { boxOf, settled } from "./helpers.ts";
 
 declare global {
   function createChat(root: HTMLElement, options: ChatOptions): unknown;
@@ -50,9 +50,9 @@ describe("the chat", { concurrency: true }, () => {
 
   test("stop keeps what was written, and later words are thrown away", async () => {
     const { page, box, ask } = await open();
-    await ask("Which train?");
+    await ask("Three days in Lisbon"); // a long answer, so a slow computer still presses Stop in time
     const text = page.locator(".chat-text");
-    await text.getByText("Take the one").waitFor();
+    await text.getByText("Three days are enough").waitFor();
     const send = await boxOf(page.locator(".chat-send"));
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByText("You stopped the answer").first().waitFor();
@@ -95,6 +95,26 @@ describe("the chat", { concurrency: true }, () => {
     await quote.click();
     await page.locator(".chat-theirs[data-found]").waitFor();
     await page.close();
+  });
+
+  test("on a phone the message box has only a plus, and the modes are in its menu", async () => {
+    const phone = await browser.newPage({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
+    await phone.goto(`${site.address}/examples/chat.html`);
+    const think = phone.locator("[value=think]");
+    const choose = async (name: string) => {
+      await phone.locator("[data-add]").tap();
+      await settled(phone);
+      await phone.getByRole("menuitemcheckbox", { name }).tap();
+    };
+    assert.ok(await think.isHidden());
+    await choose("Think");
+    await think.waitFor();
+    await choose("Search");
+    const [mode, send] = [await boxOf(phone.locator("[value=search]")), await boxOf(phone.locator(".chat-send"))];
+    assert.ok(mode.x + mode.width <= send.x && send.x + send.width <= 320, "nothing is pushed out or cut");
+    await think.tap();
+    assert.ok(await think.isHidden(), "a press turns the mode off");
+    await phone.close();
   });
 
   test("editing a question replaces it and what came after", async () => {

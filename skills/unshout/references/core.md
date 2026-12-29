@@ -488,6 +488,7 @@ Pick the sizes once, before the first screen, and use only them. AI picks a new 
 
 ## A44. Space shows what belongs together
 Distance is read before words. When every gap is the same, the eye cannot tell where one group ends.
+- **Cards of different things have clear space between them,** 20px or more, beside each other and under each other. With 4 to 8px, dark cards of one color join into one block and nobody sees where a project ends. Use space and not a line: a card already has an edge. Look again at the width where the cards move under each other, since that is where the space is usually forgotten.
 - **A heading sits closer to its own text than to what is above it.** The space above is about twice the space below.
 - Three distances do most of the work: 8 inside a group, 16 to 24 between groups, 48 to 96 between sections of a page. All of them are steps of 4 (C24).
 - Try space first, then a thin line, then a card. A border around everything means the spacing did not do its job.
@@ -715,12 +716,14 @@ Fields that are filled together are rows of one card, with a thin line between t
 
 A common mistake is a narrow column in the middle with empty sides. Everything in it looks crowded, while half of the screen does nothing.
 
-- **On a phone** the text starts 16px from the edge. The padding of the page and the padding of the chat are not added together.
-- **On a computer** the talk fills its area up to about 1080px, with 32px at the sides. The question stands at the right end, the answer starts at the left end, and the message box has the same width.
+- **Two lines on each side, and nothing between them.** What has a background stands on the outer line: the round buttons at the top, the question and the message box. Bare text stands on the inner line, exactly above the words inside the message box. Text that reaches the edge of the box looks wider than the box, because the corners of the box are round.
+- When the talk becomes wider, the buttons and the box move with it, at every width.
+- **On a phone** the outer line is 8px from the edge and the inner one about 21px. The padding of the page and the padding of the chat are not added together.
+- **On a computer** the talk fills its area up to about 1080px, with 20px at the sides. The question stands at the right end, the answer starts at the left end, and the message box has the same width.
 - Only lines of text stop earlier, at about 100 characters. Tables, code, pictures and sources use the whole width.
 - A question takes up to 88% of the width before it breaks into another line.
 - **The two sides follow the language of the message.** An answer starts where a line starts, and the question stands on the other side. In English the question is on the right. In Hebrew and Arabic the answer starts on the right, so **the question is on the left**. The menu button, the plus and the send button stay where they are (A10).
-- **Check:** the script reports a talk (`role="log"`) that leaves the sides of its area empty.
+- **Check:** the script reports a talk (`role="log"`) that leaves the sides of its area empty, buttons that are not on the edge of the message box, and a talk that does not start above its words.
 
 ## A59. Until the answer comes, say what happens now
 
@@ -755,8 +758,12 @@ A common mistake is a narrow column in the middle with empty sides. Everything i
 ## A62. The message box never jumps
 
 - It has the same size and the same places in every mode. Adding a file, choosing a mode or replying never moves the plus or the send button.
-- **Inside it:** a plus on the left, the modes, and one round button on the right. Nothing else. The example text starts at the side, not in the center.
-- **A mode**, such as `Think` or `Search`, is a small button with an icon and one word. When it is on, it has a soft tint of the accent color. It belongs to one message, and turns off after sending. Modes that do not fit scroll to the side.
+- **On a phone it has only a plus on the left and one round button on the right.** Everything else, such as `Think`, `Search`, the camera and files, is in the menu of the plus. A mode that is on stands beside the plus, and a press turns it off. On a computer, where there is room, up to three modes stand beside the plus.
+- Nothing is ever pushed out of the box or squeezed, also on the narrowest phone, 320px.
+- **The buttons are small beside the text:** 36px circles with an 18px icon, and the invisible press area stays 44px. Large circles make the box look heavy.
+- **The corners are calm,** 24px. More than that turns a box of two rows into a capsule.
+- **Inside it** there is nothing else. The example text starts at the side, not in the center.
+- **A mode**, such as `Think` or `Search`, is a small button with an icon and one word. When it is on, it has a soft tint of the accent color. It belongs to one message, and turns off after sending. 
 - One place chooses the model, and its name is never cut.
 - A picture that was added shows itself, not its file name. Pressing it opens it large.
 - On a computer Enter sends and Shift with Enter makes a new line. On a phone Enter makes a new line, and after sending the keyboard closes.
@@ -784,3 +791,15 @@ Ready parts and how to connect them: [chat.md](chat.md). **Check:** ask, stop, r
 - Pulling a row to the side does not delete a chat, a file or a message, and there is no full width of red behind it. It is too easy to do by mistake.
 - On a phone a long press opens `Pin`, `Rename` and `Delete`. On a computer the same menu is behind three dots, or a right click.
 - Deleting can be undone for a few seconds. When it cannot, it asks first (D8).
+
+## A66. A part always lines up with the parts around it
+
+No part is designed alone. Before placing or changing one, look at what stands above it, under it and beside it, and take the line, the width and the space from there. Nobody should have to ask for it.
+
+- **When one part moves, its neighbors move with it.** Content that becomes wider takes the header, the round buttons and the bottom bar along. A smaller field makes the button beside it smaller too (A42).
+- **The line is one shared value,** such as `--side`, that every part reads. A part with its own `left: 20px` beside a page of 16px is a mistake, also when nobody sees it at once.
+- **Two parts are on the same line, or clearly apart.** A difference of 3 to 16px always looks like an accident.
+- **Compare what the eye sees, not only the numbers.** A box with round corners looks narrower than bare text of the same width. So bare text lines up with the words inside the box, and a box lines up with other boxes.
+- **After each change, look at the whole screen,** not only at the part that changed, on a phone and on a wide screen, and compare the left and the right edges from top to bottom.
+- This is done in the same change, without waiting to be asked. When the neighbor belongs to a design that should stay, take its line and leave it as it is.
+- **Check:** the script reports wide parts, and round buttons at the top, that stand a little off the line of the page.

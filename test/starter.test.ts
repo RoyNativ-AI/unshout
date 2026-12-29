@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { type Browser, chromium, type Page } from "playwright-core";
-import { boxOf, focusedValue } from "./helpers.ts";
+import { boxOf, focusedValue, settled } from "./helpers.ts";
 
 // What the tests leave on the page to look at later
 declare global {
@@ -24,15 +24,6 @@ describe("starter components", { concurrency: 3 }, () => {
     await page.evaluate(() => document.fonts.ready);
     return page;
   };
-  const settled = (page: Page) =>
-    page.evaluate(() =>
-      Promise.allSettled(
-        document
-          .getAnimations()
-          .filter((animation) => animation.effect?.getTiming().iterations === 1)
-          .map((animation) => animation.finished),
-      ),
-    );
   const isOpen = (page: Page) => page.locator("#delete").evaluate((dialog: HTMLDialogElement) => dialog.open);
   const drag = async (page: Page, distance: number) => {
     await settled(page);
@@ -285,6 +276,7 @@ describe("starter components", { concurrency: 3 }, () => {
     assert.ok(await page.locator(".drop").isHidden());
     const pick = async (source: string, file: ReturnType<typeof pdf>) => {
       await page.locator("[data-add]").click();
+      await settled(page);
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator(`[data-source=${source}]`).click()]);
       const { accept, capture } = await chooser
         .element()

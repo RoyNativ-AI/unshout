@@ -2,9 +2,11 @@ import { byKey, closest, indexOfFocused } from "../shared/dom.ts";
 import { GAP } from "./place.ts";
 
 const HAS_MOUSE = matchMedia("(hover: hover)");
+const IS_NARROW = matchMedia("(max-width: 767px)");
 const MEDIA = /^(image|video)\/|^\.(jpe?g|png|webp|gif|heic|avif|mp4|mov)$/i;
 
-// The plus button. It returns nothing: chosen files go to add().
+// The plus button. It returns nothing: chosen files go to add(). Rows without data-source, such as the modes of a chat, are
+// on a phone only, and the page that adds them handles their press.
 export function setUpAddMenu(root: HTMLElement, input: HTMLInputElement, add: (files: File[]) => void) {
   const trigger = root.querySelector<HTMLButtonElement>("[data-add]");
   const menu = root.querySelector<HTMLElement>(".add-menu");
@@ -20,8 +22,9 @@ export function setUpAddMenu(root: HTMLElement, input: HTMLInputElement, add: (f
     photos: media.join(),
     files: others.join() || input.accept,
   };
-  const items = [...menu.querySelectorAll<HTMLElement>("[data-source]")];
-  for (const item of items) item.hidden = item.dataset.source !== "files" && !media.length;
+  const items = [...menu.querySelectorAll<HTMLElement>("[role^='menuitem']")];
+  const extra = items.filter((item) => !item.dataset.source);
+  for (const item of items) item.hidden = !extra.includes(item) && item.dataset.source !== "files" && !media.length;
 
   // Its own picker, so choosing here never replaces the files that were already added.
   const picker = document.createElement("input");
@@ -37,7 +40,8 @@ export function setUpAddMenu(root: HTMLElement, input: HTMLInputElement, add: (f
   trigger.setAttribute("aria-haspopup", "menu");
   menu.addEventListener("beforetoggle", (event) => {
     if (event.newState !== "open") return;
-    if (HAS_MOUSE.matches || !media.length) {
+    const hasExtra = IS_NARROW.matches && extra.length > 0;
+    if (!hasExtra && (HAS_MOUSE.matches || !media.length)) {
       event.preventDefault(); // a computer has one place to choose from, so there is no menu
       input.click();
       return;

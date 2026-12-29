@@ -7,6 +7,8 @@ The rules are A17 and A58 to A62 in [core.md](core.md).
 Copy [chat.css](../assets/chat.css) and [chat.js](../assets/chat.js) beside the starter files. In a TypeScript project copy [chat.d.ts](../assets/chat.d.ts) too.
 
 ```html
+<button class="icon-button glass chat-top" type="button" aria-label="Menu">...</button>
+<button class="icon-button glass chat-top chat-top-end" type="button" aria-label="New chat">...</button>
 <main id="chat" aria-label="Chat"></main>
 ```
 ```js
@@ -36,9 +38,11 @@ newChatButton.addEventListener("click", () => chat.clear());
 - The words of the buttons are ready in English and Hebrew, by the `lang` of the page. For another language, or to change one, pass `words: { reply: "..." }`.
 - A question in Hebrew or Arabic stands on the left by itself.
 
+- On a phone the modes are inside the menu of the plus, and on a computer they stand beside it.
+
 Leave out what the product does not support: `modes`, `accept` or `onRate`. Its button is then not shown (A63). `files` holds the added files, so upload them before asking.
 
-It brings the message box, modes, files, steps, an answer in Markdown, sources, stop, try again, reply, edit, the long press menu and the questions to ask next. The side of the screen comes from `--side`, and the widest line from `--wide`.
+It brings the message box, modes, files, steps, an answer in Markdown, sources, stop, try again, reply, edit, the long press menu and the questions to ask next. `chat-top` puts the round buttons on the edge of the message box. Move the edge for all of them with `--side`, the text inside it with `--inset`, and the widest line with `--wide`, on the parent of the chat.
 
 ## What the server sends
 
