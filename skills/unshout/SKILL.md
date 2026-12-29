@@ -1,6 +1,6 @@
 ---
 name: unshout
-description: Designs and cleans up interfaces so they look minimal, native and deliberate instead of AI-generated. Covers dropdowns, bottom sheets, cards with equal text, glass controls, Apple components, fonts, Hebrew without mirroring, and iOS-like motion, link previews and general UI best practice, keeps the same components on every page, and checks the rendered screens with a script. Use when building, redesigning, polishing or reviewing any app screen, landing page or component, or when the user says a UI looks generic, AI-made or cluttered.
+description: Designs and cleans up interfaces so they look minimal, native and deliberate instead of AI-generated. Covers dropdowns, bottom sheets, cards with equal text, glass controls, Apple components, fonts, Hebrew without mirroring, and iOS-like motion, link previews and general UI best practice, keeps the same components on every page, and checks the rendered screens with a script. Includes ready pricing, billing, cart and account screens. Use when building, redesigning, polishing or reviewing any app screen, landing page or component, when adding any feature that has something to see, or when the user says a UI looks generic, AI-made or cluttered.
 license: CC-BY-4.0 for text, MIT for code
 ---
 
@@ -19,6 +19,9 @@ Parts of this skill are adapted from [unslop](https://github.com/heydamir/unslop
 | [references/basics.md](references/basics.md) | Always |
 | [references/screens.md](references/screens.md) | App screens, menus, settings, chat and phone layouts |
 | [references/components.md](references/components.md) | Any dropdown, form, sheet, dialog or badge |
+| [references/integrations.md](references/integrations.md) | Connecting an outside service such as Airtable or Google Sheets |
+| [references/billing.md](references/billing.md) | Pricing, payments, invoices or a cart |
+| [references/account.md](references/account.md) | Profile, sign in settings or my account |
 | [references/hebrew.md](references/hebrew.md) | Any screen with Hebrew |
 
 Order of authority: the user's request, the project's real brand and design system, `core.md`, then everything else.
@@ -52,7 +55,8 @@ When the request can be read both ways and there is a real design to lose, use F
 6. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
 7. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
 8. **Check.** Run the script below, on several pages together when the product has them, fix what it finds, then look at the screenshots yourself.
-9. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
+9. **Remember.** After New or Redesign work, run the script in "Later features" and fill in `DESIGN.md`. In Fix mode, offer it and wait.
+10. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 
 For button, heading and sheet motion follow A25, and for speed A47. For an explaining animation, follow A12: propose ideas in words before drawing anything.
 
@@ -62,9 +66,19 @@ For button, heading and sheet motion follow A25, and for speed A47. For an expla
 
 [assets/data.css](assets/data.css) and [assets/data.js](assets/data.js) add summary cards, a line chart and an editable table (A40, A41). They need the starter files. In a TypeScript project copy `data.d.ts` too, it holds their types. The markup is in `examples/dashboard.html` and `examples/table.html` of the repository.
 
+[assets/billing.css](assets/billing.css) and [assets/billing.js](assets/billing.js) add pricing, billing, invoices and a cart (A49, A50), and [assets/server](assets/server) connects them to Stripe. Use them only when the product takes payments, and read [references/billing.md](references/billing.md) first.
+
 - **The project has a design system or component library:** keep it (A4). Take only the values, such as the tokens, the spring and the phone sheet behavior. With shadcn/ui, put the tokens in its CSS variables and use its Drawer on phones.
 - **A web project has nothing yet:** copy both files, then set the font and the accent. In React or Vue, rebuild the same parts as components on an accessible library instead of attaching `starter.js`.
 - **Apple apps:** do not use them. See A8.
+
+## Later features
+
+```bash
+node <skill folder>/scripts/remember.mjs <project folder>
+```
+
+It creates `DESIGN.md` when there is none, and adds a short marked note to `AGENTS.md` or `CLAUDE.md`, so new features keep this design in later sessions (A52). It changes nothing else in those files. Tell the user that it was added, and that `--remove` takes the note out.
 
 ## Company logos
 
@@ -93,4 +107,10 @@ The script cannot judge taste, hierarchy, whether two parts share one file, nati
 
 ## Adding rules
 
-When the user gives a new rule, add it to `core.md` with the next number, in their meaning and with one line on how to check it. If it contradicts an older rule, the newer one wins, so edit the older one and say so.
+Every correction of the user is a rule, also when it was said about one screen. Fix the screen, then:
+
+1. Write it in the `DESIGN.md` of the project in the same change, so it holds for every later screen there.
+2. Look for the same mistake in the other screens and shared parts, and fix it there too.
+3. When it is true for any product, and the user owns this skill or asks for it, add it to the skill as below. Do not wait to be asked twice.
+
+Add a rule to `core.md` with the next number, in their meaning and with one line on how to check it. If it contradicts an older rule, the newer one wins, so edit the older one and say so.

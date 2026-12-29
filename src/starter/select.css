@@ -36,7 +36,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 13px; /* with the panel around it, 20px like a row of a form card */
   border-radius: 18px;
   cursor: pointer;
 }
@@ -84,4 +84,49 @@
 
 .option[aria-selected="true"]::after {
   border-color: currentColor;
+}
+
+.option[hidden] {
+  display: none;
+}
+
+.option-icon > img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.option-code {
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Stays at the top while the list moves under it */
+.select-search {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: none; /* the only field here, so the text cursor is enough */
+  background: var(--raised);
+  font-size: 16px;
+}
+
+.select-search::-webkit-search-cancel-button {
+  display: none;
+}
+
+.select-search::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.select-nothing:not(:empty) {
+  padding: 12px 13px;
 }

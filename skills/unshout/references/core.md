@@ -8,6 +8,9 @@ AI styles the closed field and forgets the part that opens. A dropdown is done o
 - option states: hover, keyboard focus, selected, disabled
 - long lists that scroll, long labels, empty and loading states
 - the panel stays inside the screen and is never cut off by its container
+- **the panel is exactly as wide as the field that was pressed,** and starts and ends on the same lines. In a form card the field is the whole row, with its name. On a phone, a list that opens as a sheet from the bottom takes the width of the sheet
+
+To check: open each one with `--click`. The script reports a panel that is wider, narrower or beside its field.
 
 Never leave the browser's default menu next to designed components.
 
@@ -402,7 +405,7 @@ In a screen or a popup, there is one start line. The parts that stretch, such as
 - Inside a card there is one more line, for its own content: every row starts there.
 - In lists, all icons share one line and all texts share the next one, also between two lists on the same screen.
 - A grid that stretches, such as a calendar, starts and ends on the same lines as the card above it. So does the band that marks chosen days.
-- The end side has one line too: arrows, values and prices finish together.
+- The end side has one line too: arrows, values and prices finish together. A row with no value keeps its arrow at the end, not beside its name.
 - What is centered on purpose, such as a photo or a short title in the top row, is centered to the whole panel.
 - In Hebrew the start line is on the right.
 - To check: the script reports text that starts a little beside the card above or below it. Then put a ruler on the start line and look at the icons.
@@ -563,3 +566,136 @@ A beautiful panel that opens half a second late feels broken. Speed is part of t
 - On the web, the script reports slow animations and too much glass, and with `--click` a press that was answered after more than 0.2s.
 
 Sources: [glass performance](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views), [responsiveness](https://developer.apple.com/documentation/xcode/understanding-user-interface-responsiveness), [SwiftUI performance](https://developer.apple.com/documentation/xcode/understanding-and-improving-swiftui-performance), [INP](https://web.dev/articles/inp).
+
+## A48. A hint appears on hover, not as a question mark on every row
+
+First try to make the words clear, so that no hint is needed. When a name or a number still needs explaining:
+
+- **On a computer** the hint opens after the mouse rests on the part for half a second, and at once with keyboard focus. The part itself gets no extra icon. In a sidebar it opens beside the row, so it never covers the next one.
+- **On a phone** there is no hover. Write one grey line under the group, or make the unclear word itself pressable, with a dotted line under it.
+- **A question mark** is allowed once on a screen, beside one hard field. Never in a list, a menu or a sidebar.
+- One short sentence that adds something. A hint that repeats the label is removed. An icon with no text is the exception: its hint is its name.
+- Nothing needed to finish the task is only in a hint, such as a price, a limit or an error.
+- Do not use the `title` attribute. It is slow, looks foreign, and does not open with a keyboard.
+
+Ready part: `data-tip="..."` in the starter files. **Check:** the script reports repeated question marks and `title` hints. Then rest the mouse on each unclear part, and look for the same explanation on a phone.
+
+## A49. Paying looks like the product, not like the payment company
+
+Only for a product that takes payments. Every screen of it uses the product's font, colors, corners and words: plans, adding a card, the default card, removing a card, invoices, receipts, changing and canceling. Never send people to a hosted portal or a page with another look.
+
+- **The pricing page** shows at most three plans, each a full card on a light line: name, a large price with a small `/month`, one grey line such as `No card needed`, a line, what is included with a check for each, and a full width button at the bottom. Prices, lines and buttons stand on the same height in all cards. **Each feature is one line,** at every width: two to four words, with no brackets and no explanation. A longer one is split into two features, or explained in a hint (A48). One plan has a line in the accent color and the main button, with no gradient, glow or `Most popular` ribbon. The things that make people choose it can stand in one tinted box. Month and year switch in one control that says what is saved.
+- **Plans inside the account** are a short list, so all prices fit on one screen. The chosen one opens, and the current plan is marked and has no button.
+- **Before paying,** one screen shows the plan, the price, the card and the exact amount for today. The button says the amount, such as `Pay $28.80`.
+- **Billing** is one row in settings. It opens the plan and its next payment, the cards, then the last three invoices with a row for all of them.
+- **Cards:** the logo of the brand, the last four digits, and `Default` on one. Pressing a card opens it, with `Make default` and `Remove card`. The card that pays for a running plan has no remove button, and a line says why.
+- **Invoice and receipt** are in the product's design, on screen and on paper, with their number as the file name.
+- **Canceling** takes two presses, says until which day everything works, and can be undone until then. No begging and no hidden button.
+- **A failed payment** is one line on top of billing, with a button that solves it.
+- **One payment form.** Adding a card and checkout show the same fields, with the logos of the cards, on the same background and with the same button. Checkout only adds an email and a delivery address above them.
+- **Saved cards come first** (A54). Checkout and changing a plan show a dropdown with the saved cards, the default one chosen, and `Add card` at its end. The card fields open only then, in the same place.
+- **Card numbers never touch the product's own fields.** The card fields come from the payment company and only wear the product's look. Never build or draw plain fields for card numbers, in a demo too: a demo uses the test mode.
+- Two things cannot be hidden, so say so: the approval window of the bank, and the name on the bank statement.
+
+Ready parts and setup: [billing.md](billing.md). **Check:** go from plans to an invoice, at phone width and in both modes, and look for a font, a color or a word that is not of the product.
+
+## A50. Buying takes few steps, and the cart is always near
+
+- The picture is the largest thing on a product page. Choosing a size changes the picture and the price at once.
+- **On a phone** the price and `Add to cart` float at the bottom. On a computer they are beside the picture.
+- After adding, the same button says `View cart` and the cart icon counts. The cart does not jump open and nothing covers the page.
+- **The cart opens over the page** (A37), with a picture, a name, the choice, a price and an amount for each line. At one, minus becomes a trash icon. The total and the delivery are known before checkout.
+- Checkout continues in the same sheet, and the button says the amount. An account is never required to buy.
+- The cart stays after a reload. It empties only after the payment went through.
+- An empty cart has one line and a way back to the products.
+
+**Check:** add two things, reload, change the amount, pay, and count the presses. From product to payment there should be at most three before the form.
+
+## A51. The account is the first row in settings
+
+- **On top of settings** there is one taller row with the photo, the name and the email. It opens the account. The other groups come under it, and `Sign out` is last, alone.
+- **The account screen, in this order:** photo and name, ways to sign in (email, password, two steps, connected services with their logos), devices, and `Delete account` at the end.
+- Each row shows its present state on the right, such as `Off`, `3` or the address. Show only what the product really supports.
+- **Devices** marks the one in use, and every other one can be signed out from its row.
+- **Deleting** opens its own screen, says exactly what is lost, and `Keep account` is first.
+- With a sign in service such as Clerk, keep its logic and draw these screens in the product's design. How, and what to call: [account.md](account.md).
+
+**Check:** from settings, every account action is at most three presses away, and no screen has the look of the sign in service.
+
+## A52. New parts keep the look, long after the first design
+
+After a new design or a redesign, every later feature should come out in the same look, without asking again.
+
+- `DESIGN.md` in the project holds the font, colors, corners, sizes, and a table of the shared parts with their files.
+- A short note in `AGENTS.md` or `CLAUDE.md` tells every later session to follow it. `scripts/remember.mjs` writes both, and can remove the note.
+- A new part is built from the same tokens and shared parts (A45), and its line is added to `DESIGN.md` in the same change.
+- When the user changes a decision, change `DESIGN.md` too, so it is never older than the product.
+
+**Check:** open the new screen together with an older one in the script. It reports parts that look different.
+
+## A53. On a phone, a few gestures are felt
+
+A short vibration confirms what the hand did. It is part of the design of every phone screen, and it works only when it is rare.
+
+| Feel | When |
+|---|---|
+| **Tick**, the lightest | A value moved one step: a switch, a picker, a stepper, a slider at its marks, a tab under a dragging finger |
+| **Press** | Something was caught: a long press opened a menu, a row was picked up to move, a pulled sheet or list passed the point where letting go acts |
+| **Success** | Something important finished: paid, sent, saved, unlocked |
+| **Error** | It did not happen: the card was declined, the code is wrong |
+
+- **Never** on scrolling, typing, opening a screen, a regular button, loading, or anything that starts by itself.
+- One feel for one event, at the same moment as the change on the screen, never before the result is known. The same feel always has the same meaning.
+- It is never the only sign. The screen shows the same thing, and everything works with vibration off. Follow the setting of the phone, and never keep vibrating.
+- **iPhone app:** `.sensoryFeedback(.selection, trigger:)`, with `.success`, `.error` and `.impact`, or the feedback generators of UIKit. Switches, sliders and pickers of the system already do it, so do not add a second one.
+- **Android app:** `performHapticFeedback` with `CONFIRM`, `REJECT`, `LONG_PRESS`, `SEGMENT_TICK` or `TOGGLE_ON`. They follow the phone's own setting, a raw vibration does not. Some need a newer Android, so check the version.
+- **React Native:** `expo-haptics`, with `selectionAsync`, `impactAsync` and `notificationAsync`.
+- **Web on Android:** `navigator.vibrate`, a few milliseconds only. Ready part: `haptic("tick")` in the starter files. Its switch, tabs, cart and payments already use it.
+- **Web on iPhone:** Safari has no vibration function. Only a real switch, `<input type="checkbox" switch>`, is felt when a finger presses it. Do not hide a switch over other buttons to fake it. When this feeling matters to the product, that is a reason for an app.
+
+Sources: [Apple](https://developer.apple.com/design/human-interface-guidelines/playing-haptics), [Android](https://developer.android.com/develop/ui/views/haptics/haptics-principles). **Check:** only on a real phone. Go through the main task with closed eyes: the important moments are felt, and nothing else is.
+
+## A54. What the product already knows is never asked again
+
+- A saved card, address, email, name, language or file is offered first, already chosen. `Add card` or `New address` is the last option of the same dropdown.
+- An empty form appears only when there is nothing saved, or when adding was chosen. Then it opens in place, not in another popup (A32).
+- What was just typed in one step is filled in the next one.
+- When there is a ready part for adding something, every screen that needs it uses that part (A45). A second form for the same thing is a mistake.
+- To check: sign in as a person who already did this once, and count what has to be typed. For buying again it should be nothing.
+
+## A55. When the choices are known, show them. Never ask to type them
+
+A connected service already knows its own names. In a form for Airtable, `Table name` as an empty field makes people leave, look it up, copy it and make a mistake. The product asks the service, and shows a dropdown.
+
+- **Every field of an integration starts with this question: can the API list it?** If it can, it is a dropdown filled from the API: bases, tables, views, columns, spreadsheets, tabs, channels, calendars, projects, labels, people, models.
+- **The same for every known list** in the product: countries, states, currencies, time zones, languages, members of the team.
+- **One choice leads to the next.** The base decides the tables, and the table decides the views. All rows are there from the start, and a row that waits says so: `Choose a base first`. Changing a row clears the ones under it.
+- **Show names, save IDs.** People never see or paste an ID, so a table that was renamed keeps working.
+- **One choice is chosen alone.** What was saved before comes back chosen, and if it no longer exists the row asks again.
+- **More than 8 choices get a search** at the top of the list. With thousands, the search asks the server.
+- **Loading, empty and failed are part of the row,** which keeps its height: `Loading`, `No tables yet`, or `Did not load` with `Try again`. When access was removed, the button is `Connect again`.
+- **Coming back to the page refreshes the lists,** since people go and add a table there.
+- Matching columns works the same way: the fields of the product on one side, a dropdown with the real columns on the other, already matched where the names are alike.
+- Typing stays only for what nobody can list: a new name, a message, a search. When an API has no list, take a link and read the ID from it, and check it at once.
+- The key of the service stays on the server. The browser asks the product, and the product asks the service.
+
+Ready part: `createLiveFields` in [starter.js](../assets/starter.js). Setup for Airtable and Google Sheets: [integrations.md](integrations.md). **Check:** the script warns about an empty field that asks for an ID or for the name of a table, a sheet or a channel.
+
+## A56. The fields of one form are connected
+
+Fields that are filled together are rows of one card, with a thin line between them. Not a tower of separate boxes with a gap after each one.
+
+- The name of the field is on the start side in grey, and the value beside it. All values start on one line (A38).
+- The card has one background and one round corner. The rows have no border of their own.
+- A dropdown, a date and a switch are rows of the same card, with the same height.
+- Another subject is another card with its own small title, such as the address and then the card number.
+- Fields that belong to another company, such as card numbers, get the same rows.
+- A single field that stands alone, such as a search or an email on a landing page, keeps its own box.
+- **Check:** the script warns about three or more separate boxes under each other in one form.
+
+## A57. Everything is said once
+
+- A title appears once above its group. When a ready part brings its own title, the screen around it does not add another.
+- The same goes for a label that repeats the title, a placeholder that repeats the label, and a note that repeats the button.
+- It happens when two parts are put together, so look again at the whole screen after adding a part.
+- **Check:** the script reports the same title twice, one under the other.

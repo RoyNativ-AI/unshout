@@ -10,6 +10,7 @@ import {
   checkDeleteButtons,
   checkDragOnPhone,
   checkFileButtons,
+  checkHints,
   checkInputs,
   checkMenuIcons,
   checkPeriodButton,
@@ -18,8 +19,18 @@ import {
   checkTwinActions,
 } from "./rules/controls.ts";
 import { checkAccess, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
+import { checkConnectedFields, checkDropdownWidth, checkRepeatedTitles, checkTypedChoices } from "./rules/forms.ts";
 import { checkIcons, checkListIcons, checkProviderLogos } from "./rules/icons.ts";
-import { checkCards, checkLonelyButtons, checkOverflow, checkRowOfControls, checkRows, checkStartLine } from "./rules/layout.ts";
+import {
+  checkCards,
+  checkLonelyButtons,
+  checkOverflow,
+  checkPlanFeatures,
+  checkRowEnds,
+  checkRowOfControls,
+  checkRows,
+  checkStartLine,
+} from "./rules/layout.ts";
 import {
   checkButtonSets,
   checkCloseButtons,
@@ -45,8 +56,11 @@ import { checkFontFamilies, checkHeadingOrder, checkHeadingSpace, checkLineHeigh
 const CHECKS = [
   checkOverflow,
   checkCards,
+  checkRowEnds,
+  checkPlanFeatures,
   checkLastLines,
   checkMenuIcons,
+  checkHints,
   checkSheets,
   checkNavigation,
   checkStackedPopups,
@@ -54,6 +68,10 @@ const CHECKS = [
   checkSettingsTitle,
   checkButtonSets,
   checkInputs,
+  checkTypedChoices,
+  checkConnectedFields,
+  checkDropdownWidth,
+  checkRepeatedTitles,
   checkLogo,
   checkStyles,
   checkText,

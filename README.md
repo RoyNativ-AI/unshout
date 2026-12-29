@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 47 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 57 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -76,6 +76,20 @@ In an Apple app the skill uses the system tab bar. On the web, where Apple's com
 
 Try them in [dashboard.html](examples/dashboard.html) and [table.html](examples/table.html). The numbers are samples.
 
+## Pricing, billing and a cart
+
+![Plans on a phone: a plan is chosen, the exact amount for today is shown and paid, a card is added and an invoice opens. Then a print is added to a cart and paid for.](docs/billing.gif)
+
+If your product takes payments, these screens are ready: plans, adding a card, the default card, removing a card, invoices and receipts, changing and canceling, and a cart with checkout. They look like your product, and Stripe works behind them. The server file is included, so connecting it is one route, four settings and a webhook. [How to connect it](skills/unshout/references/billing.md).
+
+Card numbers go straight to Stripe, in fields that wear your design. The one thing you cannot restyle is the approval window of the bank.
+
+[connections.html](examples/connections.html) shows dropdowns that fill themselves from Airtable. Try [settings.html](examples/settings.html), with a full account area, [pricing.html](examples/pricing.html) and [shop.html](examples/shop.html). They run on sample data, with the real card fields of Stripe in test mode. Run `npm run examples` and open the address it prints.
+
+## New features keep the design
+
+After a redesign, the skill leaves a `DESIGN.md` and a short note in your project. From then on, every feature you ask for comes out in the same look, also when you do not mention design.
+
 ## Light and dark, always both
 
 ![Three phone screens made with the skill: an account page in light mode, a full sidebar, and the account page in dark mode.](docs/cover.png)
@@ -109,6 +123,11 @@ The skill also teaches the agent to explain a product with a small moving illust
 | Cards in a group have the same number of text lines | One long card breaks the row |
 | No word or two alone on the last line | It looks like a mistake |
 | One accent color, chosen for the product | Not the default purple |
+| Explanations open on hover, not as a question mark on every row | A column of question marks is noise |
+| Paying looks like your product | A sudden change of look costs trust |
+| Integrations list their tables and sheets, nobody types a name or an ID | The service already knows them |
+| Saved cards and addresses are offered first | Nobody should type the same thing twice |
+| On a phone, a few gestures are felt | A switch, a long press and a payment. Never every button |
 | Light and dark mode, always both | People already chose one |
 | Hebrew runs right to left, the logo stays in place | Translating is not mirroring |
 | On Apple devices, real system components | An imitation always feels off, and is slower |
@@ -165,6 +184,7 @@ The code is TypeScript, with one small file for each part and each group of chec
 |---|---|
 | `src/starter` | The basic parts. Each one has its behavior and its styles side by side, such as `select.ts` and `select.css` |
 | `src/data` | The chart, the summary cards and the table |
+| `src/billing`, `src/shop`, `src/server` | Pricing, billing, the cart, and the server side for Stripe |
 | `src/checker` | The checker. The checks themselves are in `page/rules`, grouped by subject |
 | `skills/unshout` | What people install. The rules are written here, and `assets` and `scripts` are built from `src` |
 
@@ -174,7 +194,7 @@ npm run build   # after a change in src
 npm run check   # style, types, an up to date build, and the tests
 ```
 
-You need Node 22.18 or newer, and Chrome. The tests use a real browser and the real logo services. GitHub runs all of them except the two that download logos, because SVGL refuses requests from servers.
+You need Node 22.18 or newer, and Chrome. The tests use a real browser and the real logo services. One more test goes through a real Stripe sandbox, and runs only when `STRIPE_SANDBOX_KEY` is set. GitHub runs all of them except the two that download logos, because SVGL refuses requests from servers.
 
 ## License and credit
 

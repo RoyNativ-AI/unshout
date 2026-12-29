@@ -4,6 +4,25 @@ import { ownText } from "../dom.ts";
 
 const MIN_TAP_SIZE = 44;
 
+// Hints: a row of question marks is noise, and the hint of the browser itself comes late and unstyled
+export function checkHints({ visible, add }: Page) {
+  const MAX_ON_SCREEN = 2;
+  const isMark = (element: Element) =>
+    element.matches("button, a, [role='button'], abbr, span") &&
+    element.getBoundingClientRect().width <= 48 &&
+    (/^[?\u24d8\u2139]$/.test(element.textContent?.trim() ?? "") ||
+      /^(help|info|more info)$/i.test(element.getAttribute("aria-label") ?? ""));
+  const marks = visible.filter((element) => isMark(element) && ![...element.children].some(isMark));
+  const list = marks
+    .map((mark) => mark.closest("nav, ul, ol, table, [role='menu'], .form-card"))
+    .find((group, index, all) => group && all.indexOf(group) !== index);
+  if (list) add("warning", "A48", list, "A question mark on several rows, explain on hover or in one line under the group");
+  else if (marks.length > MAX_ON_SCREEN)
+    add("warning", "A48", marks[0], `${marks.length} question marks on one screen, keep the one that is needed`);
+  for (const element of visible.filter((item) => item.matches("button[title], a[title], [role='button'][title]")))
+    add("warning", "A48", element, "The hint of the browser comes late and has its own look, use the hint of the design");
+}
+
 export function checkMenuIcons({ visible, add }: Page) {
   for (const button of visible.filter((element) => element.matches("button, [role='button'], summary, a"))) {
     const icon = button.querySelector("svg");
