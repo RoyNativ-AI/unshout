@@ -64,11 +64,19 @@
   padding-top: 12px;
 }
 
+.sheet-body p {
+  text-wrap: balance; /* when it needs two lines, they are about equal (A19) */
+}
+
 .sheet-actions {
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
   gap: 8px;
+}
+
+.sheet-actions .button {
+  max-width: none;
 }
 
 .handle {

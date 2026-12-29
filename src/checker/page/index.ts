@@ -5,7 +5,9 @@ import type { Finding, Page } from "../types.ts";
 import { describe, isVisible } from "./dom.ts";
 import {
   checkButtonArrows,
+  checkButtonWidth,
   checkDateFields,
+  checkDeleteButtons,
   checkDragOnPhone,
   checkFileButtons,
   checkInputs,
@@ -61,6 +63,8 @@ const CHECKS = [
   checkLonelyButtons,
   checkOneLineLabels,
   checkDragOnPhone,
+  checkButtonWidth,
+  checkDeleteButtons,
   checkPeriodButton,
   checkPeriodList,
   checkRowOfControls,

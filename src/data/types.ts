@@ -23,7 +23,9 @@ export interface TableColumn {
   label: string;
   type: "text" | "choice" | "money" | "date";
   choices?: string[];
-  tones?: Record<string, string>;
+  tones?: Record<string, string>; // a color for each choice
+  icons?: Record<string, string>; // an SVG for each choice
+  icon?: string; // an SVG for the column itself, instead of the one for its type
 }
 
 export interface TableOptions {

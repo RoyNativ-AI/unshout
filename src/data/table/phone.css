@@ -1,12 +1,9 @@
-/* On a phone the table goes from edge to edge and scrolls inside itself, both ways (A41) */
+/* On a phone the table keeps its frame, on the same lines as the search (A38), and scrolls inside itself both ways (A41) */
 @media (max-width: 767px) {
   .table-frame {
     max-height: calc(100dvh - 248px - env(safe-area-inset-bottom)); /* the page itself stays still */
-    margin-inline: -20px;
-    border-inline: 0;
-    border-radius: 0;
     overscroll-behavior: contain;
-    scroll-padding: 44px 0 44px 150px;
+    scroll-padding: 44px 0 44px 132px;
     scrollbar-width: none;
   }
 
@@ -16,26 +13,16 @@
 
   .data-table .main-cell {
     left: 0;
-    width: 150px;
-    min-width: 150px;
-    max-width: 150px;
+    width: 132px;
+    min-width: 132px;
+    max-width: 132px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .data-table td.main-cell,
-  .data-table .main-cell button,
-  .data-table .group-row td {
-    padding-inline-start: 20px;
-  }
-
   /* Wide enough that the last column in view is cut, which shows that there is more */
   .data-table :is(th, td):not(.main-cell, .pick, [colspan]) {
-    min-width: 136px;
-  }
-
-  .group-name {
-    left: 20px;
+    min-width: 116px;
   }
 
   .cell-input {

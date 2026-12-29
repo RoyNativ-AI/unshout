@@ -1,6 +1,7 @@
 import { byKey, indexOfFocused, need } from "../../shared/dom.ts";
 import { make } from "../make.ts";
 import type { CellValue, TableColumn } from "../types.ts";
+import { labelOfChoice } from "./option-label.ts";
 
 const GAP = 6;
 const EDGE = 12;
@@ -23,12 +24,15 @@ export function createChoiceList(root: HTMLElement) {
     panel.style.top = `${isBelow ? box.bottom + GAP : box.top - panel.offsetHeight - GAP}px`;
   };
 
-  const open = (beside: HTMLElement, { choices = [], tones }: TableColumn, current: CellValue | null, done: (name: string) => void) => {
+  const open = (beside: HTMLElement, column: TableColumn, current: CellValue | null, done: (name: string) => void) => {
     anchor = beside;
     panel.replaceChildren(
-      ...choices.map((name) => {
-        const label = make("span", { className: `option-label${tones ? " status" : ""}`, "data-tone": tones?.[name] ?? "" }, name);
-        const option = make("div", { className: "option", role: "option", tabIndex: -1, "aria-selected": name === current }, label);
+      ...(column.choices ?? []).map((name) => {
+        const option = make(
+          "div",
+          { className: "option", role: "option", tabIndex: -1, "aria-selected": name === current },
+          ...labelOfChoice(name, column),
+        );
         option.addEventListener("click", () => {
           panel.hidePopover();
           done(name);

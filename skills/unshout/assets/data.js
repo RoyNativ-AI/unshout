@@ -327,6 +327,20 @@
     return { focus, edit, keepReachable };
   }
 
+  // src/data/table/option-label.ts
+  var textOf = (text) => make("span", { className: "option-label" }, text);
+  function labelWithIcon(text, svg = "") {
+    if (!svg) return [textOf(text)];
+    const icon2 = make("span", { className: "option-icon", "aria-hidden": "true" });
+    icon2.innerHTML = svg;
+    return [icon2, textOf(text)];
+  }
+  function labelOfChoice(name, { tones, icons }) {
+    if (!tones) return labelWithIcon(name, icons?.[name]);
+    const dot = make("span", { className: "status", "data-tone": tones[name] ?? "" });
+    return [make("span", { className: "option-icon", "aria-hidden": "true" }, dot), textOf(name)];
+  }
+
   // src/data/table/choice-list.ts
   var GAP = 6;
   var EDGE = 12;
@@ -344,12 +358,15 @@
       panel.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - panel.offsetWidth - EDGE))}px`;
       panel.style.top = `${isBelow ? box.bottom + GAP : box.top - panel.offsetHeight - GAP}px`;
     };
-    const open = (beside, { choices = [], tones }, current, done) => {
+    const open = (beside, column, current, done) => {
       anchor = beside;
       panel.replaceChildren(
-        ...choices.map((name) => {
-          const label = make("span", { className: `option-label${tones ? " status" : ""}`, "data-tone": tones?.[name] ?? "" }, name);
-          const option = make("div", { className: "option", role: "option", tabIndex: -1, "aria-selected": name === current }, label);
+        ...(column.choices ?? []).map((name) => {
+          const option = make(
+            "div",
+            { className: "option", role: "option", tabIndex: -1, "aria-selected": name === current },
+            ...labelOfChoice(name, column)
+          );
           option.addEventListener("click", () => {
             panel.hidePopover();
             done(name);
@@ -387,6 +404,42 @@
   var FORWARD = icon(
     18,
     "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"
+  );
+  var SORT_UP = icon(
+    24,
+    "M126,128a6,6,0,0,1-6,6H48a6,6,0,0,1,0-12h72A6,6,0,0,1,126,128ZM48,70H184a6,6,0,0,0,0-12H48a6,6,0,0,0,0,12Zm56,116H48a6,6,0,0,0,0,12h56a6,6,0,0,0,0-12Zm124.24-22.24a6,6,0,0,0-8.48,0L190,193.51V112a6,6,0,0,0-12,0v81.51l-29.76-29.75a6,6,0,0,0-8.48,8.48l40,40a6,6,0,0,0,8.48,0l40-40A6,6,0,0,0,228.24,163.76Z"
+  );
+  var SORT_DOWN = icon(
+    24,
+    "M42,128a6,6,0,0,1,6-6h72a6,6,0,0,1,0,12H48A6,6,0,0,1,42,128Zm6-58h56a6,6,0,0,0,0-12H48a6,6,0,0,0,0,12ZM184,186H48a6,6,0,0,0,0,12H184a6,6,0,0,0,0-12ZM228.24,83.76l-40-40a6,6,0,0,0-8.48,0l-40,40a6,6,0,0,0,8.48,8.48L178,62.49V144a6,6,0,0,0,12,0V62.49l29.76,29.75a6,6,0,0,0,8.48-8.48Z"
+  );
+  var TEXT = icon(
+    24,
+    "M206,56V88a6,6,0,0,1-12,0V62H134V194h26a6,6,0,0,1,0,12H96a6,6,0,0,1,0-12h26V62H62V88a6,6,0,0,1-12,0V56a6,6,0,0,1,6-6H200A6,6,0,0,1,206,56Z"
+  );
+  var CHOICE = icon(
+    24,
+    "M82,64a6,6,0,0,1,6-6H216a6,6,0,0,1,0,12H88A6,6,0,0,1,82,64Zm134,58H88a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Zm0,64H88a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12ZM44,54A10,10,0,1,0,54,64,10,10,0,0,0,44,54Zm0,128a10,10,0,1,0,10,10A10,10,0,0,0,44,182Zm0-64a10,10,0,1,0,10,10A10,10,0,0,0,44,118Z"
+  );
+  var MONEY2 = icon(
+    24,
+    "M152,122H134V54h10a34,34,0,0,1,34,34,6,6,0,0,0,12,0,46.06,46.06,0,0,0-46-46H134V24a6,6,0,0,0-12,0V42H112a46,46,0,0,0,0,92h10v68H104a34,34,0,0,1-34-34,6,6,0,0,0-12,0,46.06,46.06,0,0,0,46,46h18v18a6,6,0,0,0,12,0V214h18a46,46,0,0,0,0-92Zm-40,0a34,34,0,0,1,0-68h10v68Zm40,80H134V134h18a34,34,0,0,1,0,68Z"
+  );
+  var DATE2 = icon(
+    24,
+    "M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Z"
+  );
+  var TODAY = icon(
+    24,
+    "M122,40V16a6,6,0,0,1,12,0V40a6,6,0,0,1-12,0Zm68,88a62,62,0,1,1-62-62A62.07,62.07,0,0,1,190,128Zm-12,0a50,50,0,1,0-50,50A50.06,50.06,0,0,0,178,128ZM59.76,68.24a6,6,0,1,0,8.48-8.48l-16-16a6,6,0,0,0-8.48,8.48Zm0,119.52-16,16a6,6,0,1,0,8.48,8.48l16-16a6,6,0,1,0-8.48-8.48ZM192,70a6,6,0,0,0,4.24-1.76l16-16a6,6,0,0,0-8.48-8.48l-16,16A6,6,0,0,0,192,70Zm4.24,117.76a6,6,0,0,0-8.48,8.48l16,16a6,6,0,0,0,8.48-8.48ZM46,128a6,6,0,0,0-6-6H16a6,6,0,0,0,0,12H40A6,6,0,0,0,46,128Zm82,82a6,6,0,0,0-6,6v24a6,6,0,0,0,12,0V216A6,6,0,0,0,128,210Zm112-88H216a6,6,0,0,0,0,12h24a6,6,0,0,0,0-12Z"
+  );
+  var WEEK = icon(
+    24,
+    "M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-70-78a10,10,0,1,1-10-10A10,10,0,0,1,138,132Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,132ZM94,172a10,10,0,1,1-10-10A10,10,0,0,1,94,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,138,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,172Z"
+  );
+  var MONTH = icon(
+    24,
+    "M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-98-90v64a6,6,0,0,1-12,0V129.71l-7.32,3.66a6,6,0,1,1-5.36-10.74l16-8A6,6,0,0,1,110,120Zm59.57,29.25L148,178h20a6,6,0,0,1,0,12H136a6,6,0,0,1-4.8-9.6L160,142a10,10,0,1,0-16.65-11A6,6,0,1,1,133,125a22,22,0,1,1,36.62,24.26Z"
   );
 
   // src/data/table/query.ts
@@ -436,9 +489,10 @@
     money: ["Lowest first", "Highest first"],
     date: ["Oldest first", "Newest first"]
   };
-  var labelOf = (text, tone) => make("span", { className: `option-label${tone === void 0 ? "" : " status"}`, "data-tone": tone ?? "" }, text);
+  var TYPE_ICONS = { text: TEXT, choice: CHOICE, money: MONEY2, date: DATE2 };
+  var PERIOD_ICONS = { Today: TODAY, "Last 7 days": WEEK, "Last 30 days": MONTH };
   function optionOf(label, press) {
-    const option = make("button", { className: "option", type: "button" }, label);
+    const option = make("button", { className: "option", type: "button" }, ...label);
     option.addEventListener("click", press);
     return option;
   }
@@ -460,7 +514,7 @@
     const sortingFor = ({ key, type }, again) => ORDER[type].map((text, index) => {
       const isDown = index === 1;
       const isOn = state.sort?.key === key && state.sort.isDown === isDown;
-      return toggleOf(labelOf(text), isOn, () => {
+      return toggleOf(labelWithIcon(text, isDown ? SORT_DOWN : SORT_UP), isOn, () => {
         state.sort = isOn ? null : { key, isDown };
         render();
         again(index);
@@ -472,7 +526,8 @@
       const names = isChoice ? column.choices ?? [] : Object.keys(PERIODS);
       return names.map((name, index) => {
         const isOn = filter instanceof Set ? filter.has(name) : filter === name;
-        return toggleOf(labelOf(name, column.tones && (column.tones[name] ?? "")), isOn, () => {
+        const label = isChoice ? labelOfChoice(name, column) : labelWithIcon(name, PERIOD_ICONS[name]);
+        return toggleOf(label, isOn, () => {
           if (isChoice) {
             const chosen = new Set(filter instanceof Set ? filter : []);
             if (!chosen.delete(name)) chosen.add(name);
@@ -537,7 +592,7 @@
     };
     const showColumns = () => {
       const options = columns.map((column) => {
-        const option = optionOf(labelOf(column.label), () => {
+        const option = optionOf(labelWithIcon(column.label, column.icon ?? TYPE_ICONS[column.type]), () => {
           showColumn(column, true);
           need(panel, "button").focus({ focusVisible: false });
         });

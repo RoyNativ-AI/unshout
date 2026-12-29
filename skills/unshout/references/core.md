@@ -140,9 +140,14 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 
 ## A15. Buttons in one panel are a set
 - Same height and same size in the same panel.
-- On a phone they fill the width and stack with a small gap. Two equal choices sit side by side at equal width.
+- **On a phone a button fills the width**, from the start line to the end line, on the page and in a panel. Several stack with a small gap. Two equal choices sit side by side at equal width.
+- **On a computer it is as wide as its words, up to 320px.** It never stretches across the page.
+- Small controls keep the width of their words on a phone too: a button inside a row, such as `Edit photo`, the period button (A36), and chips.
 - At most one filled button per panel. The others are outlined.
-- When the panel confirms a deletion, nothing is filled: the safe choice is outlined, and the destructive one is outlined with red text.
+- **A delete button never looks like a regular one.** Red words on a soft red background, with a trash icon when it stands on the page. It is the same part everywhere, and it asks first or can be undone (D8).
+- When the panel confirms a deletion, nothing has a strong fill: the safe choice is outlined, and the destructive one is the soft red.
+- It is the last thing on its screen, away from the buttons people press often.
+- To check: the script warns about a delete button that is not red, and about a button that stands alone on a phone and does not fill the width.
 
 ## A16. Errors and waiting talk like a person
 - An error says what happened and what to do next, with a button that does it. Never only "Something went wrong" or a code.
@@ -163,8 +168,9 @@ No emoji anywhere in the interface: headings, buttons, menus, badges, empty stat
 - Do not swap every emoji for an icon. If it added nothing, remove it.
 - Text that people type themselves may contain emoji and stays as they wrote it.
 
-## A19. The last line is never a single word
-A heading or description must not end with one word alone on its last line, at any width.
+## A19. The last line is never a word or two
+A heading or description must not end with one word alone on its last line, at any width. Two short words under a full line look just as wrong.
+- **Either fewer words or more.** Shorten the text until it is one line, or let the last line reach about half of the longest one. `Its 12 files are deleted for good.` is better than two sentences that end with `be undone.`
 - Shorten or reword the text first. A description that needs three lines on a phone is usually too long anyway.
 - Then add `text-wrap: balance` to headings and short centered text, and `text-wrap: pretty` to longer text.
 - Do not force it with `<br>`, which breaks at other widths.
@@ -275,8 +281,10 @@ A dropdown, menu or settings list is not a bare column of words. Every row start
 - The icon says something about that row. The same icon repeated on every row, or a dot, does not count.
 - **What to use:** an icon from the set (A28) for actions and places, a real logo for companies (A24), a photo or initial for people, a color dot for colors, and a small preview for themes and layouts.
 - **Languages** get a letter from their own script, such as `A`, `א` or `あ`. Not a flag, since a language is not a country.
-- Lists of plain numbers, dates or times, and a history of past chats, stay as text.
-- To check: the script warns about a list of choices with no icons, and about a list where only some rows have one.
+- **Periods and sorting count too:** a clock for the last hour, a sun for today, a calendar for a week or a month, and arrows for up and down.
+- The words are always beside the icon. An icon alone is not an option in a list.
+- Lists of plain numbers, and a history of past chats, stay as text.
+- To check: open each list with `--click`. The script warns about a list of choices with no icons, also when its rows are plain buttons, and about a list where only some rows have one.
 
 ## A30. A headline fits on one line
 On a phone, the main heading is one line. If it wraps, make the words fewer before making the text smaller.
@@ -342,6 +350,7 @@ Most generated date filters either stop at "Last 30 days", or list every period 
 - Two periods that give almost the same answer are one too many, such as `Today` beside `Last 24 hours`.
 - Everything that is not in the list is reached through `Between dates`, which has hours too.
 - **Between dates:** a calendar for the first and last day, with a start time and an end time.
+- Every row has its icon beside the words (A29).
 - Start on the period people check most, such as `Today` for orders. A live screen does not start with 30 days.
 - **It looks like the rest of the product:** the same panel, rows, buttons, font and accent color. Never the browser's own date field or an unstyled calendar from a library.
 - The calendar opens inside the same panel, with a way back (A33). On a phone all of it is a sheet from the bottom.
@@ -415,7 +424,7 @@ A number alone does not say whether things are good. Every main number is seen o
 - Grouping shows the count and the sum beside each group's name.
 - Money lines up at the end of its column with equal-width digits (C66). Thin lines, one background, no striped rows.
 - Above the table there is only search and what people really use. `Add` sits at the end of the list, where the new row appears.
-- **On a phone it is still a table.** It goes from edge to edge and scrolls inside itself, up and sideways, while the page stays still. The first column, the column names and the last row do not move. The last column that fits is cut in the middle, so people see that there is more.
+- **On a phone it is still a table.** It keeps its margins and its round frame, on the same lines as the search above it and the button below it (A38). It never touches the edges of the screen. It scrolls inside itself, up and sideways, while the page stays still. The first column, the column names and the last row do not move. The last column that fits is cut in the middle, so people see that there is more.
 - On a phone the row numbers disappear to leave room, and pressing a name opens the whole record in a sheet without bringing up the keyboard, so nobody must scroll sideways to read one row. The other cells are edited in place.
 - To check: the script warns about a table that is wider than the phone and pushes the page or loses its first column, and about a long table whose column names scroll away. Then edit a cell, sort and group with the keyboard alone. Ready part: `createTable` in [data.js](../assets/data.js).
 

@@ -149,6 +149,58 @@ var unshout = (() => {
     return parts;
   }
 
+  // src/checker/page/color.ts
+  var pen = createPen();
+  function createPen() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("This browser cannot draw on a canvas");
+    return context;
+  }
+  var toRgba = (color) => {
+    pen.clearRect(0, 0, 1, 1);
+    pen.fillStyle = color;
+    pen.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  var blend = ([r, g, b, a], under) => [r, g, b].map((channel, i) => channel * a + under[i] * (1 - a));
+  var luminance = (rgb) => {
+    const [r, g, b] = rgb.map((value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  var isNeon = (color) => {
+    const [red, green, blue, alpha] = toRgba(color);
+    if (alpha < 0.5) return false;
+    const [r, g, b] = [red, green, blue].map((value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const chroma = Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+    return chroma > 0.28 || lightness > 0.8 && chroma > 0.15;
+  };
+  var backdropOf = (element) => {
+    const layers = [];
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.backgroundImage !== "none" || style.backdropFilter && style.backdropFilter !== "none") return null;
+      if (Number(style.opacity) < 1) return null;
+      const color = toRgba(style.backgroundColor);
+      if (color[3] > 0) layers.push(color);
+      if (color[3] === 1) break;
+      if (style.position === "fixed" || style.position === "absolute") return null;
+    }
+    return layers.reduceRight((under, layer) => blend(layer, under), [255, 255, 255]);
+  };
+
   // src/checker/page/rules/controls.ts
   var MIN_TAP_SIZE = 44;
   function checkMenuIcons({ visible, add }) {
@@ -244,6 +296,37 @@ var unshout = (() => {
       if (count > 5)
         add("warning", "A36", list, `${count} ready periods, keep the three or four that fit this screen and one for exact dates`);
   }
+  function checkButtonWidth({ isPhone, visible, add }) {
+    if (!isPhone) return;
+    const SMALL = 40;
+    for (const button of visible.filter((element) => element.matches("button:not([aria-haspopup]), [role='button']"))) {
+      const { borderTopWidth, borderTopColor, backgroundColor } = getComputedStyle(button);
+      const hasShape = toRgba(backgroundColor)[3] > 0 || parseFloat(borderTopWidth) > 0 && toRgba(borderTopColor)[3] > 0;
+      const parent = button.parentElement;
+      if (!hasShape || !parent || !button.innerText.trim()) continue;
+      const box = button.getBoundingClientRect();
+      if (box.height < SMALL || parent.matches("li, td, nav, [role='status']")) continue;
+      const isAlone = [...parent.children].every((other) => {
+        const { top, bottom, width } = other.getBoundingClientRect();
+        return other === button || !width || bottom <= box.top || top >= box.bottom;
+      });
+      const { paddingLeft, paddingRight } = getComputedStyle(parent);
+      const room = parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      if (isAlone && room > document.documentElement.clientWidth * 0.6 && box.width < room * 0.9)
+        add("warning", "A15", button, "On a phone a button fills the width");
+    }
+  }
+  function checkDeleteButtons({ visible, add }) {
+    const isRed = (color) => {
+      const [red, green, blue, alpha] = toRgba(color);
+      return alpha > 0.5 && red > green + 40 && red > blue + 40;
+    };
+    for (const button of visible.filter((element) => element.matches("button, [role='button'], [role='menuitem']"))) {
+      if (!/^(delete|erase|מחק|מחיק)/i.test(button.innerText.trim())) continue;
+      const { color, backgroundColor } = getComputedStyle(button);
+      if (!isRed(color) && !isRed(backgroundColor)) add("warning", "A15", button, "A delete button looks like a regular one, make it red");
+    }
+  }
 
   // src/checker/page/rules/document.ts
   function checkLogo({ visible, add }) {
@@ -302,58 +385,6 @@ var unshout = (() => {
     }
   }
 
-  // src/checker/page/color.ts
-  var pen = createPen();
-  function createPen() {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 1;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    if (!context) throw new Error("This browser cannot draw on a canvas");
-    return context;
-  }
-  var toRgba = (color) => {
-    pen.clearRect(0, 0, 1, 1);
-    pen.fillStyle = color;
-    pen.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
-    return [r, g, b, a / 255];
-  };
-  var blend = ([r, g, b, a], under) => [r, g, b].map((channel, i) => channel * a + under[i] * (1 - a));
-  var luminance = (rgb) => {
-    const [r, g, b] = rgb.map((value) => {
-      const channel = value / 255;
-      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  var isNeon = (color) => {
-    const [red, green, blue, alpha] = toRgba(color);
-    if (alpha < 0.5) return false;
-    const [r, g, b] = [red, green, blue].map((value) => {
-      const channel = value / 255;
-      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-    });
-    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-    const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-    const chroma = Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
-    return chroma > 0.28 || lightness > 0.8 && chroma > 0.15;
-  };
-  var backdropOf = (element) => {
-    const layers = [];
-    for (let node = element; node; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (style.backgroundImage !== "none" || style.backdropFilter && style.backdropFilter !== "none") return null;
-      if (Number(style.opacity) < 1) return null;
-      const color = toRgba(style.backgroundColor);
-      if (color[3] > 0) layers.push(color);
-      if (color[3] === 1) break;
-      if (style.position === "fixed" || style.position === "absolute") return null;
-    }
-    return layers.reduceRight((under, layer) => blend(layer, under), [255, 255, 255]);
-  };
-
   // src/checker/page/rules/icons.ts
   function checkIcons({ add }) {
     const isIcon = (svg) => {
@@ -388,8 +419,16 @@ var unshout = (() => {
       return icon.width > 0 && icon.left + icon.width / 2 < box.left + box.width / 2;
     });
     const isPlainValue = (row) => /^[\d\s:.,/%+-]+$/.test(row.textContent.trim());
-    for (const list of visible.filter((element) => element.matches("[role='listbox'], [role='menu'], dialog nav"))) {
-      const rows = [...list.querySelectorAll("[role='option'], [role^='menuitem'], a")];
+    const LIST = "[role='listbox'], [role='menu'], [popover], dialog nav";
+    const rowsOf = (list) => {
+      const marked = [...list.querySelectorAll("[role='option'], [role^='menuitem'], a")];
+      if (marked.length) return marked;
+      const buttons = [...list.querySelectorAll("button")].filter((button) => isVisible(button) && button.innerText.trim());
+      const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
+      return tops.size === buttons.length ? buttons.filter((button) => button.offsetWidth > list.clientWidth * 0.8) : [];
+    };
+    for (const list of visible.filter((element) => element.matches(LIST))) {
+      const rows = rowsOf(list);
       if (rows.length < MIN_ROWS || rows.every(isPlainValue)) continue;
       const count = rows.filter(hasIcon).length;
       if (count === 0) add("warning", "A29", list, "A list of choices without icons");
@@ -731,13 +770,22 @@ var unshout = (() => {
   function checkLastLines({ visible, add }) {
     const MIN_WORDS = 4;
     const MAX_LINES = 4;
+    const SHORT_END = 0.4;
     for (const element of visible) {
       if (!element.matches("h1, h2, h3, h4, h5, h6, p") && !(ownText(element) && getComputedStyle(element).display === "block")) continue;
       if (isDecorative(element)) continue;
       const words = wordBoxes(element);
       if (words.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
       const [previous, last] = words.slice(-2);
-      if ((last.top + last.bottom) / 2 > previous.bottom) add("error", "A19", element, "The last line is a single word");
+      if ((last.top + last.bottom) / 2 > previous.bottom) {
+        add("error", "A19", element, "The last line is a single word");
+        continue;
+      }
+      const isOnLastLine = ({ bottom }) => bottom > (last.top + last.bottom) / 2;
+      const widthOf = (boxes) => Math.max(...boxes.map(({ right }) => right)) - Math.min(...boxes.map(({ left }) => left));
+      const ending = words.filter(isOnLastLine);
+      if (ending.length < words.length && widthOf(ending) < widthOf(words) * SHORT_END)
+        add("warning", "A19", element, "The last line has only a few short words, use fewer words so it fits, or more so it fills the line");
     }
   }
   function checkText({ visible, add }) {
@@ -938,6 +986,8 @@ var unshout = (() => {
     checkLonelyButtons,
     checkOneLineLabels,
     checkDragOnPhone,
+    checkButtonWidth,
+    checkDeleteButtons,
     checkPeriodButton,
     checkPeriodList,
     checkRowOfControls,

@@ -1,4 +1,5 @@
 import type { Page } from "../../types.ts";
+import { toRgba } from "../color.ts";
 import { ownText } from "../dom.ts";
 
 const MIN_TAP_SIZE = 44;
@@ -111,4 +112,37 @@ export function checkPeriodList({ visible, add }: Page) {
   for (const [list, count] of lists)
     if (count > 5)
       add("warning", "A36", list, `${count} ready periods, keep the three or four that fit this screen and one for exact dates`);
+}
+
+export function checkButtonWidth({ isPhone, visible, add }: Page) {
+  if (!isPhone) return;
+  const SMALL = 40; // lower buttons sit inside rows
+  for (const button of visible.filter((element) => element.matches("button:not([aria-haspopup]), [role='button']"))) {
+    const { borderTopWidth, borderTopColor, backgroundColor } = getComputedStyle(button);
+    const hasShape = toRgba(backgroundColor)[3] > 0 || (parseFloat(borderTopWidth) > 0 && toRgba(borderTopColor)[3] > 0);
+    const parent = button.parentElement;
+    if (!hasShape || !parent || !button.innerText.trim()) continue;
+    const box = button.getBoundingClientRect();
+    if (box.height < SMALL || parent.matches("li, td, nav, [role='status']")) continue;
+    const isAlone = [...parent.children].every((other) => {
+      const { top, bottom, width } = other.getBoundingClientRect();
+      return other === button || !width || bottom <= box.top || top >= box.bottom;
+    });
+    const { paddingLeft, paddingRight } = getComputedStyle(parent);
+    const room = parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    if (isAlone && room > document.documentElement.clientWidth * 0.6 && box.width < room * 0.9)
+      add("warning", "A15", button, "On a phone a button fills the width");
+  }
+}
+
+export function checkDeleteButtons({ visible, add }: Page) {
+  const isRed = (color: string) => {
+    const [red, green, blue, alpha] = toRgba(color);
+    return alpha > 0.5 && red > green + 40 && red > blue + 40;
+  };
+  for (const button of visible.filter((element) => element.matches("button, [role='button'], [role='menuitem']"))) {
+    if (!/^(delete|erase|מחק|מחיק)/i.test(button.innerText.trim())) continue;
+    const { color, backgroundColor } = getComputedStyle(button);
+    if (!isRed(color) && !isRed(backgroundColor)) add("warning", "A15", button, "A delete button looks like a regular one, make it red");
+  }
 }

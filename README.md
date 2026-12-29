@@ -100,7 +100,7 @@ The skill also teaches the agent to explain a product with a small moving illust
 | The logo moves, with an idea from the product | It is part of the design |
 | Never a popup on top of a popup | People lose their place |
 | Cards in a group have the same number of text lines | One long card breaks the row |
-| No single word alone on the last line | It looks like a mistake |
+| No word or two alone on the last line | It looks like a mistake |
 | One accent color, chosen for the product | Not the default purple |
 | Light and dark mode, always both | People already chose one |
 | Hebrew runs right to left, the logo stays in place | Translating is not mirroring |
