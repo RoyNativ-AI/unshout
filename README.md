@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 68 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 69 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 

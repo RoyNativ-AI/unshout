@@ -78,7 +78,9 @@ var settle = (page, { quiet = 150, limit = 1500 } = {}) => page.evaluate(
 
 // src/checker/jobs.ts
 var MOST = 6;
+var LONG = 8;
 async function openLists(page, jobs, readOpenList2) {
+  const long = [];
   const start = page.url();
   for (const [index, job] of [...jobs.entries()].filter(([, { canOpen }]) => canOpen).slice(0, MOST)) {
     const button = page.locator(`[data-unshout-job="${index}"]`);
@@ -86,15 +88,20 @@ async function openLists(page, jobs, readOpenList2) {
       () => true,
       () => false
     ))
-      return;
+      return long;
     await settle(page);
-    if (page.url() !== start) return;
+    if (page.url() !== start) return long;
     const list = await page.evaluate(readOpenList2(index));
     if (list) Object.assign(job, { options: list.options, open: list.look });
+    if (list && list.count > LONG && !list.hasSearch) {
+      const message = `"${job.name}" opens ${list.count} choices without a search, put one at the top of the list`;
+      long.push({ level: "error", rule: "A69", where: job.where, message });
+    }
     await page.keyboard.press("Escape");
     await settle(page);
-    if (await page.evaluate(readOpenList2(index))) return;
+    if (await page.evaluate(readOpenList2(index))) return long;
   }
+  return long;
 }
 var isSame = (one, other) => {
   if (one.type !== other.type) return false;
@@ -213,9 +220,12 @@ async function checkWidth(browser2, options2, target, width) {
       });
       looks.push(await page.evaluate(readColors));
     }
-    if (options2.targets.length > 1) {
+    if (!options2.steps.length && !options2.filter.length) {
       const jobs = await page.evaluate(collectJobs);
-      if (width === Math.max(...options2.widths)) await openLists(page, jobs, readOpenList);
+      if (width === Math.max(...options2.widths)) {
+        const long = await openLists(page, jobs, readOpenList);
+        for (const { findings: findings2 } of results) findings2.push(...long);
+      }
       for (const result of results) result.jobs = jobs;
     }
     if (looks[0] === looks[1]) results[0].findings.push(SAME_IN_BOTH);

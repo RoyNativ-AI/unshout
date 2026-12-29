@@ -143,6 +143,12 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.equal(same.findings.filter(({ rule }) => rule === "A45").length, 0);
   });
 
+  test("a long list without a search is reported, also when it is closed", async () => {
+    const { findings } = await check("long-list.html", "--widths", "1440");
+    const long = findings.filter(({ rule }) => rule === "A69").map(({ where }) => where);
+    assert.deepEqual(long.sort(), ["button#plain", "select#native"], "a short list, and a list with a search, are fine");
+  });
+
   test("numbers and charts that ignore the filter are reported", async () => {
     const { findings } = await check("filter.html", "--widths", "1440", "--filter", "#month");
     const ignored = findings.filter(({ rule }) => rule === "A46").map(({ where }) => where);

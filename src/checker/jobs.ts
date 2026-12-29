@@ -4,10 +4,12 @@ import { settle } from "./settle.ts";
 import type { Finding, Job } from "./types.ts";
 
 const MOST = 6; // lists opened on one page
-type OpenList = { look: string; options: string[] } | null;
+const LONG = 8;
+type OpenList = { look: string; options: string[]; count: number; hasSearch: boolean } | null;
 
-// Opens the lists of the page one by one, so that what is hidden can be compared too
-export async function openLists(page: Page, jobs: Job[], readOpenList: (index: number) => string) {
+// Opens the lists of the page one by one, so that what is hidden is seen too. Returns the long ones without a search.
+export async function openLists(page: Page, jobs: Job[], readOpenList: (index: number) => string): Promise<Finding[]> {
+  const long: Finding[] = [];
   const start = page.url();
   for (const [index, job] of [...jobs.entries()].filter(([, { canOpen }]) => canOpen).slice(0, MOST)) {
     const button = page.locator(`[data-unshout-job="${index}"]`);
@@ -17,16 +19,21 @@ export async function openLists(page: Page, jobs: Job[], readOpenList: (index: n
         () => false,
       ))
     )
-      return;
+      return long;
     await settle(page);
-    if (page.url() !== start) return;
+    if (page.url() !== start) return long;
     const list = await page.evaluate<OpenList>(readOpenList(index));
     if (list) Object.assign(job, { options: list.options, open: list.look });
+    if (list && list.count > LONG && !list.hasSearch) {
+      const message = `"${job.name}" opens ${list.count} choices without a search, put one at the top of the list`;
+      long.push({ level: "error", rule: "A69", where: job.where, message });
+    }
     await page.keyboard.press("Escape");
     await settle(page);
     // It does not close with Escape, and an open list would cover the next one
-    if (await page.evaluate<OpenList>(readOpenList(index))) return;
+    if (await page.evaluate<OpenList>(readOpenList(index))) return long;
   }
+  return long;
 }
 
 const isSame = (one: Job, other: Job) => {

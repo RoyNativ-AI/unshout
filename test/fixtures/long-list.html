@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Long lists</title>
+<style>body{font:16px/1.5 Arial;margin:24px}button,select,input{font:inherit;height:44px;border:1px solid #777;border-radius:12px;padding:0 14px}.panel{position:absolute;padding:6px;border:1px solid #777;border-radius:16px;background:#fff}</style></head>
+<body><h1>Long lists</h1>
+<select id="native" aria-label="Country"></select>
+<select id="short" aria-label="Size"><option>Small</option><option>Large</option></select>
+<button id="plain" type="button" aria-haspopup="listbox" aria-expanded="false">All repos</button>
+<button id="searched" type="button" aria-haspopup="dialog" aria-expanded="false">All people</button>
+<script>
+  // The lists are made when they open, like in most component libraries
+  const names = Array.from({ length: 12 }, (_, index) => `Name ${index + 1}`);
+  document.querySelector("#native").append(...names.map((name) => new Option(name)));
+  let panel;
+  const close = () => { panel?.remove(); panel = null; };
+  for (const [id, hasSearch] of [["plain", false], ["searched", true]])
+    document.getElementById(id).addEventListener("click", () => {
+      close();
+      panel = Object.assign(document.createElement("div"), { className: "panel" });
+      panel.setAttribute("role", hasSearch ? "dialog" : "listbox");
+      const search = hasSearch ? '<input type="search" aria-label="Search">' : "";
+      panel.innerHTML = search + names.map((name) => `<div role="option">${name}</div>`).join("");
+      document.body.append(panel);
+    });
+  addEventListener("keydown", ({ key }) => key === "Escape" && close());
+</script>
+</body></html>

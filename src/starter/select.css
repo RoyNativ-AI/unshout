@@ -102,19 +102,47 @@
   font-weight: 500;
 }
 
-/* Stays at the top while the list moves under it */
-.select-search {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  width: 100%;
-  min-height: 44px;
-  margin-bottom: 4px;
-  padding: 0 13px;
-  border: 0;
+/* A long list: the search stays at the top, and only the list under it moves */
+.select-panel[data-long]:popover-open {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.list-options {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px; /* the icon and the words stand on the lines of the options */
+  margin: 0 -6px 6px;
+  padding: 0 19px;
   border-bottom: 1px solid var(--line);
+}
+
+.list-search svg {
+  flex: none;
+  margin: 0 2px;
+  color: var(--quiet);
+}
+
+.select-search {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
   outline: none; /* the only field here, so the text cursor is enough */
-  background: var(--raised);
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-size: 16px;
 }
 
@@ -125,6 +153,10 @@
 .select-search::placeholder {
   color: var(--quiet);
   opacity: 1;
+}
+
+.select-panel .option[data-marked] {
+  background: var(--hover);
 }
 
 .select-nothing:not(:empty) {

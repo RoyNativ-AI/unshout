@@ -22,6 +22,23 @@ export function checkTypedChoices({ visible, add }: Page) {
   }
 }
 
+const LONG = 8;
+
+// A list that is open now, or the browser's own list. Closed ones are opened in ../../jobs.ts.
+export function checkLongLists({ visible, add }: Page) {
+  const report = (element: Element, count: number) =>
+    add("error", "A69", element, `${count} choices and no search, put a search at the top of the list`);
+  for (const element of visible) {
+    if (element instanceof HTMLSelectElement && element.options.length > LONG) report(element, element.options.length);
+    if (!element.matches("[role='listbox']")) continue;
+    const count = element.querySelectorAll("[role='option']").length;
+    const around = element.closest("[role='dialog'], dialog, [popover]") ?? element.parentElement ?? element;
+    const isTyped = element.id && document.querySelector(`input[aria-controls="${CSS.escape(element.id)}"]`);
+    if (count > LONG && !isTyped && !around.querySelector("input:not([type='hidden'], [type='checkbox'], [type='radio'])"))
+      report(element, count);
+  }
+}
+
 // Boxes under each other, each with its own border and a gap after it
 export function checkConnectedFields({ visible, add }: Page) {
   const groups = new Map<Element, Element[]>();
