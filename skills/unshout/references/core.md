@@ -488,6 +488,7 @@ Pick the sizes once, before the first screen, and use only them. AI picks a new 
 
 ## A44. Space shows what belongs together
 Distance is read before words. When every gap is the same, the eye cannot tell where one group ends.
+- **Cards of different things have clear space between them,** 20px or more, beside each other and under each other. With 4 to 8px, dark cards of one color join into one block and nobody sees where a project ends. Use space and not a line: a card already has an edge. Look again at the width where the cards move under each other, since that is where the space is usually forgotten.
 - **A heading sits closer to its own text than to what is above it.** The space above is about twice the space below.
 - Three distances do most of the work: 8 inside a group, 16 to 24 between groups, 48 to 96 between sections of a page. All of them are steps of 4 (C24).
 - Try space first, then a thin line, then a card. A border around everything means the spacing did not do its job.
