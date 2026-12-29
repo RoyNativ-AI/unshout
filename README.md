@@ -152,7 +152,7 @@ npm run build   # after a change in src
 npm run check   # style, types, an up to date build, and the tests
 ```
 
-You need Node 22.18 or newer, and Chrome. The tests use a real browser and the real logo services.
+You need Node 22.18 or newer, and Chrome. The tests use a real browser and the real logo services. GitHub runs all of them except the two that download logos, because SVGL refuses requests from servers.
 
 ## License and credit
 

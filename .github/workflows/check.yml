@@ -16,4 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run lint
+      - run: npm run types
+      - run: npm run build -- --check
+      # SVGL refuses requests from servers, so the two tests that download logos run only with npm test on your computer
+      - run: node --test --test-skip-pattern="/real logos|company is not found/" test/*.test.ts
