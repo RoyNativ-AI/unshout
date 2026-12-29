@@ -289,7 +289,7 @@ describe("starter components", { concurrency: 3 }, () => {
         window.range = { from, to, minutes: (+to - +from) / 60_000 };
       }),
     );
-    await page.locator("[data-range] .select-trigger").click();
+    await page.locator("[data-range] .range-trigger").click();
     await settled(page);
     return page;
   };
@@ -298,7 +298,7 @@ describe("starter components", { concurrency: 3 }, () => {
     const page = await openRange(1440);
     const expected = { "Last hour": 60, Today: 630, "Last 7 days": 6 * 1440 + 630 };
     for (const [name, minutes] of Object.entries(expected)) {
-      if (!(await page.locator(".range-panel").isVisible())) await page.locator("[data-range] .select-trigger").click();
+      if (!(await page.locator(".range-panel").isVisible())) await page.locator("[data-range] .range-trigger").click();
       await page.getByRole("button", { name, exact: true }).click();
       assert.equal(await page.evaluate(() => window.range.minutes), minutes, name);
       assert.equal(await page.locator("#range-value").textContent(), name);

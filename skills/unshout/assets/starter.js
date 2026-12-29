@@ -161,7 +161,7 @@
   // src/starter/range.ts
   function setUpRange(root) {
     const find = (selector) => need(root, selector);
-    const trigger = find(".select-trigger");
+    const trigger = find(".range-trigger");
     const [value, panel, presets, dates, month] = [".select-value", ".range-panel", ".range-presets", ".range-dates", ".month"].map(
       (selector) => find(selector)
     );

@@ -69,7 +69,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
   });
 
   test("the dashboard follows its period", async () => {
-    const period = ["--filter", ".select-trigger", "--filter", "[data-range-value='today']"];
+    const period = ["--filter", ".range-trigger", "--filter", "[data-range-value='today']"];
     const { findings } = await check("../../examples/dashboard.html", "--widths", "375", ...period);
     // An average or a percentage can be equal by chance. Totals of one day and of seven cannot.
     const ignored = findings.filter(
@@ -147,6 +147,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(tableWidths.includes(1440), "column names that scroll away were not reported");
     assert.ok(reported("A42", "odd"), "a field and a button of different shapes were not reported");
     assert.ok(reported("A36", "periods"), "a long list of periods was not reported");
+    assert.ok(reported("A36", "period-field"), "a period that looks like a form field was not reported");
     assert.ok(reported("A35", "drag-words"), "dragging on a phone was not reported");
     assert.ok(reported("A38", "off-line"), "a text beside the start line was not reported");
     assert.ok(reported("C8", "hype"), "a hype word was not reported");

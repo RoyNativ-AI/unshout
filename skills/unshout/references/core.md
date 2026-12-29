@@ -345,10 +345,13 @@ Most generated date filters either stop at "Last 30 days", or list every period 
 - Start on the period people check most, such as `Today` for orders. A live screen does not start with 30 days.
 - **It looks like the rest of the product:** the same panel, rows, buttons, font and accent color. Never the browser's own date field or an unstyled calendar from a library.
 - The calendar opens inside the same panel, with a way back (A33). On a phone all of it is a sheet from the bottom.
-- The closed button says exactly what is chosen, such as `Last hour` or `12 Dec to 19 Dec`.
+- **Closed, it is a small button and not a form field.** A calendar icon and the chosen period, as wide as its words, with a soft background. No border around the whole row, and no `Period` label above it, since the icon and the words already say it. Screen readers still get the label.
+- It sits at the top of what it changes, on the start line, above the first card. On a wide screen it may sit at the end of the title row.
+- The button says exactly what is chosen, such as `Last hour` or `12 Dec to 19 Dec`.
+- A date that is part of a form, such as a birthday or a delivery day, is a normal field with a label (D12). A calendar icon at its end tells it apart from a dropdown.
 - Month names, the first day of the week and the 24 hour clock follow the user's language. Days in the future are off when the data is in the past.
 - "Last 7 days" includes today. Say which time zone is used when people in different places read the same screen.
-- To check: the script warns about the browser's own date field. Choose one short period, one long one, and two exact dates.
+- To check: the script warns about the browser's own date field, a list of more than five periods, and a period control that is much wider than its words. Choose one short period, one long one, and two exact dates.
 
 ## A37. Settings and account open over the app, not as a page
 Account, settings, profile and similar side trips are a tall sheet that rises over the screen the user came from. They are not a page of their own.

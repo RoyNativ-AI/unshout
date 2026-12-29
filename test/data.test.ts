@@ -39,7 +39,7 @@ describe("chart and table", { concurrency: 3 }, () => {
     const page = await open("dashboard");
     const numbers = (texts: string[]) => texts.reduce((sum, text) => sum + Number(text.replace(/[^\d]/g, "")), 0);
     for (const period of ["7d", "today", "month"]) {
-      await page.locator("[data-range] .select-trigger").click();
+      await page.locator("[data-range] .range-trigger").click();
       await page.locator(`[data-range-value="${period}"]`).click();
       const total = numbers([await page.locator(".summary strong").first().innerText()]);
       const parts = numbers(await page.locator("#places .numbers").allTextContents());

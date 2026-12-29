@@ -84,8 +84,22 @@ export function checkDragOnPhone({ visible, add }: Page) {
   }
 }
 
+const PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
+
+// A period that looks like a form field is far wider than its words
+export function checkPeriodButton({ visible, add }: Page) {
+  const ROOM = 120; // icon, arrow and padding
+  for (const control of visible.filter((element) => element.matches("select, button[aria-haspopup], button[aria-expanded]"))) {
+    if (control.closest("form, [role='listbox'], [role='menu']")) continue;
+    const text = control instanceof HTMLSelectElement ? (control.selectedOptions[0]?.text ?? "") : control.innerText;
+    if (!PERIOD.test(text.trim())) continue;
+    const words = text.trim().length * parseFloat(getComputedStyle(control).fontSize) * 0.6;
+    if (control.getBoundingClientRect().width > words + ROOM)
+      add("warning", "A36", control, "The period looks like a form field, use a small button with a calendar icon, as wide as its words");
+  }
+}
+
 export function checkPeriodList({ visible, add }: Page) {
-  const PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
   const lists = new Map<Element, number>();
   for (const row of visible.filter(
     (element) =>

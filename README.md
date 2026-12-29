@@ -4,7 +4,7 @@
 
 A skill for your coding agent. It brings 47 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
-![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
+![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
 ```
 /plugin install unshout --marketplace RoyNativ-AI/unshout
@@ -40,7 +40,7 @@ error   C15  Text contrast is 2.48, it needs 4.5
 error   C17  Emoji in the interface
 error   C41  Colored stripe on the side
 ...
-27 errors, 6 warnings
+28 errors, 7 warnings
 
 $ node skills/unshout/scripts/check.mjs examples/account-after.html
 0 errors, 0 warnings

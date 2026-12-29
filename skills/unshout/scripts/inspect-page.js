@@ -220,8 +220,19 @@ var unshout = (() => {
         add("warning", "A35", element, "Talks about dragging on a phone, where a file is only chosen");
     }
   }
+  var PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
+  function checkPeriodButton({ visible, add }) {
+    const ROOM = 120;
+    for (const control of visible.filter((element) => element.matches("select, button[aria-haspopup], button[aria-expanded]"))) {
+      if (control.closest("form, [role='listbox'], [role='menu']")) continue;
+      const text = control instanceof HTMLSelectElement ? control.selectedOptions[0]?.text ?? "" : control.innerText;
+      if (!PERIOD.test(text.trim())) continue;
+      const words = text.trim().length * parseFloat(getComputedStyle(control).fontSize) * 0.6;
+      if (control.getBoundingClientRect().width > words + ROOM)
+        add("warning", "A36", control, "The period looks like a form field, use a small button with a calendar icon, as wide as its words");
+    }
+  }
   function checkPeriodList({ visible, add }) {
-    const PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
     const lists = /* @__PURE__ */ new Map();
     for (const row of visible.filter(
       (element) => element.matches("button, [role='option'], [role='menuitem'], [role='menuitemradio'], li") && PERIOD.test(element.innerText.trim())
@@ -927,6 +938,7 @@ var unshout = (() => {
     checkLonelyButtons,
     checkOneLineLabels,
     checkDragOnPhone,
+    checkPeriodButton,
     checkPeriodList,
     checkRowOfControls,
     checkTables,

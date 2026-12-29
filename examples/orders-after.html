@@ -18,12 +18,12 @@
 <div class="top-fade"></div>
 <main>
 <h1 class="top-title">Orders</h1>
-<div class="field" data-range data-end="now">
-<span class="label" id="range-label">Period</span>
+<div data-range data-end="now">
+<span class="label" id="range-label" hidden>Period</span>
 <input type="hidden" name="period" value="24h"><input type="hidden" name="from"><input type="hidden" name="to">
-<button class="select-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="range-label range-value">
+<button class="button range-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="range-label range-value">
+<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Z"/></svg>
 <span class="select-value" id="range-value">Today</span>
-<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
 </button>
 <div class="select-panel range-panel" popover aria-labelledby="range-label">
 <div class="range-presets">

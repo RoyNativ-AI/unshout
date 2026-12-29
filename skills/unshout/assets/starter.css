@@ -467,7 +467,18 @@ textarea {
   border-color: transparent;
 }
 
-/* Time range: ready periods, and a calendar inside the same panel */
+/* Time range: a small button with a calendar, ready periods, and exact dates inside the same panel */
+.range-trigger {
+  max-width: 100%;
+  padding: 0 18px 0 14px;
+  border-color: transparent;
+  background: var(--surface);
+}
+
+.range-trigger svg {
+  flex: none;
+}
+
 .range-panel.range-panel {
   max-height: calc(92dvh - 8px);
 }
