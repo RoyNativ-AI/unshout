@@ -161,7 +161,7 @@ node skills/unshout/scripts/check.mjs http://localhost:3000
 
 It opens the page at four widths, in light and dark mode. Add `--click "<selector>"` to check an open popup, `--filter "<selector>"` to find numbers that ignore a filter, or `--shots <folder>` to save screenshots. It needs Chrome. The exit code is 1 when there are errors, so it also fits in CI.
 
-Give it several pages, and it also finds parts that do not match:
+Give it all pages in one command, and it also finds parts that do not match, and a control such as "All repos" that was built again on another screen:
 
 ```bash
 node skills/unshout/scripts/check.mjs http://localhost:3000/dashboard http://localhost:3000/reports

@@ -504,10 +504,13 @@ The most common way a product falls apart: a date control on the dashboard gets 
 
 **Before building anything, look for it**
 1. Read the list of parts, if the project has one (below).
-2. Search the whole project by the job and not only by the name. For a date control: `date`, `calendar`, `range`, `period`, `picker`.
-3. **It is in the shared folder:** use it.
-4. **It lives inside another page:** move it to the shared folder first, make that page import it from there, and then use it on the new page.
-5. **It almost fits:** add an option to it. Build a new part only when the job is really different, and say why.
+2. Search the whole project by the job and not only by the name. For a date control: `date`, `calendar`, `range`, `period`, `picker`. For choosing a repo: `repo`, `repository`, and the words that people see, such as `All repos`.
+3. Open the other screens and look. The same subject may already be there under another file name, and a search does not find that.
+4. **It is in the shared folder:** use it.
+5. **It lives inside another page:** move it to the shared folder first, make that page import it from there, and then use it on the new page.
+6. **It almost fits:** add an option to it. Build a new part only when the job is really different, and say why.
+
+**One subject, one part.** `All repos` on the dashboard and `All repos` on the access screen is the same control: the same button, the same open list, the same search, the same icons and order. A different screen is not a reason for a new one. This is true for people, projects, customers and every other thing that is chosen in more than one place, and also when the other one was built long ago or by someone else.
 
 **How the code is arranged**
 
@@ -531,7 +534,7 @@ The most common way a product falls apart: a date control on the dashboard gets 
 **So the next session knows too**
 Keep a short list in `DESIGN.md` of the project: each shared part, its file, its job and its options, one line each, with the font, the accent and the sizes. Link to it from `CLAUDE.md` or `AGENTS.md`. Update it in the same change as the part.
 
-- To check: run the script on several pages together. It reports a button, a field, a dropdown, a date control or a title that looks different from one page to another.
+- To check: run the script on several pages together. It reports a button, a field, a dropdown, a date control or a title that looks different from one page to another. It also finds the same subject by its name or its choices, opens both lists, and reports when it was built twice. Give it every page: with one page it cannot know.
 
 ## A46. A filter changes everything it covers
 When a period or any other filter changes, every number, chart, table and total on the screen changes with it. AI connects the filter to one chart and leaves the cards beside it with the old numbers. The screen looks right and says something false, which is worse than an error.

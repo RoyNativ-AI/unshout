@@ -3,22 +3,26 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser } from "playwright-core";
 import { compareData } from "./filter.ts";
+import { openLists } from "./jobs.ts";
 import type { Options, Target } from "./options.ts";
 import type { DataSnapshot } from "./page/data.ts";
 import { readAnswer, watchAnswers } from "./response.ts";
 import { settle } from "./settle.ts";
-import type { Finding, Part } from "./types.ts";
+import type { Finding, Job, Part } from "./types.ts";
 
 const PHONE_MAX = 767;
 
 export type Scheme = "light" | "dark";
-export type Result = { width: number; scheme: Scheme; findings: Finding[]; parts: Part[]; answer: number };
+export type Result = { width: number; scheme: Scheme; findings: Finding[]; parts: Part[]; jobs: Job[]; answer: number };
 
 // Built from the page folder, beside this script
 const pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
 const inspect = (isPhone: boolean) => `(() => { ${pageScript}\nreturn unshout.inspectPage({ isPhone: ${isPhone} }); })()`;
 
 const collect = `(() => { ${pageScript}\nreturn unshout.collectParts(); })()`;
+
+const collectJobs = `(() => { ${pageScript}\nreturn unshout.collectJobs(); })()`;
+const readOpenList = (index: number) => `(() => { ${pageScript}\nreturn unshout.readOpenList(${index}); })()`;
 
 const read = `(() => { ${pageScript}\nreturn unshout.readData(); })()`;
 const FILTER_WAIT = 1_500; // numbers may count, and data may load
@@ -85,9 +89,15 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
         scheme,
         findings: [...unfiltered, ...(await page.evaluate<Finding[]>(inspect(isPhone)))],
         parts: await page.evaluate<Part[]>(collect),
+        jobs: [],
         answer,
       });
       looks.push(await page.evaluate(readColors));
+    }
+    if (options.targets.length > 1) {
+      const jobs = await page.evaluate<Job[]>(collectJobs);
+      if (width === Math.max(...options.widths)) await openLists(page, jobs, readOpenList);
+      for (const result of results) result.jobs = jobs;
     }
     if (looks[0] === looks[1]) results[0].findings.push(SAME_IN_BOTH);
     return results;
