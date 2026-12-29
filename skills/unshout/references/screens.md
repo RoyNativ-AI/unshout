@@ -22,7 +22,7 @@ Sizes are estimates measured from the screenshots.
 - B11. With the keyboard open, the bottom bar leaves, the input sits above the keyboard and the content re-centers in the space left.
 
 ## Sidebar
-- B12. The sidebar covers the whole height (A14), and opens over a blurred view of the screen behind it.
+- B12. The sidebar floats as glass over the height of the screen (A14, A75), and opens over a blurred view of the screen behind it.
 - B13. Main destinations are large rows with icons. History is plain text rows, with no icons and no dividers.
 - B14. Main actions float at the bottom, in thumb reach, and the list fades out beneath them.
 

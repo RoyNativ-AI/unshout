@@ -3,6 +3,7 @@
 :root {
   color-scheme: light;
   --bg: #ffffff;
+  --ground: #eeeef1; /* the page behind a floating menu */
   --surface: #f5f5f6;
   --raised: #ffffff;
   --text: #171719;
@@ -29,6 +30,7 @@
   :root {
     color-scheme: dark;
     --bg: #0b0b0c;
+    --ground: #0b0b0c;
     --surface: #17171a;
     --raised: #212125;
     --text: #f5f5f4;
@@ -225,6 +227,7 @@ textarea {
 .glass,
 .sheet,
 .menu,
+.side-menu,
 .select-panel {
   border: 1px solid var(--glass-edge);
   background: var(--glass);
@@ -245,6 +248,7 @@ textarea {
 /* Colors on glass are see-through too, and grey text is stronger since the content behind changes. */
 .sheet,
 .menu,
+.side-menu,
 .select-panel {
   --quiet: #3a3a40;
   --line: var(--glass-edge);
@@ -255,6 +259,7 @@ textarea {
 @media (prefers-color-scheme: dark) {
   .sheet,
   .menu,
+  .side-menu,
   .select-panel {
     --quiet: #d6d6db;
   }
@@ -271,6 +276,7 @@ textarea {
   .glass,
   .sheet,
   .menu,
+  .side-menu,
   .select-panel {
     background: var(--raised);
     -webkit-backdrop-filter: none;
@@ -1482,21 +1488,20 @@ textarea {
   }
 }
 
-/* Sidebar: the menu button opens it over the whole height of the screen, from the side of the button (A14) */
+/* Sidebar: a floating pane of glass over the height of the screen, from the side of its button (A14) */
 .menu {
-  inset: 0 auto 0 0;
+  inset: 8px auto 8px 8px;
   flex-direction: column;
   gap: 24px;
   width: min(320px, 84vw);
   max-width: none;
-  height: 100dvh;
+  height: auto;
   max-height: none;
   margin: 0;
-  padding: calc(16px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(4px + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-width: 0 1px 0 0;
-  border-radius: 0 32px 32px 0;
+  border-radius: 32px;
   background: var(--glass-calm);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   backdrop-filter: blur(24px) saturate(1.4);
@@ -1593,7 +1598,7 @@ textarea {
   background: var(--selected);
 }
 
-/* Main menu of a working tool on a computer (A75). On a phone the tabs or the sidebar take its place (A14). */
+/* Main menu on a computer: a pane of glass that floats beside the page (A75). On a phone the tabs or the sidebar take its place (A14). */
 .side-menu {
   display: none;
 }
@@ -1601,25 +1606,32 @@ textarea {
 @media (min-width: 768px) {
   .side-menu {
     position: fixed;
-    inset: 0 auto 0 0;
+    inset: 8px auto 8px 8px;
     z-index: 2; /* over the fade at the top of the page */
     display: flex;
     flex-direction: column;
     gap: 16px;
     width: 232px;
-    padding: 16px 12px;
+    padding: 16px 8px;
     overflow-y: auto;
-    border-inline-end: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--glass-calm); /* words stay readable over a dark photo too */
+    border-radius: 20px; /* the rows have 12, and 8 around them */
+    box-shadow:
+      inset 1px 1px 0 var(--glass-shine),
+      inset -1px -1px 0 rgb(255 255 255 / 0.08),
+      0 8px 32px rgb(0 0 0 / 0.1);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
     font-size: 14px;
   }
 
   body:has(> .side-menu) {
-    padding-left: 232px;
+    --bg: var(--ground); /* on a pure white page white glass cannot be seen */
+    padding-left: 248px;
   }
 
   body:has(> .side-menu) > .top-title {
-    left: calc(232px + 76px);
+    left: calc(248px + 76px);
   }
 
   .side-menu-top {
@@ -1627,7 +1639,7 @@ textarea {
     align-items: center;
     gap: 8px;
     min-height: 28px;
-    padding-inline: 8px;
+    padding-inline: 12px;
     font-weight: 600;
   }
 
@@ -1641,9 +1653,8 @@ textarea {
     align-items: center;
     gap: 8px;
     min-height: 32px;
-    padding-inline: 8px;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    padding-inline: 12px;
+    border-radius: 12px;
     color: var(--quiet);
     text-decoration: none;
   }
@@ -1653,9 +1664,7 @@ textarea {
   }
 
   .side-menu a[aria-current="page"] {
-    border-color: var(--line);
-    background: var(--raised);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    background: var(--selected);
     color: var(--text);
     font-weight: 500;
   }
@@ -1673,7 +1682,7 @@ textarea {
 
   .side-menu-foot {
     margin-top: auto;
-    padding-inline: 8px;
+    padding-inline: 12px;
     color: var(--quiet);
     font-size: 12px;
   }

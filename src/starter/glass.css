@@ -2,6 +2,7 @@
 .glass,
 .sheet,
 .menu,
+.side-menu,
 .select-panel {
   border: 1px solid var(--glass-edge);
   background: var(--glass);
@@ -22,6 +23,7 @@
 /* Colors on glass are see-through too, and grey text is stronger since the content behind changes. */
 .sheet,
 .menu,
+.side-menu,
 .select-panel {
   --quiet: #3a3a40;
   --line: var(--glass-edge);
@@ -32,6 +34,7 @@
 @media (prefers-color-scheme: dark) {
   .sheet,
   .menu,
+  .side-menu,
   .select-panel {
     --quiet: #d6d6db;
   }
@@ -48,6 +51,7 @@
   .glass,
   .sheet,
   .menu,
+  .side-menu,
   .select-panel {
     background: var(--raised);
     -webkit-backdrop-filter: none;

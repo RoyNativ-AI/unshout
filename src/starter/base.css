@@ -3,6 +3,7 @@
 :root {
   color-scheme: light;
   --bg: #ffffff;
+  --ground: #eeeef1; /* the page behind a floating menu */
   --surface: #f5f5f6;
   --raised: #ffffff;
   --text: #171719;
@@ -29,6 +30,7 @@
   :root {
     color-scheme: dark;
     --bg: #0b0b0c;
+    --ground: #0b0b0c;
     --surface: #17171a;
     --raised: #212125;
     --text: #f5f5f4;

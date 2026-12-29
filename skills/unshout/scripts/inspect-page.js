@@ -429,6 +429,10 @@ var unshout = (() => {
       if (gaps.length && gap < LEAST) add("warning", "A67", title, "The icon touches the words beside it, leave 6 to 8px");
     }
   }
+  function checkClosedPopups({ visible, add }) {
+    const open = visible.find((element) => element.matches("dialog:not([open]), [popover]:not(:popover-open)"));
+    if (open) add("error", "A67", open, "It is closed and still seen, a display style of the page opens it");
+  }
   function checkCoveredControls({ visible, add }) {
     const layers = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog'], [aria-modal='true']"));
     const opened = visible.filter((element) => element.matches("[aria-expanded='true'][aria-controls]"));
@@ -1233,6 +1237,23 @@ var unshout = (() => {
         add("warning", "A14", panel, `Only ${places} places behind a menu button, show them as tabs at the bottom`);
     }
   }
+  function checkSideMenu({ isPhone, visible, add }) {
+    if (isPhone || isLanding()) return;
+    const isColumn = (element) => {
+      const { left, right, width, height } = element.getBoundingClientRect();
+      return width >= 160 && width <= 360 && height >= innerHeight * 0.8 && (left <= 24 || right >= innerWidth - 24);
+    };
+    const columns = visible.filter(
+      (element) => isColumn(element) && !element.closest(POPUP) && (element.localName === "nav" || element.querySelector("nav") !== null)
+    );
+    const menu = columns.find((element) => !columns.some((other) => other !== element && other.contains(element)));
+    if (!menu) return;
+    const panes = [menu, ...menu.querySelectorAll("*")].filter(isColumn);
+    const isGlued = ({ left, right, top }) => top < 4 && (left < 4 || right > innerWidth - 4);
+    const isGlass = (element) => getComputedStyle(element).backdropFilter.includes("blur") || matchMedia("(prefers-reduced-transparency: reduce)").matches;
+    if (!panes.some((pane) => !isGlued(pane.getBoundingClientRect()) && isGlass(pane)))
+      add("warning", "A75", menu, "The main menu is a flat column at the edge, let it float as a pane of glass");
+  }
   function checkStackedPopups({ isPhone, visible, add }) {
     const isSheet = (element) => isPhone && element.matches("[popover]:popover-open") && element.getBoundingClientRect().width > innerWidth * 0.9;
     const popups = visible.filter((element) => element.matches(POPUP) || isSheet(element));
@@ -1652,6 +1673,7 @@ var unshout = (() => {
     checkHints,
     checkSheets,
     checkNavigation,
+    checkSideMenu,
     checkStackedPopups,
     checkCloseButtons,
     checkSettingsTitle,
@@ -1708,6 +1730,7 @@ var unshout = (() => {
     checkHeadingSpace,
     checkLandingScale,
     checkHeaderAction,
+    checkClosedPopups,
     checkCoveredControls
   ];
   function inspectPage({ isPhone }) {

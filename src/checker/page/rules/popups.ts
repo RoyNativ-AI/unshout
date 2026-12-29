@@ -1,5 +1,5 @@
 import type { Page } from "../../types.ts";
-import { isVisible, POPUP } from "../dom.ts";
+import { isLanding, isVisible, POPUP } from "../dom.ts";
 
 export function checkSheets({ isPhone, visible, add }: Page) {
   if (!isPhone) return;
@@ -26,6 +26,27 @@ export function checkNavigation({ isPhone, visible, add }: Page) {
     else if (places > 1 && places <= MAX_TABS && others < 2)
       add("warning", "A14", panel, `Only ${places} places behind a menu button, show them as tabs at the bottom`);
   }
+}
+
+// The main menu of a computer screen floats as glass. A column that is glued to the edge looks like part of the page.
+export function checkSideMenu({ isPhone, visible, add }: Page) {
+  if (isPhone || isLanding()) return;
+  const isColumn = (element: Element) => {
+    const { left, right, width, height } = element.getBoundingClientRect();
+    return width >= 160 && width <= 360 && height >= innerHeight * 0.8 && (left <= 24 || right >= innerWidth - 24);
+  };
+  const columns = visible.filter(
+    (element) => isColumn(element) && !element.closest(POPUP) && (element.localName === "nav" || element.querySelector("nav") !== null),
+  );
+  // The outer one is the menu, the boxes inside it belong to it
+  const menu = columns.find((element) => !columns.some((other) => other !== element && other.contains(element)));
+  if (!menu) return;
+  const panes = [menu, ...menu.querySelectorAll("*")].filter(isColumn);
+  const isGlued = ({ left, right, top }: DOMRect) => top < 4 && (left < 4 || right > innerWidth - 4);
+  const isGlass = (element: Element) =>
+    getComputedStyle(element).backdropFilter.includes("blur") || matchMedia("(prefers-reduced-transparency: reduce)").matches;
+  if (!panes.some((pane) => !isGlued(pane.getBoundingClientRect()) && isGlass(pane)))
+    add("warning", "A75", menu, "The main menu is a flat column at the edge, let it float as a pane of glass");
 }
 
 export function checkStackedPopups({ isPhone, visible, add }: Page) {

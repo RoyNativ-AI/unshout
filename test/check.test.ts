@@ -40,6 +40,17 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.deepEqual(lost, ['img "Black"']);
   });
 
+  test("a menu that is glued to the edge is reported, floating glass is not", async () => {
+    const [flat, glass] = await Promise.all(["side-menu-flat.html", "side-menu-glass.html"].map((name) => check(name, "--widths", "1440")));
+    const count = ({ findings }: typeof flat) => findings.filter(({ rule }) => rule === "A75").length;
+    assert.deepEqual([count(flat), count(glass)], [1, 0]);
+  });
+
+  test("a closed list that is still seen is reported", async () => {
+    const { findings } = await check("closed-menu.html", "--widths", "375");
+    assert.ok(findings.some(({ message }) => message.includes("closed and still seen")));
+  });
+
   test("question marks on every row and the hint of the browser are reported", async () => {
     const { findings } = await check("hints.html", "--widths", "1440");
     const places = findings.filter(({ rule }) => rule === "A48").map(({ where }) => where);
