@@ -22,16 +22,16 @@ describe("logo.mjs", { concurrency: 3 }, () => {
 
   test("saves real logos from both libraries", async () => {
     const out = join(folder, "found");
-    const { status, stdout } = await run("aws", "whatsapp", "wix", "--out", out);
-    assert.equal(status, 0, stdout);
+    const { status, stdout, stderr } = await run("aws", "whatsapp", "wix", "--out", out);
+    assert.equal(status, 0, stdout + stderr);
     assert.deepEqual((await readdir(out)).sort(), ["aws-dark.svg", "aws-light.svg", "whatsapp.svg", "wix.svg"]);
     assert.match(await readFile(join(out, "whatsapp.svg"), "utf8"), /<svg/);
     assert.match(stdout, /wix.*dark background/);
   });
 
   test("says so when a company is not found", async () => {
-    const { status, stdout } = await run("no such company", "--out", join(folder, "missing"));
-    assert.equal(status, 1);
+    const { status, stdout, stderr } = await run("no such company", "--out", join(folder, "missing"));
+    assert.equal(status, 1, stderr);
     assert.match(stdout, /not found/);
   });
 
