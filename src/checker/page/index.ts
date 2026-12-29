@@ -1,11 +1,13 @@
 export { readData } from "./data.ts";
 export { collectJobs, readOpenList } from "./jobs.ts";
 export { collectParts } from "./parts.ts";
+export { readScreen } from "./screen.ts";
 
 import type { Finding, Page } from "../types.ts";
 import { describe, isVisible } from "./dom.ts";
 import { checkBoxControls, checkChatLines, checkChatWidth } from "./rules/chat.ts";
 import {
+  checkButtonAir,
   checkButtonArrows,
   checkButtonWidth,
   checkDateFields,
@@ -104,6 +106,7 @@ const CHECKS = [
   checkOneLineLabels,
   checkDragOnPhone,
   checkButtonWidth,
+  checkButtonAir,
   checkDeleteButtons,
   checkPeriodButton,
   checkPeriodList,

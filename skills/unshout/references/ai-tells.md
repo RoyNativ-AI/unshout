@@ -6,7 +6,7 @@ Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir 
 - C1. A label exists only when the content is unclear without it. No small label above every heading.
 - C2. No `NEW`, `PRO`, `BETA` or `AI` badges unless the user needs that fact to act. Then use quiet text.
 - C3. No uppercase, wide-spaced labels. Use sentence case.
-- C4. Counts and plan names are plain text, not pills. Pills are for real states, like Paid or Failed.
+- C4. Counts and plan names are plain text, not pills. Pills are for real states, like Paid or Failed. A level or a state in a list is one, and it gets its badge (A74).
 - C5. Never say the same thing twice through a label, a heading and an icon.
 
 ## Copy
@@ -22,7 +22,7 @@ Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir 
 - C13. No purple to blue look, glowing borders, colored shadows or glass tinted with color.
 - C14. The accent marks one thing. When everything is highlighted, nothing is.
 - C15. Text uses three tones at most, and small text reaches 4.5:1 contrast.
-- C16. Green, red and amber appear only when they mean something.
+- C16. Green, red and amber appear only when they mean something. A level in a list does, and keeps its color (A74).
 
 ## Icons
 - C17. No emoji as icons, bullets or decoration.
@@ -64,7 +64,7 @@ Adapted and reworded from [unslop](https://github.com/heydamir/unslop) by Damir 
 The topics below come from the video series by Gokhan Kurt ([@gkurttech](https://x.com/gkurttech)), in our own words. Only what the rules above did not already cover is listed.
 
 **Surfaces**
-- C41. No colored stripe on the side of a card or message. It is fine for a quote, a code change or the selected item in a menu.
+- C41. No colored stripe on the side of a card or message. It is fine for a quote, such as the source inside a comment (A73), a code change or the selected item in a menu.
 - C42. Few borders. Remove them from the inside out: values first, then rows, then groups. Space and one surface are enough.
 - C43. No grid or dot pattern behind the page. It belongs on a drawing canvas, a map or a chart.
 - C44. No drawn stand-in for a photo, such as a face or a dish made of shapes. Use a real photo with the right to use it, or a plain grey area until there is one. An explanation in the style of A12 is not a photo.
@@ -86,7 +86,7 @@ The topics below come from the video series by Gokhan Kurt ([@gkurttech](https:/
 **One product**
 - C55. Pages share one width, one side padding and one place for the title. Set it once in the layout. A map, a board or a sign in screen may differ.
 - C56. Before adding a pattern, look at how three real products of the same kind do it.
-- C57. When the screen seems finished, go over it once more only to delete. Ask about each item: who acts on it here, is it already on the screen, is it the same in every row, would anyone miss it within a week? Do not fill the space that opens. A filter or a button that works is not deleted without asking.
+- C57. When the screen seems finished, go over it once more only to delete. Ask about each item: who acts on it here, is it already on the screen, is it the same in every row, would anyone miss it within a week? Do not fill the space that opens. A filter or a button that works is not deleted without asking, and photos, logos and status colors are content (A70).
 
 **Loading and saving**
 - C58. "Not loaded yet" and "nothing here" are two different states. `No messages yet` appears only after the answer arrived and it was empty.

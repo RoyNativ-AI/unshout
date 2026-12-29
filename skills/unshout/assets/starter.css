@@ -1307,6 +1307,181 @@ textarea {
   }
 }
 
+/* Side panel: <dialog class="panel">, the details of one row while the list stays behind it (A71) */
+.panel {
+  inset: 8px 8px 8px auto;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 16px));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.14);
+  color: var(--text);
+  translate: calc(100% + 16px) 0;
+  transition:
+    translate 0.42s var(--spring),
+    display 0.42s allow-discrete,
+    overlay 0.42s allow-discrete;
+}
+
+.panel-wide {
+  width: min(640px, calc(100vw - 16px));
+}
+
+.panel[open] {
+  display: flex;
+  translate: 0 0;
+}
+
+@starting-style {
+  .panel[open] {
+    translate: calc(100% + 16px) 0;
+  }
+}
+
+.panel::backdrop {
+  background: rgb(0 0 0 / 0.12);
+}
+
+.panel-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding-inline: 16px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.panel-top .icon-button {
+  width: 36px;
+  min-height: 36px;
+  border-color: transparent;
+}
+
+.panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+
+.panel-title {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.panel-title h2 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* One question and its answer (A72) */
+.panel-part {
+  display: grid;
+  gap: 4px;
+}
+
+.panel-part > h3 {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.panel-part p {
+  text-wrap: balance;
+}
+
+.panel-actions {
+  flex: none;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.panel-actions .button {
+  min-height: 36px;
+  padding-inline: 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  .panel,
+  .panel-wide {
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    translate: 0 100%;
+  }
+
+  @starting-style {
+    .panel[open] {
+      translate: 0 100%;
+    }
+  }
+
+  /* On a phone the X is on the left, like in every tall popup (A13) */
+  .panel-top {
+    box-sizing: content-box;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-top: env(safe-area-inset-top);
+    padding-inline: 4px 16px;
+  }
+
+  .panel-top .icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .panel-actions {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+    justify-content: stretch;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .panel-actions .button {
+    min-height: 44px;
+  }
+
+  /* Three in one row squeeze their words, so the main one has a row of its own (A15) */
+  .panel-actions > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .panel::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}
+
 /* Sidebar: the menu button opens it over the whole height of the screen, from the side of the button (A14) */
 .menu {
   inset: 0 auto 0 0;
@@ -1416,6 +1591,92 @@ textarea {
 
 .menu a[aria-current="page"] {
   background: var(--selected);
+}
+
+/* Main menu of a working tool on a computer (A75). On a phone the tabs or the sidebar take its place (A14). */
+.side-menu {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .side-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2; /* over the fade at the top of the page */
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 232px;
+    padding: 16px 12px;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 14px;
+  }
+
+  body:has(> .side-menu) {
+    padding-left: 232px;
+  }
+
+  body:has(> .side-menu) > .top-title {
+    left: calc(232px + 76px);
+  }
+
+  .side-menu-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding-inline: 8px;
+    font-weight: 600;
+  }
+
+  .side-menu nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  .side-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding-inline: 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--quiet);
+    text-decoration: none;
+  }
+
+  .side-menu a:hover {
+    background: var(--hover);
+  }
+
+  .side-menu a[aria-current="page"] {
+    border-color: var(--line);
+    background: var(--raised);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .side-menu a[aria-current="page"] svg {
+    color: var(--accent);
+  }
+
+  .side-menu-count {
+    margin-inline-start: auto;
+    font-size: 12px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .side-menu-foot {
+    margin-top: auto;
+    padding-inline: 8px;
+    color: var(--quiet);
+    font-size: 12px;
+  }
 }
 
 /* Tabs: up to five main places at the bottom of a phone (A14). On a computer the menu button takes their place. */
@@ -1754,6 +2015,227 @@ textarea {
   .button[aria-busy="true"]::after {
     animation-duration: 2s;
   }
+}
+
+/* One scale of levels for the whole product (A74). These colors are used for nothing else. */
+:root {
+  --level-1: #b3261e;
+  --level-2: #963c0a;
+  --level-3: #765000;
+  --level-4: #1f4f94;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --level-1: #c4372d;
+    --level-2: #ffb48c;
+    --level-3: #f2cd70;
+    --level-4: #a6c8ff;
+  }
+}
+
+/* <span class="status" data-level="1">Urgent</span>, from 1 for the worst to 4. Without a level it is grey. */
+.status {
+  --color: var(--quiet);
+  flex: none;
+  display: inline-block;
+  min-width: 68px;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--color) 32%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color) 10%, transparent);
+  color: var(--color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Only the worst one is strong, so it stands out alone */
+.status[data-level="1"] {
+  border-color: transparent;
+  background: var(--level-1);
+  color: #ffffff;
+}
+.status[data-level="2"] {
+  --color: var(--level-2);
+}
+.status[data-level="3"] {
+  --color: var(--level-3);
+}
+.status[data-level="4"] {
+  --color: var(--level-4);
+}
+
+/* A list that people scan: <ul class="items"><li><button class="item" data-open="panel">level, words, date */
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 16px;
+  align-items: start;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.item-words {
+  display: grid;
+  gap: 2px;
+}
+
+.item-words strong {
+  font-weight: 600;
+}
+
+.item-words small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.item-words small img {
+  width: 14px;
+  height: 14px;
+}
+
+.item time {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+
+/* On a phone the level and the date are one line, so the title has the whole width */
+@media (max-width: 767px) {
+  .item {
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+  }
+
+  .item-words {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .item time {
+    justify-self: end;
+  }
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--hover);
+  }
+}
+
+/* The row whose panel is open, or was open last */
+.item[aria-current="true"] {
+  background: var(--selected);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* What a person said (A73): <article class="comment"><photo or .avatar> <div class="comment-card">.comment-top and the words */
+.comments {
+  display: grid;
+  gap: 12px;
+}
+
+.comment {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.comment > img,
+.comment > .avatar {
+  width: 28px;
+  height: 28px;
+  margin-top: 4px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.comment-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.comment-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--raised) 96%, var(--text));
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.comment-top strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.comment-top code {
+  margin-inline-start: auto;
+  overflow: hidden;
+  background: none;
+  text-overflow: ellipsis;
+}
+
+.comment p {
+  padding: 8px 12px;
+}
+
+.comment code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--hover);
+  font:
+    12px / 1.5 ui-monospace,
+    monospace;
+}
+
+.comment .comment-top code {
+  padding: 0;
+  background: none;
+}
+
+.comment blockquote {
+  margin: 0 12px 12px;
+  padding: 2px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--line);
+  color: var(--quiet);
+  text-wrap: balance;
+}
+
+.comment blockquote strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Settings, account and other side trips: a tall sheet over the app, with a small title in the top row (A37).

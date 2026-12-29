@@ -1,6 +1,6 @@
 import type { Page } from "../../types.ts";
 import { toRgba } from "../color.ts";
-import { ownText } from "../dom.ts";
+import { ownText, wordBoxes } from "../dom.ts";
 
 const MIN_TAP_SIZE = 44;
 
@@ -151,6 +151,24 @@ export function checkButtonWidth({ isPhone, visible, add }: Page) {
     const room = parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
     if (isAlone && room > document.documentElement.clientWidth * 0.6 && box.width < room * 0.9)
       add("warning", "A15", button, "On a phone a button fills the width");
+  }
+}
+
+// The words of a button need air on both sides, most of all when its ends are round
+export function checkButtonAir({ visible, add }: Page) {
+  const LEAST = 14; // pixels
+  const SMALL = 32; // lower ones are chips and parts of a switch
+  for (const button of visible.filter((element) => element.matches("button, [role='button'], a[class*='button' i]"))) {
+    const { borderTopWidth, borderTopColor, backgroundColor, borderTopLeftRadius } = getComputedStyle(button);
+    const hasShape = toRgba(backgroundColor)[3] > 0.02 || (parseFloat(borderTopWidth) > 0 && toRgba(borderTopColor)[3] > 0.02);
+    const box = button.getBoundingClientRect();
+    const isRound = parseFloat(borderTopLeftRadius) >= box.height * 0.4;
+    const words = wordBoxes(button);
+    if (!hasShape || !isRound || box.height < SMALL || button.innerText.trim().length < 3 || !words.length) continue;
+    const start = Math.min(...words.map(({ left }) => left)) - box.left;
+    const end = box.right - Math.max(...words.map(({ right }) => right));
+    const air = Math.round(Math.min(start, end));
+    if (air < LEAST) add("warning", "A15", button, `The words are ${air}px from the end of the button, leave 16 or give it more room`);
   }
 }
 

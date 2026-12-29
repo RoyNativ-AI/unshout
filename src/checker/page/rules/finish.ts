@@ -3,7 +3,7 @@ import { toRgba } from "../color.ts";
 import { isVisible, ownText, wordBoxes } from "../dom.ts";
 
 // Small things that make a finished page look unfinished
-const hasBox = (element: Element) => {
+export const hasBox = (element: Element) => {
   const { borderTopWidth, borderBottomWidth, borderLeftWidth, borderTopColor, backgroundColor, borderTopLeftRadius } =
     getComputedStyle(element);
   const isBordered =

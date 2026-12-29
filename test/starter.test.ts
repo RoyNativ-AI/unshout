@@ -50,6 +50,29 @@ describe("starter components", { concurrency: 3 }, () => {
     await page.close();
   });
 
+  test("a side panel keeps its actions in view and its row marked", async () => {
+    for (const [width, side] of [
+      [1440, "right"],
+      [375, "left"],
+    ] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 600 } });
+      await page.goto(new URL("../examples/tickets.html", import.meta.url).href);
+      const row = page.locator(".item").nth(1);
+      await row.click();
+      await settled(page);
+      const [panel, close, actions] = await Promise.all(
+        [".panel", ".panel-top button", ".panel-actions"].map((name) => boxOf(page.locator(name))),
+      );
+      assert.equal(await page.locator(".panel h2").textContent(), "Parcel shows delivered and never came");
+      assert.ok(actions.y + actions.height <= 600, "the actions are out of the screen");
+      assert.equal(close.x > panel.x + panel.width / 2 ? "right" : "left", side);
+      await page.keyboard.press("Escape");
+      assert.equal(await page.locator("dialog[open]").count(), 0);
+      assert.deepEqual(await page.locator(".item[aria-current=true] strong").allTextContents(), ["Parcel shows delivered and never came"]);
+      await page.close();
+    }
+  });
+
   test("the dropdown works with the keyboard alone", async () => {
     const page = await open(1440);
     const trigger = page.locator("[data-select] .select-trigger");

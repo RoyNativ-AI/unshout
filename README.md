@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 69 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 75 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -99,6 +99,8 @@ A chat has its own rules. This one uses the whole width of the screen, says what
 
 Try it in [chat.html](examples/chat.html). The answers are samples.
 
+For working tools with a lot of data there is a list with levels, a panel at the side that keeps the list in its place, and comments. Try them in [tickets.html](examples/tickets.html).
+
 ## Pricing, billing and a cart
 
 ![Plans on a phone: a plan is chosen, the exact amount for today is shown and paid, a card is added and an invoice opens. Then a print is added to a cart and paid for.](docs/billing.gif)
@@ -174,6 +176,16 @@ warning A45  Date control looks different here: 36px high, 6px corners, 14px Ari
 The pages open together, so six of them take about seven seconds. The checker also goes to another screen, refreshes, and reports when the person lands somewhere else.
 
 A clean result means that nothing measurable is wrong. It does not mean that the design is good, so look at the screen too.
+
+**When you replace a design,** compare it with the old one:
+
+```bash
+node skills/unshout/scripts/check.mjs new.html --before old.html --shots shots
+```
+
+It reports photos, logos, status colors, cards, actions and rows that disappeared, and saves both screens side by side. A bare screen has few faults, and it can still be worse than the one it replaced.
+
+A page that still waits for its data after 10 seconds is reported as `LOAD`, and never as a clean result.
 
 ## See the work while it happens
 

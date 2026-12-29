@@ -1,0 +1,136 @@
+/* One scale of levels for the whole product (A74). These colors are used for nothing else. */
+:root {
+  --level-1: #b3261e;
+  --level-2: #963c0a;
+  --level-3: #765000;
+  --level-4: #1f4f94;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --level-1: #c4372d;
+    --level-2: #ffb48c;
+    --level-3: #f2cd70;
+    --level-4: #a6c8ff;
+  }
+}
+
+/* <span class="status" data-level="1">Urgent</span>, from 1 for the worst to 4. Without a level it is grey. */
+.status {
+  --color: var(--quiet);
+  flex: none;
+  display: inline-block;
+  min-width: 68px;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--color) 32%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color) 10%, transparent);
+  color: var(--color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Only the worst one is strong, so it stands out alone */
+.status[data-level="1"] {
+  border-color: transparent;
+  background: var(--level-1);
+  color: #ffffff;
+}
+.status[data-level="2"] {
+  --color: var(--level-2);
+}
+.status[data-level="3"] {
+  --color: var(--level-3);
+}
+.status[data-level="4"] {
+  --color: var(--level-4);
+}
+
+/* A list that people scan: <ul class="items"><li><button class="item" data-open="panel">level, words, date */
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 16px;
+  align-items: start;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.item-words {
+  display: grid;
+  gap: 2px;
+}
+
+.item-words strong {
+  font-weight: 600;
+}
+
+.item-words small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.item-words small img {
+  width: 14px;
+  height: 14px;
+}
+
+.item time {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+
+/* On a phone the level and the date are one line, so the title has the whole width */
+@media (max-width: 767px) {
+  .item {
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+  }
+
+  .item-words {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .item time {
+    justify-self: end;
+  }
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--hover);
+  }
+}
+
+/* The row whose panel is open, or was open last */
+.item[aria-current="true"] {
+  background: var(--selected);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}

@@ -5,6 +5,121 @@ function fail(message) {
   process.exit(2);
 }
 
+// src/checker/settle.ts
+var settle = (page, { quiet = 150, limit = 1500 } = {}) => page.evaluate(
+  async ({ quiet: quiet2, limit: limit2 }) => {
+    const end = performance.now() + limit2;
+    const pause = (time) => new Promise((done) => setTimeout(done, time));
+    let last = performance.now();
+    const watcher = new MutationObserver(() => {
+      last = performance.now();
+    });
+    watcher.observe(document, { childList: true, subtree: true, characterData: true });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const isMoving = () => document.getAnimations().some((animation) => {
+      const { iterations = 1 } = animation.effect?.getTiming() ?? {};
+      return animation.playState === "running" && iterations !== Number.POSITIVE_INFINITY && animation.timeline instanceof DocumentTimeline;
+    });
+    while (performance.now() < end && (performance.now() - last < quiet2 || isMoving())) await pause(25);
+    watcher.disconnect();
+  },
+  { quiet, limit }
+);
+
+// src/checker/arrive.ts
+var LIMIT = 1e4;
+var STUCK = 1e3;
+var REPEATED = 3;
+var STILL_LOADING = {
+  level: "error",
+  rule: "LOAD",
+  where: "html",
+  message: "The page was still loading, so this result is not complete"
+};
+function watchRequests(page) {
+  const requests = { open: /* @__PURE__ */ new Map(), last: Date.now() };
+  const times = /* @__PURE__ */ new Map();
+  const end = (request) => {
+    if (requests.open.delete(request)) requests.last = Date.now();
+  };
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      requests.open.clear();
+      times.clear();
+    }
+    if (!["fetch", "xhr"].includes(request.resourceType())) return;
+    const address = `${request.method()} ${request.url().split("?")[0]} ${request.postData() ?? ""}`;
+    const count2 = (times.get(address) ?? 0) + 1;
+    times.set(address, count2);
+    if (count2 > REPEATED) return;
+    requests.open.set(request, Date.now());
+    requests.last = Date.now();
+  });
+  page.on("response", (response) => {
+    if (response.headers()["content-type"]?.startsWith("text/event-stream")) end(response.request());
+  });
+  page.on("requestfinished", end);
+  page.on("requestfailed", end);
+  return requests;
+}
+function isOnlyLoading() {
+  const isSeen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const SIGN = "[aria-busy='true'], [role='progressbar']:not([aria-valuenow]), [class*='skeleton' i], [class*='spinner' i], [class*='shimmer' i]";
+  const root = document.querySelector("main") ?? document.body;
+  const words = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const parent = walker.currentNode.parentElement;
+    if (parent && isSeen(parent) && !parent.closest("nav, header, footer, h1, script, style"))
+      words.push(walker.currentNode.textContent?.trim() ?? "");
+  }
+  const text = words.join(" ").trim();
+  if (/^(loading|please wait|טוען|טעינה)[\s\S]{0,30}$/i.test(text)) return true;
+  return text.length < 20 && [...root.querySelectorAll(SIGN)].some(isSeen);
+}
+async function arrive(page, requests, quiet = 500) {
+  const end = Date.now() + LIMIT;
+  await settle(page);
+  while (Date.now() < end) {
+    if (!requests.open.size && Date.now() - requests.last >= quiet && !await page.evaluate(isOnlyLoading)) {
+      const { last } = requests;
+      await settle(page);
+      if (requests.last === last) return true;
+      continue;
+    }
+    await page.waitForTimeout(50);
+  }
+  const isStuck = [...requests.open.values()].some((start) => Date.now() - start > STUCK);
+  return !isStuck && !await page.evaluate(isOnlyLoading);
+}
+
+// src/checker/before.ts
+var FEWER_ROWS = 2 / 3;
+var MOST_NAMES = 5;
+var count = (number, one) => `${number} ${one}${number === 1 ? "" : "s"}`;
+function compareScreens(old, now) {
+  const findings2 = [];
+  const add = (level, where, message) => findings2.push({ level, rule: "A70", where, message });
+  if (now.photos < old.photos / 2)
+    add("error", "photos", `The old screen had ${count(old.photos, "photo")} and this one has ${now.photos || "none"}`);
+  if (old.logos && !now.logos) add("error", "logos", `The old screen had ${count(old.logos, "logo")} and this one has none`);
+  if (old.colors.length >= 3 && now.colors.length <= 1 || old.colors.length === 2 && !now.colors.length)
+    add(
+      "error",
+      "colors",
+      `The old screen told things apart with ${old.colors.join(", ")}, and this one has ${now.colors[0] ?? "only grey"}`
+    );
+  if (old.cards && !now.cards) add("warning", "groups", `The old screen had ${count(old.cards, "card")} and this one has none`);
+  if (now.rows < old.rows * FEWER_ROWS)
+    add("warning", "rows", `The first screen showed ${count(old.rows, "row")} and now it shows ${now.rows || "none"}`);
+  const known = new Set(now.known.map((name) => name.toLowerCase()));
+  const gone = old.actions.filter((name) => !known.has(name.toLowerCase()));
+  for (const name of gone.slice(0, MOST_NAMES)) add("warning", `"${name}"`, "This action was on the old screen and it is gone");
+  if (gone.length > MOST_NAMES)
+    add("warning", "more actions", `${gone.length - MOST_NAMES} more are gone: ${gone.slice(MOST_NAMES).join(", ").slice(0, 200)}`);
+  return findings2;
+}
+
 // src/checker/browser.ts
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -55,27 +170,6 @@ function compareData(before, after) {
   });
 }
 
-// src/checker/settle.ts
-var settle = (page, { quiet = 150, limit = 1500 } = {}) => page.evaluate(
-  async ({ quiet: quiet2, limit: limit2 }) => {
-    const end = performance.now() + limit2;
-    const pause = (time) => new Promise((done) => setTimeout(done, time));
-    let last = performance.now();
-    const watcher = new MutationObserver(() => {
-      last = performance.now();
-    });
-    watcher.observe(document, { childList: true, subtree: true, characterData: true });
-    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    const isMoving = () => document.getAnimations().some((animation) => {
-      const { iterations = 1 } = animation.effect?.getTiming() ?? {};
-      return animation.playState === "running" && iterations !== Number.POSITIVE_INFINITY && animation.timeline instanceof DocumentTimeline;
-    });
-    while (performance.now() < end && (performance.now() - last < quiet2 || isMoving())) await pause(25);
-    watcher.disconnect();
-  },
-  { quiet, limit }
-);
-
 // src/checker/jobs.ts
 var MOST = 6;
 var LONG = 8;
@@ -123,9 +217,9 @@ function compareJobs(first, other, firstName) {
     ];
     const alike = twins.filter(({ look }) => look === job.look);
     if (!alike.length) return report(job.look, twins[0].look);
-    const { open } = job;
-    if (!open || alike.some((twin) => !twin.open || twin.open === open)) return [];
-    return report(`an open list with ${open}`, alike[0].open ?? "");
+    const { open: open2 } = job;
+    if (!open2 || alike.some((twin) => !twin.open || twin.open === open2)) return [];
+    return report(`an open list with ${open2}`, alike[0].open ?? "");
   });
 }
 
@@ -156,6 +250,8 @@ var collectJobs = `(() => { ${pageScript}
 return unshout.collectJobs(); })()`;
 var readOpenList = (index) => `(() => { ${pageScript}
 return unshout.readOpenList(${index}); })()`;
+var readScreen = `(() => { ${pageScript}
+return unshout.readScreen(); })()`;
 var read = `(() => { ${pageScript}
 return unshout.readData(); })()`;
 var FILTER_WAIT = 1500;
@@ -168,8 +264,7 @@ var SAME_IN_BOTH = {
 function readColors() {
   return [...document.querySelectorAll("html, body, body *")].map((element) => getComputedStyle(element)).map(({ color, backgroundColor }) => `${color}${backgroundColor}`).join();
 }
-async function checkWidth(browser2, options2, target, width) {
-  const prefix = options2.targets.length > 1 ? `${target.name.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "home"}-` : "";
+async function open(browser2, target, width) {
   const isPhone = width <= PHONE_MAX;
   const context = await browser2.newContext({
     viewport: { width, height: isPhone ? 800 : 900 },
@@ -179,10 +274,42 @@ async function checkWidth(browser2, options2, target, width) {
   });
   try {
     const page = await context.newPage();
+    const requests = watchRequests(page);
     await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
     await page.evaluate(() => document.fonts.ready);
-    await settle(page);
+    return { context, page, requests, isPhone, hasArrived: await arrive(page, requests) };
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+}
+async function shoot(page, folder, name, fullPage) {
+  if (!folder) return;
+  mkdirSync(folder, { recursive: true });
+  await page.screenshot({ path: join2(folder, `${name}.png`), fullPage });
+}
+var SCHEMES = ["light", "dark"];
+async function readOld(browser2, options2, target, width) {
+  const { context, page, hasArrived } = await open(browser2, target, width);
+  try {
+    const screens = [];
+    for (const scheme of SCHEMES) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await settle(page, { quiet: 0 });
+      await shoot(page, options2.shots, `${target.file}-${width}-${scheme}`, true);
+      screens.push(await page.evaluate(readScreen));
+    }
+    return { hasArrived, screens };
+  } finally {
+    await context.close();
+  }
+}
+async function checkWidth(browser2, options2, target, width) {
+  const prefix = options2.targets.length > 1 ? `${target.file}-` : "";
+  const { context, page, requests, isPhone, ...opened } = await open(browser2, target, width);
+  let { hasArrived } = opened;
+  try {
     for (const { selector, text } of options2.steps) {
       const element = page.locator(selector).first();
       if (text === void 0) {
@@ -191,7 +318,7 @@ async function checkWidth(browser2, options2, target, width) {
         await element.fill(text, { timeout: 5e3 });
         await element.blur();
       }
-      await settle(page);
+      hasArrived = await arrive(page, requests, 0);
     }
     let unfiltered = [];
     if (options2.filter.length) {
@@ -203,19 +330,17 @@ async function checkWidth(browser2, options2, target, width) {
     const answer = await readAnswer(page);
     const results = [];
     const looks = [];
-    for (const scheme of ["light", "dark"]) {
+    for (const scheme of SCHEMES) {
       await page.emulateMedia({ colorScheme: scheme });
       await settle(page, { quiet: 0 });
-      if (options2.shots) {
-        mkdirSync(options2.shots, { recursive: true });
-        await page.screenshot({ path: join2(options2.shots, `${prefix}${width}-${scheme}.png`), fullPage: options2.steps.length === 0 });
-      }
+      await shoot(page, options2.shots, `${prefix}${width}-${scheme}`, options2.steps.length === 0);
       results.push({
         width,
         scheme,
-        findings: [...unfiltered, ...await page.evaluate(inspect(isPhone))],
+        findings: [...hasArrived ? [] : [STILL_LOADING], ...unfiltered, ...await page.evaluate(inspect(isPhone))],
         parts: await page.evaluate(collect),
         jobs: [],
+        screen: await page.evaluate(readScreen),
         answer
       });
       looks.push(await page.evaluate(readColors));
@@ -252,7 +377,7 @@ import { statSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL as pathToFileURL2 } from "node:url";
 import { parseArgs } from "node:util";
-var USAGE = 'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--shots <folder>] [--json]';
+var USAGE = 'usage: node check.mjs <url or file.html> [more pages of the same product] [--widths 320,375,768,1440] [--click "<selector>"] [--type "<selector> => <text>"] [--filter "<selector>"] [--before <old url or file.html>] [--shots <folder>] [--json]';
 function parse() {
   try {
     return parseArgs({
@@ -263,6 +388,7 @@ function parse() {
         click: { type: "string", multiple: true, default: [] },
         type: { type: "string", multiple: true, default: [] },
         filter: { type: "string", multiple: true, default: [] },
+        before: { type: "string" },
         shots: { type: "string" },
         json: { type: "boolean", default: false }
       }
@@ -272,16 +398,33 @@ function parse() {
 ${USAGE}`);
   }
 }
+var isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 function readTarget(input) {
-  if (statSync(input, { throwIfNoEntry: false })?.isFile()) return { name: basename(input), url: pathToFileURL2(resolve(input)).href };
+  const at = isFile(input) ? -1 : input.indexOf("#");
+  const [path, place] = at < 0 ? [input, ""] : [input.slice(0, at), input.slice(at)];
+  if (isFile(path)) return { name: basename(path) + place, url: pathToFileURL2(resolve(path)).href + place };
   if (!URL.canParse(input) || !/^https?:/i.test(input)) fail(`"${input}" is not a file or an http(s) URL`);
-  const { pathname, search } = new URL(input);
-  return { name: pathname + search, url: input };
+  const { pathname, search, hash } = new URL(input);
+  return { name: pathname + search + hash, url: input };
+}
+function readTargets(inputs) {
+  const names = /* @__PURE__ */ new Set();
+  const files = /* @__PURE__ */ new Set();
+  const unique = (used, text, numbered) => {
+    let result = text;
+    for (let count2 = 2; used.has(result.toLowerCase()); count2++) result = numbered(count2);
+    used.add(result.toLowerCase());
+    return result;
+  };
+  return inputs.map(readTarget).map(({ name, url }) => {
+    const file = name.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "home";
+    return { url, name: unique(names, name, (count2) => `${name} (${count2})`), file: unique(files, file, (count2) => `${file}-${count2}`) };
+  });
 }
 function readOptions() {
   const parsed = parse();
   if (!parsed.positionals.length) fail(USAGE);
-  const targets = parsed.positionals.map(readTarget);
+  const targets = readTargets(parsed.positionals);
   const widths = parsed.values.widths.split(",").map(Number);
   if (widths.some((width) => !Number.isInteger(width) || width < 200)) {
     fail("--widths needs whole numbers of at least 200, like 375,1440");
@@ -294,16 +437,20 @@ function readOptions() {
   });
   if ((steps.length || parsed.values.filter.length) && targets.length > 1)
     fail("--click, --type and --filter work with one page at a time");
-  return { ...parsed.values, steps, widths, targets };
+  const { before } = parsed.values;
+  if (before !== void 0 && (targets.length > 1 || steps.length || parsed.values.filter.length))
+    fail("--before compares one new page with one old page, without other pages, --click, --type or --filter");
+  const old = before === void 0 ? null : { ...readTarget(before), file: "before" };
+  return { ...parsed.values, steps, widths, targets, old };
 }
 
 // src/checker/pool.ts
 import { availableParallelism } from "node:os";
-var LIMIT = Math.min(Math.max(availableParallelism() - 2, 2), 8);
+var LIMIT2 = Math.min(Math.max(availableParallelism() - 2, 2), 8);
 var waiting = [];
 var running = 0;
 async function inTurn(work) {
-  if (running >= LIMIT) await new Promise((next) => waiting.push(next));
+  if (running >= LIMIT2) await new Promise((next) => waiting.push(next));
   else running++;
   try {
     return await work();
@@ -318,7 +465,7 @@ async function inTurn(work) {
 var TRIES = 3;
 var PHONE = 375;
 var ACTION = /\b(log ?out|sign ?out|delete|remove|new|create|add|menu|search|install|buy|pay)\b|יציאה|התנתק|מחיק|חדש|הוספ/i;
-function readScreen() {
+function readScreen2() {
   const isSeen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const textOf = (selector) => [...document.querySelectorAll(selector)].filter(isSeen).slice(0, 4).map((element) => element.innerText.trim() || element.getAttribute("aria-label") || "");
   return [...textOf("nav [aria-current]:not([aria-current='false']), nav [aria-selected='true']"), "|", ...textOf("h1, h2")].join(" ");
@@ -346,8 +493,9 @@ async function checkRefresh(browser2, options2, target) {
   const context = await browser2.newContext({ viewport: { width: Math.max(...options2.widths), height: 700 } });
   try {
     const page = await context.newPage();
+    const requests = watchRequests(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
-    await settle(page);
+    if (!await arrive(page, requests)) return [];
     let places = await placesOf(page);
     if (!places.length) {
       await page.setViewportSize({ width: PHONE, height: 700 });
@@ -355,7 +503,7 @@ async function checkRefresh(browser2, options2, target) {
       places = await placesOf(page);
     }
     for (const place of places) {
-      const start = await page.evaluate(readScreen);
+      const start = await page.evaluate(readScreen2);
       const name = ((await place.innerText()).trim() || await place.getAttribute("aria-label") || "a screen").split("\n")[0].slice(0, 40);
       await page.evaluate(() => Object.assign(window, { isSameDocument: true }));
       if (!await place.click({ timeout: 2e3 }).then(
@@ -364,17 +512,17 @@ async function checkRefresh(browser2, options2, target) {
       ))
         continue;
       await page.waitForLoadState("load");
-      await settle(page);
-      const chosen = await page.evaluate(readScreen);
+      await arrive(page, requests);
+      const chosen = await page.evaluate(readScreen2);
       if (chosen === start) continue;
       const isSameDocument = await page.evaluate(() => "isSameDocument" in window);
       await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
       const answer = await page.reload({ waitUntil: "load", timeout: 3e4 });
-      await settle(page);
+      await arrive(page, requests);
       const where = `nav, "${name}"`;
       if (answer && answer.status() >= 400)
         return [{ level: "error", rule: "A68", where, message: `A refresh on this screen answers with ${answer.status()}` }];
-      if (await page.evaluate(readScreen) === start)
+      if (await page.evaluate(readScreen2) === start)
         return [
           {
             level: "error",
@@ -424,6 +572,7 @@ ${page}`);
 }
 
 // src/checker/cli.ts
+var OLD_LOADING = "The old screen was still loading, so the comparison is not complete";
 var options = readOptions();
 var browser = await launch(await loadChromium()).catch((error) => fail(`Could not start the browser: ${messageOf(error)}`));
 var findings;
@@ -432,11 +581,19 @@ try {
   const [first, ...others] = options.targets;
   const check = (target) => Promise.all(options.widths.map((width) => inTurn(() => checkWidth(browser, options, target, width)))).then((all) => all.flat());
   const refresh = async (target) => options.steps.length || options.filter.length ? [] : inTurn(() => checkRefresh(browser, options, target));
-  const [firstResults, otherResults, refreshed] = await Promise.all([
+  const { old } = options;
+  const [firstResults, otherResults, refreshed, before] = await Promise.all([
     check(first),
     Promise.all(others.map(check)),
-    Promise.all(options.targets.map(refresh))
+    Promise.all(options.targets.map(refresh)),
+    Promise.all(old ? options.widths.map((width) => inTurn(() => readOld(browser, options, old, width))) : [])
   ]);
+  for (const [index, { screens, hasArrived }] of before.entries())
+    screens.forEach((screen, mode) => {
+      const result = firstResults[index * screens.length + mode];
+      result.findings.push(...compareScreens(screen, result.screen));
+      if (!hasArrived) result.findings.push({ ...STILL_LOADING, where: "old screen", message: OLD_LOADING });
+    });
   const slow = checkAnswer(firstResults);
   pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
   for (const [index, target] of others.entries()) {

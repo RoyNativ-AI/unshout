@@ -102,6 +102,7 @@ The reference screens set the level: black, white, greys and at most one accent 
 - No glows, color blobs, patterns or decorative shapes.
 - Every element must have a job. If the screen works without it, remove it.
 - Empty space is part of the design. Do not fill it.
+- Status colors are not accents and do not count (A74). In a redesign, what helps people scan is never what gets removed (A70).
 - Glass (A7) is blur and translucency only, never a color gradient.
 - Two things are not decoration and stay allowed: the thin light edge on glass, and content fading out under floating controls. Make that fade with `mask-image`, or use `.top-fade` from the starter.
 
@@ -134,6 +135,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - A round X sits in the top left corner, and a short title is centered in the same row, small and medium weight, about 17px.
 - The right corner is free for at most one more action, such as an info button. Otherwise it stays empty, so the title is really in the middle.
 - A large title never shares the row with the X. A long one moves to the next row.
+- **A panel at the side of a computer screen (A71)** is the exception. Its X is at the top right, near the pointer and the edge it came from.
 - The X never covers text and never scrolls away. Hebrew does not move it (A10).
 - To check: the script reports an X in a small popup, an X on the right, and a title beside the X that is large or not centered.
 
@@ -167,13 +169,15 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 ## A15. Buttons in one panel are a set
 - Same height and same size in the same panel.
 - **On a phone a button fills the width**, from the start line to the end line, on the page and in a panel. Several stack with a small gap. Two equal choices sit side by side at equal width.
+- **The words never touch the ends.** At least 16px on each side, since round ends look tighter than they measure. When three buttons do not fit in one row on a phone, the main one gets a row of its own and the other two share the next one. Never squeeze the padding to make them fit, and try it with the longest real words, such as `Pay $1,248.50`.
+- **One or two words say the action:** `Refund`, not `Return $48.50 to the customer`. An amount or a name that already stands above the button is not repeated in it. The button that takes money from the person is the exception, and says how much: `Pay $48.50`.
 - **On a computer it is as wide as its words, up to 320px.** It never stretches across the page.
 - Small controls keep the width of their words on a phone too: a button inside a row, such as `Edit photo`, the period button (A36), and chips.
 - At most one filled button per panel. The others are outlined.
 - **A delete button never looks like a regular one.** Red words on a soft red background, with a trash icon when it stands on the page. It is the same part everywhere, and it asks first or can be undone (D8).
 - When the panel confirms a deletion, nothing has a strong fill: the safe choice is outlined, and the destructive one is the soft red.
 - It is the last thing on its screen, away from the buttons people press often.
-- To check: the script warns about a delete button that is not red, and about a button that stands alone on a phone and does not fill the width.
+- To check: the script warns about a delete button that is not red, about a button that stands alone on a phone and does not fill the width, and about words that are too close to the ends of their button.
 
 ## A16. Errors and waiting talk like a person
 - An error says what happened and what to do next, with a button that does it. Never only "Something went wrong" or a code.
@@ -229,7 +233,7 @@ Every product gets one accent that belongs to it. It is a decision with reasons,
 
 If the user already said to go ahead, or there is no network, choose one yourself, and say which color, why, and that trends were not checked. Leave it as one token, so it is easy to replace.
 
-Use it in two places: one part of the logo, and the one action that matters most on the screen. The same shade in both places, so the product is recognizable. Light and dark mode may each have their own shade of it, so it stays readable. Everything else stays black, white and grey.
+Use it in two places: one part of the logo, and the one action that matters most on the screen. The same shade in both places, so the product is recognizable. Light and dark mode may each have their own shade of it, so it stays readable. Everything else stays black, white and grey, except real states, which have their own fixed scale (A74).
 
 ## A24. Outside services show their real logo
 Whenever the interface names an outside service as something to connect, choose or sign in with, its logo sits beside the name. WhatsApp gets the WhatsApp logo, and the same goes for Google, Slack, Stripe or any other provider.
@@ -444,7 +448,7 @@ A number alone does not say whether things are good. Every main number is seen o
 
 ## A41. A table feels like a spreadsheet, on a phone too
 - **Editing happens in the cell.** One press chooses it, typing or Enter edits, Escape brings the old value back, and the arrow keys move around. No edit button on each row and no form in a popup.
-- A cell with fixed choices opens a small list beside it (A1). Status is a small dot with a word, never a colored pill, and never only a color.
+- A cell with fixed choices opens a small list beside it (A1). In a cell, status is a small dot with a word and not a pill, and never only a color. A list that people scan by level has badges (A74).
 - **Stays in place while scrolling:** the names of the columns, the first column, and a last row with the count and the total.
 - **Every column can be sorted and filtered.** Pressing its name opens a small panel with two orders and `Show only`. The filter fits the content: words for text, a list to choose from for a status, from and to for an amount, a period for a date.
 - A filtered column has a small dot beside its name, and the last row says `5 of 14 orders`. The result changes while choosing, with no `Apply` button. One filter button opens the same thing with the list of columns first, which is the way in on a phone.
@@ -485,6 +489,7 @@ Pick the sizes once, before the first screen, and use only them. AI picks a new 
 - **Rank follows size.** One `h1`, then `h2`, then `h3`, with no level skipped. A lower heading is never larger than the one above it. Only the small title in the top row of an app screen may be smaller than what is under it (A37). Choose the level by meaning and the size with CSS.
 - **Before making text larger,** try a stronger color, a heavier weight or more space around it. Change one or two of them, not all three.
 - Sizes are in `rem`, so text grows with the user's own setting. A headline that grows with the window uses `clamp()` with a `rem` part in it, never `vw` alone.
+- **A working tool on a computer** may use 13 to 14 for rows and text, and 16 for the title of a panel (A72). On a phone, fields stay 16.
 - On Apple platforms use the system text styles in place of this table.
 - To check: the script reports text under 12px, more than six sizes, a skipped or larger lower heading, and lines that are too tight or too loose.
 
@@ -846,3 +851,77 @@ Nobody should scroll through 40 repos to find one. Every dropdown with more than
 - It is one part for the whole product (A45): the dropdown, the filter and the cell of a table. In `starter.js` and `data.js` it comes by itself above 8 choices. In React use the Combobox of shadcn/ui, or `cmdk`, in the style of the product. A short list has no search.
 - The browser's own `<select>` has no search, so it is only for short lists.
 - **Check:** the script opens the lists of the page, and reports a long one without a search.
+
+## A70. A redesign must beat the screen it replaces
+
+A new look is worth nothing when people find things slower than before.
+
+- **Before changing anything, list five things that already work,** and keep them. Ask the owner when it is not clear.
+- **What helps people scan is content, not decoration:** photos of people, company logos, status and severity colors, badges with a real state, and cards that hold one thing each. A rule about fewer labels, borders or colors never removes these.
+- **Working tools are not landing pages.** A person who reads 300 rows a day needs differences they can see without reading. When every row looks the same, too much was removed.
+- **Compare before and after** side by side, with the same data, the same width and the same scroll position. Ask: what is found faster now, and what is found slower?
+- **Show one screen and wait for a yes** before touching the next one.
+- **When the new one is not clearly better, keep the old one and say so.** That is a good result.
+- **Check:** `--before <url or file>` reports photos, logos, status colors, cards, actions and visible rows that disappeared.
+
+## A71. Details open in a panel at the side, and the list stays
+
+For working tools with a lot of data: dashboards, admin screens, review tools and tickets. Pressing a row never sends the person to another page. A panel comes in from the right, over the list.
+
+- **It floats:** 8px from the top, right and bottom edges, 12px corners, a thin line and one soft shadow. The page behind it gets a very light layer, about 12% black in light mode, and stays readable. The panel is solid and not glass, since people read in it.
+- **The row that was pressed stays marked,** also after closing, so the person is back in the same place.
+- **Width by content:** about 440px for a person or settings, and about 640px for text, comments and code.
+- **Three parts:** a 44px top row with the kind of thing in small grey words (`Ticket`, `Customer`) and an X at its end, a middle that scrolls, and a bottom row with the actions that never scrolls away.
+- It opens at once and loads inside. Pressing outside and Escape close it.
+- **On a phone** it covers the screen and rises from the bottom, with the X on the left and always in view (A13).
+- Settings and account are not a row in a list, and stay a centered window (A37).
+- **Check:** open it with `--click`. The actions are visible without scrolling, and the marked row is still marked. Ready part: `.panel` in [starter.css](../assets/starter.css).
+
+## A72. A detail panel answers questions in the order people ask them
+
+1. **What is it?** A status badge, then the title (16px, 600), then one grey line: where it is and its state.
+2. **What is wrong,** in two or three sentences.
+3. **What can happen,** in plain words.
+4. **Who says so,** and in their own words.
+5. **How to fix it,** where it is, and the proof.
+6. **The decision,** always at the bottom: one filled button and two outlined ones.
+
+- Each part has a small grey name (12px, 600) 4px above its text, and 20px or more before the next part. No boxes around the parts and no lines between them.
+- A part without content is not shown. Never `N/A`.
+- Long proof is closed, behind one word that opens it.
+- **Check:** read only the first line of each part. It should be enough to decide.
+
+## A73. What a person said looks like a comment
+
+An opinion, a review or a report by a person or an agent looks like a comment on a pull request, not like a table.
+
+- A round photo, 28px, stands outside the card at its top. The initials stand in when there is no photo.
+- The card has a thin line and 12px corners. Its top strip is light grey: the name in bold, the role in grey, and at the end the exact place, such as `chat.js:452`, in a mono font.
+- Code inside the text has a light grey background.
+- The source is a quote with a 3px grey line at its start: the rule in bold, the reason, and where it came from with a link.
+- Several people under each other have 8 to 12px between them, and their photos stand on one line.
+- **Check:** cover the words. It is still clear who speaks and where each one ends. Ready part: `.comment` in [starter.css](../assets/starter.css).
+
+## A74. Status has a color, and always the same one
+
+In a list that people scan, the level of each row is seen before it is read.
+
+- A soft badge: light fill, darker text and a thin line of the same color. Only the worst level has a strong fill, so it stands out alone.
+- All badges have the same width and stand in one column at the start of the row, so the titles start on one line.
+- One scale in the whole product, such as red, orange, amber, blue and grey. These colors are used for nothing else, and the accent is not one of them.
+- The word is always inside. Color is never the only sign.
+- **A row has up to three lines:** the title in bold, where it is in grey, and one more fact in small text. The date stands at the end.
+- In a table where the status is edited in its cell, a dot with a word is enough (A41).
+- **Check:** look at the list from two meters away. The worst rows are found at once. Ready parts: `.status` and `.items` in [starter.css](../assets/starter.css).
+
+## A75. The main menu is quiet, and the chosen place looks raised
+
+On a computer, a working tool keeps its menu open at the side. On a phone the same places follow A14.
+
+- The menu has a slightly grey surface and the page is white, with one thin line between them. About 232px wide.
+- Five places or so, each with a thin grey icon and one or two words, 13 to 14px, about 30px high.
+- The chosen place is a white pill with a thin line and a very small shadow, and darker text. Only its icon gets the accent color.
+- A count stands at the end of the row in small grey numbers, only when someone has to act on it.
+- The logo and the name are at the top, and small facts such as the last update are at the bottom, in grey.
+- The places inside a section are tabs at the top of the page, not a second level in the menu.
+- **Check:** the page is seen before the menu, and the chosen place is clear without reading. Ready part: `.side-menu` in [starter.css](../assets/starter.css).

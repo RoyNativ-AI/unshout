@@ -34,7 +34,7 @@ Decide this before touching anything, and say in one line which one you chose.
 | Mode | When | What may change |
 |---|---|---|
 | **Fix** | The product already has a look, or the user says fix, clean up, polish or improve | Only what is broken or careless: alignment, spacing, contrast, missing states, menus left unstyled, text that breaks, phone layout |
-| **Redesign** | The user asks for a new look, or says it looks generated and wants it replaced | Everything about the look. The content and what the product does stay |
+| **Redesign** | The user asks for a new look, or says it looks generated and wants it replaced | The look. The content, what the product does and the five things that already work (A70) stay |
 | **New** | There is no screen yet | Start from the ready parts |
 
 In **Fix** mode the product must still be recognized at a glance:
@@ -43,6 +43,13 @@ In **Fix** mode the product must still be recognized at a glance:
 - When a taste rule would really help, name it at the end as a suggestion. Do not apply it.
 - Checker findings about taste, such as gradients, may stay. Say which ones stayed and why.
 - Make the smallest edit that solves each problem.
+
+In **Redesign** mode the old screen is the target to beat, not a blank page:
+- **Take from the product first.** Before editing, write its colors, sizes, corners, shared parts and the meaning of each color into `DESIGN.md`. Reuse them. A new look changes them in one place, and never throws away what they say.
+- **Keep the structure:** the places in the menu, what each row shows and the order of the parts, unless the user asks to change them.
+- **Improve before removing.** Order, spacing, type and contrast come first. Remove last, and only what nobody would miss.
+- **Let the user choose from pictures.** Show the old screen beside one new version of the same real screen, or two when the direction is open.
+- **Someone else judges.** The one who built it likes it too much. Give a new agent only the old and the new screenshots, with the same data, width and mode, and ask: what is found slower now, what information is gone, and which one would a person who works here all day keep? Fix what it finds. When there is no second agent, answer these in writing yourself.
 
 When the request can be read both ways and there is a real design to lose, use Fix, and offer the redesign in one line.
 
@@ -67,15 +74,15 @@ With the plugin installed, a panel beside the chat shows this list, the results 
 - Two agents never write to the same file. When they must, use separate worktrees, or do that file yourself.
 - Then change the shared parts that they asked for, and run the checker on all pages together, since one screen can be right alone and different from the others (A45).
 
-1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, and find the components it already has on every page, not only on this one. A new component is the last resort (A45). Then write a short list: each control that this screen needs, and the file that already has it. "None" is an answer only after a search by the words on the screen, such as "All repos", and a look at the other screens.
-2. **List.** Write the problems, one line each with its place. If the screen is already good, say so and suggest at most three small changes.
-3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.
-4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. In Fix mode, list these and ask first.
+1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, with what was rejected before, and do not propose that again. Find the components it already has on every page, not only on this one. A new component is the last resort (A45). Then write a short list: each control that this screen needs, and the file that already has it. "None" is an answer only after a search by the words on the screen, such as "All repos", and a look at the other screens.
+2. **List.** Write the problems, one line each with its place. For a redesign, also write five things that already work. If the screen is already good, say so and suggest at most three small changes.
+3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead. In Redesign mode always wait, also when they said to go ahead. Show one real screen, before and after, and not only words. Other screens start only after a yes.
+4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. Photos, logos, status colors and badges with a real state have a job (A70). In Redesign mode this step comes after step 5. In Fix mode, list these and ask first.
 5. **Build in this order.** Spacing, color, components, copy, type, layout, states, motion. Finish one across the whole screen before the next.
 6. **Line up the neighbors.** A part that was moved or resized takes the parts around it to the same line, at every width (A66).
 7. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
 8. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
-9. **Check.** Run the script below on all pages of the product in one command, also when only one of them changed, fix what it finds, then look at the screenshots yourself.
+9. **Check.** Run the script below on all pages of the product in one command, also when only one of them changed, fix what it finds, then look at the screenshots yourself. For a redesign, run it with `--before` too.
 10. **Remember.** After New or Redesign work, run the script in "Later features" and fill in `DESIGN.md`. In Fix mode, offer it and wait.
 11. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 
@@ -83,7 +90,7 @@ For button, heading and sheet motion follow A25, and for speed A47. For an expla
 
 ## Ready parts
 
-[assets/starter.css](assets/starter.css) and [assets/starter.js](assets/starter.js) hold tokens for both modes, buttons, form cards, fields, a time range, file upload, a dropdown, a sheet, a sidebar, bottom tabs, cards and rows that already follow these rules. [assets/example.html](assets/example.html) shows the markup.
+[assets/starter.css](assets/starter.css) and [assets/starter.js](assets/starter.js) hold tokens for both modes, buttons, form cards, fields, a time range, file upload, a dropdown, a sheet, a sidebar, bottom tabs, cards and rows, and for working tools a side menu, a list with levels, a side panel and comments (A71 to A75), that already follow these rules. [assets/example.html](assets/example.html) shows the markup, and `examples/tickets.html` of the repository shows the parts for working tools.
 
 [assets/data.css](assets/data.css) and [assets/data.js](assets/data.js) add summary cards, a line chart and an editable table (A40, A41). They need the starter files. In a TypeScript project copy `data.d.ts` too, it holds their types. The markup is in `examples/dashboard.html` and `examples/table.html` of the repository.
 
@@ -123,12 +130,16 @@ It needs `playwright-core` or `playwright` in the project, and Chrome. Ask befor
 - Give it several pages of one product, and it also reports parts that look different between them: `check.mjs <url>/dashboard <url>/reports`. The first page is the one the others are compared with.
 - `--click "<css selector>"` opens a menu or dialog before checking. `--type "<css selector> => <text>"` fills a field and leaves it, to see its error. Repeat and mix both, they run in order. Run once per open state.
 - `--filter "<css selector>"` presses a filter, and reports the numbers and charts that did not change (A46). Repeat it when a menu opens first.
+- `--before <old url or file.html>` compares a redesign with the screen it replaces, one page at a time, and reports photos, logos, status colors, cards, actions and rows that disappeared (A70). Keep a copy of the old screen before starting. With `--shots` both are saved. These are signs and not proof: when something was removed on purpose, say why in the report.
+- `LOAD` means that the page still waited for its data after 10 seconds. That result is not complete, so fix the cause or run it again, and never report it as clean.
 - `--json` prints the findings as data.
 - It exits with 1 when there are errors. Warnings need a judgment: fix them or say why they stay.
 
 The script cannot judge taste, hierarchy, whether two parts share one file, native apps or whether copy is true. Check those by reading and looking. A clean run is not proof of good design.
 
 ## Adding rules
+
+When the user rejects a design, write what was rejected and why under `## Rejected` in `DESIGN.md`, in the same change.
 
 Every correction of the user is a rule, also when it was said about one screen. Fix the screen, then:
 

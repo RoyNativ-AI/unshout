@@ -1,6 +1,8 @@
 import { fail, messageOf } from "../shared/errors.ts";
+import { STILL_LOADING } from "./arrive.ts";
+import { compareScreens } from "./before.ts";
 import { launch, loadChromium } from "./browser.ts";
-import { checkWidth } from "./check-page.ts";
+import { checkWidth, readOld } from "./check-page.ts";
 import { comparePages } from "./compare.ts";
 import { compareJobs } from "./jobs.ts";
 import { readOptions, type Target } from "./options.ts";
@@ -8,6 +10,8 @@ import { inTurn } from "./pool.ts";
 import { checkRefresh } from "./refresh.ts";
 import { type MergedFinding, merge, type PageFindings, print } from "./report.ts";
 import { checkAnswer } from "./response.ts";
+
+const OLD_LOADING = "The old screen was still loading, so the comparison is not complete";
 
 const options = readOptions();
 const browser = await launch(await loadChromium()).catch((error) => fail(`Could not start the browser: ${messageOf(error)}`));
@@ -19,11 +23,20 @@ try {
     Promise.all(options.widths.map((width) => inTurn(() => checkWidth(browser, options, target, width)))).then((all) => all.flat());
   const refresh = async (target: Target) =>
     options.steps.length || options.filter.length ? [] : inTurn(() => checkRefresh(browser, options, target));
-  const [firstResults, otherResults, refreshed] = await Promise.all([
+  const { old } = options;
+  const [firstResults, otherResults, refreshed, before] = await Promise.all([
     check(first),
     Promise.all(others.map(check)),
     Promise.all(options.targets.map(refresh)),
+    Promise.all(old ? options.widths.map((width) => inTurn(() => readOld(browser, options, old, width))) : []),
   ]);
+  // The results have both modes of every width, in order
+  for (const [index, { screens, hasArrived }] of before.entries())
+    screens.forEach((screen, mode) => {
+      const result = firstResults[index * screens.length + mode];
+      result.findings.push(...compareScreens(screen, result.screen));
+      if (!hasArrived) result.findings.push({ ...STILL_LOADING, where: "old screen", message: OLD_LOADING });
+    });
   const slow = checkAnswer(firstResults); // presses work with one page, see options
   pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
   for (const [index, target] of others.entries()) {

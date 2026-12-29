@@ -1,0 +1,85 @@
+/* Main menu of a working tool on a computer (A75). On a phone the tabs or the sidebar take its place (A14). */
+.side-menu {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .side-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2; /* over the fade at the top of the page */
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 232px;
+    padding: 16px 12px;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 14px;
+  }
+
+  body:has(> .side-menu) {
+    padding-left: 232px;
+  }
+
+  body:has(> .side-menu) > .top-title {
+    left: calc(232px + 76px);
+  }
+
+  .side-menu-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding-inline: 8px;
+    font-weight: 600;
+  }
+
+  .side-menu nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  .side-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding-inline: 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--quiet);
+    text-decoration: none;
+  }
+
+  .side-menu a:hover {
+    background: var(--hover);
+  }
+
+  .side-menu a[aria-current="page"] {
+    border-color: var(--line);
+    background: var(--raised);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .side-menu a[aria-current="page"] svg {
+    color: var(--accent);
+  }
+
+  .side-menu-count {
+    margin-inline-start: auto;
+    font-size: 12px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .side-menu-foot {
+    margin-top: auto;
+    padding-inline: 8px;
+    color: var(--quiet);
+    font-size: 12px;
+  }
+}

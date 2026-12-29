@@ -1,4 +1,5 @@
 import type { Browser, Locator, Page } from "playwright-core";
+import { arrive, watchRequests } from "./arrive.ts";
 import type { Options, Target } from "./options.ts";
 import { settle } from "./settle.ts";
 import type { Finding } from "./types.ts";
@@ -53,8 +54,9 @@ export async function checkRefresh(browser: Browser, options: Options, target: T
   const context = await browser.newContext({ viewport: { width: Math.max(...options.widths), height: 700 } });
   try {
     const page = await context.newPage();
+    const requests = watchRequests(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
-    await settle(page);
+    if (!(await arrive(page, requests))) return []; // reported by the check of the page itself
     let places = await placesOf(page);
     if (!places.length) {
       await page.setViewportSize({ width: PHONE, height: 700 }); // tabs at the bottom are only on a phone
@@ -73,13 +75,13 @@ export async function checkRefresh(browser: Browser, options: Options, target: T
       )
         continue;
       await page.waitForLoadState("load");
-      await settle(page);
+      await arrive(page, requests);
       const chosen = await page.evaluate(readScreen);
       if (chosen === start) continue;
       const isSameDocument = await page.evaluate(() => "isSameDocument" in window);
       await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
       const answer = await page.reload({ waitUntil: "load", timeout: 30_000 });
-      await settle(page);
+      await arrive(page, requests);
       const where = `nav, "${name}"`;
       if (answer && answer.status() >= 400)
         return [{ level: "error", rule: "A68", where, message: `A refresh on this screen answers with ${answer.status()}` }];

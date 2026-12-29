@@ -31,7 +31,7 @@ export function checkCards({ visible, add }: Page) {
     const { display } = getComputedStyle(parent);
     if (!/grid|flex/.test(display) && !parent.matches("ul, ol")) continue;
     const texts = [...parent.children]
-      .filter(isVisible)
+      .filter((child) => isVisible(child) && !child.matches("article")) // what people wrote has its own length
       .map(textsIn)
       .filter((list) => list.length > 0);
     if (texts.length < 2) continue;

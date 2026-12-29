@@ -22,7 +22,7 @@ describe("the note in the project", () => {
   test("a new project gets the note and a design file", async () => {
     await remember();
     assert.match(await read("CLAUDE.md"), /unshout:start/);
-    assert.match(await read("DESIGN.md"), /Shared parts/);
+    assert.match(await read("DESIGN.md"), /Shared parts[\s\S]+## Rejected/);
   });
 
   test("what the user wrote stays, and a second run changes nothing", async () => {
