@@ -210,7 +210,7 @@
 }
 
 .filter-panel .list-options {
-  max-height: 224px; /* five and a half rows, so it is clear that there are more */
+  max-height: min(224px, 25dvh); /* the button under it stays in view in a low window too */
 }
 
 .filter-name {
