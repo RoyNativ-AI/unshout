@@ -6,6 +6,7 @@ import { compareData } from "./filter.ts";
 import type { Options, Target } from "./options.ts";
 import type { DataSnapshot } from "./page/data.ts";
 import { readAnswer, watchAnswers } from "./response.ts";
+import { settle } from "./settle.ts";
 import type { Finding, Part } from "./types.ts";
 
 const PHONE_MAX = 767;
@@ -51,7 +52,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
     await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(500);
+    await settle(page);
     for (const { selector, text } of options.steps) {
       const element = page.locator(selector).first();
       if (text === undefined) {
@@ -60,7 +61,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
         await element.fill(text, { timeout: 5_000 });
         await element.blur();
       }
-      await page.waitForTimeout(400);
+      await settle(page);
     }
     let unfiltered: Finding[] = [];
     if (options.filter.length) {
@@ -74,7 +75,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
     const looks: string[] = [];
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      await page.waitForTimeout(400);
+      await settle(page, { quiet: 0 }); // colors may fade from one mode to the other
       if (options.shots) {
         mkdirSync(options.shots, { recursive: true });
         await page.screenshot({ path: join(options.shots, `${prefix}${width}-${scheme}.png`), fullPage: options.steps.length === 0 });

@@ -1,7 +1,8 @@
 {
   "name": "unshout",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Makes interfaces minimal, native and finished, with ready components and a browser check.",
+  "types": "./types/index.d.ts",
   "license": "CC-BY-4.0 AND MIT",
   "keywords": ["design", "ui", "minimal", "hebrew", "accessibility"]
 }

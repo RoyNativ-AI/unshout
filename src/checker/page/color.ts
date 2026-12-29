@@ -43,6 +43,13 @@ export const isNeon = (color: string) => {
   return chroma > 0.28 || (lightness > 0.8 && chroma > 0.15);
 };
 
+// What the browser paints behind a page that has no background of its own
+const canvasColor = (): Rgb => {
+  const scheme = getComputedStyle(document.documentElement).colorScheme;
+  const isDark = scheme.includes("dark") && (!scheme.includes("light") || matchMedia("(prefers-color-scheme: dark)").matches);
+  return isDark ? [18, 18, 18] : [255, 255, 255];
+};
+
 // Returns null when the backdrop cannot be known from styles alone, such as an image or glass.
 export const backdropOf = (element: Element) => {
   const layers: Color[] = [];
@@ -55,5 +62,5 @@ export const backdropOf = (element: Element) => {
     if (color[3] === 1) break;
     if (style.position === "fixed" || style.position === "absolute") return null;
   }
-  return layers.reduceRight<Rgb>((under, layer) => blend(layer, under), [255, 255, 255]);
+  return layers.reduceRight<Rgb>((under, layer) => blend(layer, under), canvasColor());
 };

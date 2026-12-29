@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -65,6 +69,27 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.equal(off.length, 2, "the button on the edge is fine");
     assert.ok(off.some((where) => where.includes("off")) && off.some((where) => where.includes("wide")), off.join());
     assert.equal(findings.filter(({ rule }) => rule === "A62").length, 1);
+  });
+
+  test("cards of different heights and controls without a design are reported", async () => {
+    const { findings } = await check("automation.html", "--widths", "1200");
+    const found = findings.filter(({ rule }) => rule === "A67" || rule === "A5").map(({ rule, where }) => `${rule} ${where}`);
+    const expected = ["A5 section#credit", "A67 input#at-once", "A67 button#starts", "A67 input#daily", "A67 h2#credit-title"];
+    assert.deepEqual(found.sort(), expected.sort(), "the finished dropdown is fine");
+  });
+
+  test("a refresh that leaves the screen is reported", async () => {
+    const page = await readFile(fixture("refresh.html"));
+    const server = createServer((_, answer) => answer.setHeader("Content-Type", "text/html").end(page)).listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
+    const isLost = async (query: string) => {
+      const { stdout } = await run(`http://127.0.0.1:${port}/${query}`, "--json", "--widths", "1440");
+      return (JSON.parse(stdout).findings as Finding[]).some(({ rule }) => rule === "A68");
+    };
+    const lost = await Promise.all([isLost(""), isLost("?keep=yes")]);
+    server.close();
+    assert.deepEqual(lost, [true, false]);
   });
 
   test("a part and a round button a little off the line of the page are reported", async () => {

@@ -71,6 +71,27 @@ function checkAnswer(results) {
   return [{ level: "warning", rule: "A47", where: "html", message }];
 }
 
+// src/checker/settle.ts
+var settle = (page, { quiet = 150, limit = 1500 } = {}) => page.evaluate(
+  async ({ quiet: quiet2, limit: limit2 }) => {
+    const end = performance.now() + limit2;
+    const pause = (time) => new Promise((done) => setTimeout(done, time));
+    let last = performance.now();
+    const watcher = new MutationObserver(() => {
+      last = performance.now();
+    });
+    watcher.observe(document, { childList: true, subtree: true, characterData: true });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const isMoving = () => document.getAnimations().some((animation) => {
+      const { iterations = 1 } = animation.effect?.getTiming() ?? {};
+      return animation.playState === "running" && iterations !== Number.POSITIVE_INFINITY && animation.timeline instanceof DocumentTimeline;
+    });
+    while (performance.now() < end && (performance.now() - last < quiet2 || isMoving())) await pause(25);
+    watcher.disconnect();
+  },
+  { quiet, limit }
+);
+
 // src/checker/check-page.ts
 var PHONE_MAX = 767;
 var pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
@@ -104,7 +125,7 @@ async function checkWidth(browser2, options2, target, width) {
     await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(500);
+    await settle(page);
     for (const { selector, text } of options2.steps) {
       const element = page.locator(selector).first();
       if (text === void 0) {
@@ -113,7 +134,7 @@ async function checkWidth(browser2, options2, target, width) {
         await element.fill(text, { timeout: 5e3 });
         await element.blur();
       }
-      await page.waitForTimeout(400);
+      await settle(page);
     }
     let unfiltered = [];
     if (options2.filter.length) {
@@ -127,7 +148,7 @@ async function checkWidth(browser2, options2, target, width) {
     const looks = [];
     for (const scheme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: scheme });
-      await page.waitForTimeout(400);
+      await settle(page, { quiet: 0 });
       if (options2.shots) {
         mkdirSync(options2.shots, { recursive: true });
         await page.screenshot({ path: join2(options2.shots, `${prefix}${width}-${scheme}.png`), fullPage: options2.steps.length === 0 });
@@ -210,6 +231,102 @@ function readOptions() {
   return { ...parsed.values, steps, widths, targets };
 }
 
+// src/checker/pool.ts
+import { availableParallelism } from "node:os";
+var LIMIT = Math.min(Math.max(availableParallelism() - 2, 2), 8);
+var waiting = [];
+var running = 0;
+async function inTurn(work) {
+  if (running >= LIMIT) await new Promise((next) => waiting.push(next));
+  else running++;
+  try {
+    return await work();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else running--;
+  }
+}
+
+// src/checker/refresh.ts
+var TRIES = 3;
+var PHONE = 375;
+var ACTION = /\b(log ?out|sign ?out|delete|remove|new|create|add|menu|search|install|buy|pay)\b|יציאה|התנתק|מחיק|חדש|הוספ/i;
+function readScreen() {
+  const isSeen = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const textOf = (selector) => [...document.querySelectorAll(selector)].filter(isSeen).slice(0, 4).map((element) => element.innerText.trim() || element.getAttribute("aria-label") || "");
+  return [...textOf("nav [aria-current]:not([aria-current='false']), nav [aria-selected='true']"), "|", ...textOf("h1, h2")].join(" ");
+}
+async function placesOf(page) {
+  const places = [];
+  for (const place of await page.locator("nav a[href], nav button, nav [role='tab'], aside a[href]").all()) {
+    if (places.length === TRIES) break;
+    const isPlace = await place.evaluate((element) => {
+      if (element.closest("dialog:not([open])") || !element.checkVisibility({ visibilityProperty: true })) return false;
+      if (element.matches(
+        "[aria-current]:not([aria-current='false']), [aria-selected='true'], [aria-haspopup], [aria-expanded], [popovertarget]"
+      ))
+        return false;
+      if (!(element instanceof HTMLAnchorElement)) return true;
+      const { href, target, origin, protocol } = element;
+      return element.getAttribute("href") !== "#" && target !== "_blank" && !element.download && /^(https?|file):/.test(protocol) && origin === location.origin && href !== location.href;
+    });
+    const name = `${await place.innerText()} ${await place.getAttribute("aria-label") ?? ""}`;
+    if (isPlace && !ACTION.test(name)) places.push(place);
+  }
+  return places;
+}
+async function checkRefresh(browser2, options2, target) {
+  const context = await browser2.newContext({ viewport: { width: Math.max(...options2.widths), height: 700 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
+    await settle(page);
+    let places = await placesOf(page);
+    if (!places.length) {
+      await page.setViewportSize({ width: PHONE, height: 700 });
+      await settle(page);
+      places = await placesOf(page);
+    }
+    for (const place of places) {
+      const start = await page.evaluate(readScreen);
+      const name = ((await place.innerText()).trim() || await place.getAttribute("aria-label") || "a screen").split("\n")[0].slice(0, 40);
+      await page.evaluate(() => Object.assign(window, { isSameDocument: true }));
+      if (!await place.click({ timeout: 2e3 }).then(
+        () => true,
+        () => false
+      ))
+        continue;
+      await page.waitForLoadState("load");
+      await settle(page);
+      const chosen = await page.evaluate(readScreen);
+      if (chosen === start) continue;
+      const isSameDocument = await page.evaluate(() => "isSameDocument" in window);
+      await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
+      const answer = await page.reload({ waitUntil: "load", timeout: 3e4 });
+      await settle(page);
+      const where = `nav, "${name}"`;
+      if (answer && answer.status() >= 400)
+        return [{ level: "error", rule: "A68", where, message: `A refresh on this screen answers with ${answer.status()}` }];
+      if (await page.evaluate(readScreen) === start)
+        return [
+          {
+            level: "error",
+            rule: "A68",
+            where,
+            message: "A refresh leaves this screen and goes back to the first one, keep the screen in the address"
+          }
+        ];
+      if (isSameDocument && await page.evaluate(() => scrollY) > 50)
+        return [{ level: "warning", rule: "A68", where, message: "A refresh opens this screen in the middle, start at its top" }];
+      return [];
+    }
+    return [];
+  } finally {
+    await context.close();
+  }
+}
+
 // src/checker/report.ts
 function merge(results) {
   const merged = /* @__PURE__ */ new Map();
@@ -247,17 +364,24 @@ var findings;
 try {
   const pages = [];
   const [first, ...others] = options.targets;
-  const check = (target) => Promise.all(options.widths.map((width) => checkWidth(browser, options, target, width))).then((all) => all.flat());
-  const firstResults = await check(first);
+  const check = (target) => Promise.all(options.widths.map((width) => inTurn(() => checkWidth(browser, options, target, width)))).then((all) => all.flat());
+  const refresh = async (target) => options.steps.length || options.filter.length ? [] : inTurn(() => checkRefresh(browser, options, target));
+  const [firstResults, otherResults, refreshed] = await Promise.all([
+    check(first),
+    Promise.all(others.map(check)),
+    Promise.all(options.targets.map(refresh))
+  ]);
   const slow = checkAnswer(firstResults);
   pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
-  for (const target of others) {
-    const results = await check(target);
-    results.forEach((result, i) => {
+  for (const [index, target] of others.entries()) {
+    otherResults[index].forEach((result, i) => {
       const different = comparePages(firstResults[i], result, first.name);
       pages.push({ ...result, page: target.name, findings: [...result.findings, ...different] });
     });
   }
+  const widest = Math.max(...options.widths);
+  for (const [index, { name }] of options.targets.entries())
+    pages.push({ width: widest, scheme: "light", page: name, findings: refreshed[index] });
   findings = merge(pages);
 } catch (error) {
   await browser.close();

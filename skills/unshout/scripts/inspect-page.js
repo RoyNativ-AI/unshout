@@ -244,6 +244,11 @@ var unshout = (() => {
     const chroma = Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
     return chroma > 0.28 || lightness > 0.8 && chroma > 0.15;
   };
+  var canvasColor = () => {
+    const scheme = getComputedStyle(document.documentElement).colorScheme;
+    const isDark = scheme.includes("dark") && (!scheme.includes("light") || matchMedia("(prefers-color-scheme: dark)").matches);
+    return isDark ? [18, 18, 18] : [255, 255, 255];
+  };
   var backdropOf = (element) => {
     const layers = [];
     for (let node = element; node; node = node.parentElement) {
@@ -255,7 +260,7 @@ var unshout = (() => {
       if (color[3] === 1) break;
       if (style.position === "fixed" || style.position === "absolute") return null;
     }
-    return layers.reduceRight((under, layer) => blend(layer, under), [255, 255, 255]);
+    return layers.reduceRight((under, layer) => blend(layer, under), canvasColor());
   };
 
   // src/checker/page/rules/controls.ts
@@ -453,6 +458,100 @@ var unshout = (() => {
     }
   }
 
+  // src/checker/page/rules/finish.ts
+  var hasBox = (element) => {
+    const { borderTopWidth, borderBottomWidth, borderLeftWidth, borderTopColor, backgroundColor, borderTopLeftRadius } = getComputedStyle(element);
+    const isBordered = [borderTopWidth, borderBottomWidth, borderLeftWidth].every((width) => parseFloat(width) > 0) && toRgba(borderTopColor)[3] > 0.02;
+    return isBordered || toRgba(backgroundColor)[3] > 0.02 && parseFloat(borderTopLeftRadius) > 0;
+  };
+  function checkCardHeights({ visible, add }) {
+    const MIN = 120;
+    for (const parent of visible) {
+      if (!/grid|flex/.test(getComputedStyle(parent).display)) continue;
+      const cards = [...parent.children].filter((child) => {
+        const { width, height } = child.getBoundingClientRect();
+        return width >= MIN && height >= MIN / 2 && isVisible(child) && !child.matches("button, a, input, img, svg, video") && hasBox(child);
+      });
+      for (const [index, card] of cards.entries()) {
+        const before = cards[index - 1]?.getBoundingClientRect();
+        const box = card.getBoundingClientRect();
+        if (!before || Math.abs(before.top - box.top) > 2 || box.left < before.right) continue;
+        const difference = Math.round(Math.abs(before.height - box.height));
+        if (difference > 2) add("error", "A5", card, `This card and the one beside it have different heights, ${difference}px apart`);
+      }
+    }
+  }
+  function checkPlainControls({ visible, add }) {
+    const look = (element) => {
+      const { borderTopStyle, borderTopWidth, borderTopColor, borderTopLeftRadius, backgroundColor } = getComputedStyle(element);
+      return [borderTopStyle, borderTopWidth, borderTopColor, borderTopLeftRadius, backgroundColor].join();
+    };
+    const plain = /* @__PURE__ */ new Map();
+    const plainLook = (element) => {
+      const type = element.getAttribute("type") ?? "";
+      const key = `${element.localName} ${type}`;
+      const known = plain.get(key);
+      if (known) return known;
+      const copy = document.createElement(element.localName);
+      if (type) copy.setAttribute("type", type);
+      copy.style.cssText = "all: revert; position: fixed; visibility: hidden";
+      document.body.append(copy);
+      const own = look(copy);
+      copy.remove();
+      plain.set(key, own);
+      return own;
+    };
+    const CONTROLS = "input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='image']), textarea, select, button";
+    for (const control of visible.filter((element) => element.matches(CONTROLS)))
+      if (look(control) === plainLook(control)) add("error", "A67", control, "This control has the look of the browser, and no design");
+  }
+  var isArrow = (element) => {
+    const box = element?.getBoundingClientRect();
+    return Boolean(element?.matches("svg") && box && box.width <= 24 && box.height <= 24);
+  };
+  function checkDropdownArrows({ visible, add }) {
+    const FAR = 28;
+    for (const field of visible.filter(
+      (element) => element.matches("[aria-haspopup='listbox'], [role='combobox']:not(input), .select-trigger, button[aria-expanded]")
+    )) {
+      const arrow = [...field.querySelectorAll("svg")].at(-1);
+      const words = wordBoxes(field);
+      if (!arrow || !isArrow(arrow) || !words.length) continue;
+      const isRtl = getComputedStyle(field).direction === "rtl";
+      const [box, icon] = [field.getBoundingClientRect(), arrow.getBoundingClientRect()];
+      const isAfterWords = isRtl ? icon.right <= Math.min(...words.map(({ left }) => left)) + 2 : icon.left >= Math.max(...words.map(({ right }) => right)) - 2;
+      const gap = Math.round(isRtl ? icon.left - box.left : box.right - icon.right);
+      if (isAfterWords && gap > FAR)
+        add("warning", "A67", field, `The arrow follows the words, and ${gap}px stay empty after it. Put it at the end of the field`);
+    }
+  }
+  function checkFieldStart({ visible, add }) {
+    const MAX_LENGTH = 3;
+    for (const field of visible.filter((element) => element.matches("input, select, [role='combobox'], [aria-haspopup='listbox']"))) {
+      const sign = field.previousElementSibling;
+      if (!sign || !isVisible(sign) || !hasBox(field) || sign.matches("label, button, svg, input")) continue;
+      const text = sign.textContent?.trim() ?? "";
+      const [a, b] = [sign.getBoundingClientRect(), field.getBoundingClientRect()];
+      const isBeside = a.bottom > b.top && a.top < b.bottom && (a.right <= b.left + 1 || a.left >= b.right - 1);
+      if (text && text.length <= MAX_LENGTH && !/^\d/.test(text) && isBeside)
+        add("warning", "A67", field, `"${text}" stands outside the field and pushes it off the line of its name, put it inside`);
+    }
+  }
+  function checkGluedIcons({ visible, add }) {
+    const LEAST = 3;
+    for (const title of visible.filter(
+      (element) => element.matches("h1, h2, h3, h4, label, legend, th, dt, p, span, button, a") && ownText(element)
+    )) {
+      const icon = [...title.children].map((child) => child.matches("svg") ? child : child.querySelector(":scope > svg")).find((svg) => svg && isVisible(svg));
+      if (!icon) continue;
+      const box = icon.getBoundingClientRect();
+      const near = wordBoxes(title).filter(({ top, bottom }) => bottom > box.top && top < box.bottom);
+      const gaps = near.map(({ left, right }) => Math.max(box.left - right, left - box.right)).filter((gap2) => gap2 > -4);
+      const gap = Math.min(...gaps);
+      if (gaps.length && gap < LEAST) add("warning", "A67", title, "The icon touches the words beside it, leave 6 to 8px");
+    }
+  }
+
   // src/checker/page/rules/forms.ts
   var FIELD2 = "input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='file'], [type='button'], [type='submit']), textarea, select, .select-trigger, [role='combobox']";
   var LISTED = /\b(table|base|sheet|spreadsheet|worksheet|channel|calendar|database|folder|workspace|project|board|bucket|repository)\b.{0,12}\b(id|name|key)\b/i;
@@ -474,9 +573,9 @@ var unshout = (() => {
     const groups = /* @__PURE__ */ new Map();
     for (const field of visible.filter((element) => element.matches(FIELD2))) {
       const style = getComputedStyle(field);
-      const hasBox = parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none" && parseFloat(style.borderLeftWidth) > 0;
+      const hasBox2 = parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none" && parseFloat(style.borderLeftWidth) > 0;
       const form = field.closest("form, dialog, fieldset, section, main");
-      if (hasBox && form && !field.closest("table, [role='grid'], [role='search']")) groups.set(form, [...groups.get(form) ?? [], field]);
+      if (hasBox2 && form && !field.closest("table, [role='grid'], [role='search']")) groups.set(form, [...groups.get(form) ?? [], field]);
     }
     for (const fields of groups.values()) {
       let tower = 1;
@@ -1189,6 +1288,11 @@ var unshout = (() => {
   var CHECKS = [
     checkOverflow,
     checkCards,
+    checkCardHeights,
+    checkPlainControls,
+    checkDropdownArrows,
+    checkFieldStart,
+    checkGluedIcons,
     checkRowEnds,
     checkPlanFeatures,
     checkLastLines,

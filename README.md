@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 66 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 68 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -171,7 +171,15 @@ node skills/unshout/scripts/check.mjs http://localhost:3000/dashboard http://loc
 warning A45  Date control looks different here: 36px high, 6px corners, 14px Arial 400. On /dashboard: 44px high, 22px corners, 16px Arial 500
 ```
 
+The pages open together, so six of them take about seven seconds. The checker also goes to another screen, refreshes, and reports when the person lands somewhere else.
+
 A clean result means that nothing measurable is wrong. It does not mean that the design is good, so look at the screen too.
+
+## See the work while it happens
+
+In Claude Code, a panel opens beside the chat when the skill starts. It shows the steps, how many problems were found and fixed on each page, and what each agent in the background is doing. `/unshout-progress` opens it again. It only listens to the session and sends nothing anywhere. The panel comes with the plugin, and not with a copy of the skill folder.
+
+Three screens or more are fixed by several agents at the same time, each on its own files.
 
 ## Real company logos
 
@@ -203,6 +211,7 @@ The code is TypeScript, with one small file for each part and each group of chec
 | `src/data` | The chart, the summary cards and the table |
 | `src/chat` | The chat: message box, steps, answers, replies |
 | `src/billing`, `src/shop`, `src/server` | Pricing, billing, the cart, and the server side for Stripe |
+| `hooks`, `types` | The progress panel for Claude Code |
 | `src/checker` | The checker. The checks themselves are in `page/rules`, grouped by subject |
 | `skills/unshout` | What people install. The rules are written here, and `assets` and `scripts` are built from `src` |
 
@@ -210,6 +219,7 @@ The code is TypeScript, with one small file for each part and each group of chec
 npm install
 npm run build   # after a change in src
 npm run check   # style, types, an up to date build, and the tests
+claude plugin test .   # the progress panel, on a copy without the `test` folder
 ```
 
 You need Node 22.18 or newer, and Chrome. The tests use a real browser and the real logo services. One more test goes through a real Stripe sandbox, and runs only when `STRIPE_SANDBOX_KEY` is set. GitHub runs all of them except the two that download logos, because SVGL refuses requests from servers.

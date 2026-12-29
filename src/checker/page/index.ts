@@ -20,6 +20,7 @@ import {
   checkTwinActions,
 } from "./rules/controls.ts";
 import { checkAccess, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
+import { checkCardHeights, checkDropdownArrows, checkFieldStart, checkGluedIcons, checkPlainControls } from "./rules/finish.ts";
 import { checkConnectedFields, checkDropdownWidth, checkRepeatedTitles, checkTypedChoices } from "./rules/forms.ts";
 import { checkIcons, checkListIcons, checkProviderLogos } from "./rules/icons.ts";
 import {
@@ -58,6 +59,11 @@ import { checkFontFamilies, checkHeadingOrder, checkHeadingSpace, checkLineHeigh
 const CHECKS = [
   checkOverflow,
   checkCards,
+  checkCardHeights,
+  checkPlainControls,
+  checkDropdownArrows,
+  checkFieldStart,
+  checkGluedIcons,
   checkRowEnds,
   checkPlanFeatures,
   checkLastLines,
