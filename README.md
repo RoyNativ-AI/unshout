@@ -48,7 +48,7 @@ $ node skills/unshout/scripts/check.mjs examples/account-after.html
 
 ## The hidden parts are finished too
 
-![The ready parts in motion, in light and dark mode: a glass menu, a date range, a plus button that adds a file, and a delete sheet.](docs/parts.gif)
+![The ready parts in motion, in light and dark mode: a full sidebar, a date range, a plus button that adds a file, and a delete sheet.](docs/parts.gif)
 
 Most generated screens look fine until you press something. Here the parts behind the button are designed as well:
 
@@ -61,6 +61,12 @@ Most generated screens look fine until you press something. Here the parts behin
 
 They are plain CSS and JavaScript with no dependencies. They work with a keyboard and move like default iOS. Open [example.html](skills/unshout/assets/example.html) to try them.
 
+## Tabs that move like iOS
+
+![Four tabs at the bottom of a phone, in light and dark mode. The pill lifts, turns to glass, travels to the next tab and lands. Then a finger drags it across.](docs/tabs.gif)
+
+In an Apple app the skill uses the system tab bar. On the web, where Apple's components do not exist, this part does the same move. A few main places are tabs, and many are a full sidebar. Try it in [tabs.html](examples/tabs.html).
+
 ## Dashboards and tables
 
 ![A sales overview with four cards. Pressing Orders bends the line below into orders over time, and moving over the chart changes all the cards to that day. Then a table of orders is filtered by status, grouped, and a cell is edited. On a phone the same table scrolls inside itself, and a name opens the whole order.](docs/data.gif)
@@ -72,7 +78,7 @@ Try them in [dashboard.html](examples/dashboard.html) and [table.html](examples/
 
 ## Light and dark, always both
 
-![Three phone screens made with the skill: an account page in light mode, a glass menu, and the account page in dark mode.](docs/cover.png)
+![Three phone screens made with the skill: an account page in light mode, a full sidebar, and the account page in dark mode.](docs/cover.png)
 
 ## Animations that explain the product
 
@@ -97,6 +103,7 @@ The skill also teaches the agent to explain a product with a small moving illust
 | A heading sits closer to its own text than to what is above it | Space shows what belongs together |
 | A search field and the buttons beside it share one shape | Mixed shapes look like parts of different products |
 | Files are added by pressing, and on a computer also by dragging | People expect both, and a phone has nothing to drag |
+| On a phone, a few main places are tabs. Many are a full sidebar | A small floating menu hides them and looks empty |
 | The logo moves, with an idea from the product | It is part of the design |
 | Never a popup on top of a popup | People lose their place |
 | Cards in a group have the same number of text lines | One long card breaks the row |

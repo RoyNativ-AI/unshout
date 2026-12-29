@@ -4,11 +4,27 @@ import { isVisible, POPUP } from "../dom.ts";
 export function checkSheets({ isPhone, visible, add }: Page) {
   if (!isPhone) return;
   for (const dialog of visible.filter((element) => element.matches(POPUP))) {
-    if (dialog.querySelector("nav")) continue; // a menu grows from its button
+    if (dialog.querySelector("nav")) continue; // a sidebar comes from the side
     const box = dialog.getBoundingClientRect();
     if (Math.abs(box.bottom - innerHeight) > 24) {
       add("error", "A3", dialog, "On a phone this popup should open from the bottom of the screen");
     }
+  }
+}
+
+// The main places of a product are tabs, or a sidebar over the whole height. Never a small floating list.
+export function checkNavigation({ isPhone, visible, add }: Page) {
+  if (!isPhone) return;
+  const MAX_TABS = 5;
+  for (const panel of visible.filter((element) => element.matches(`${POPUP}, [popover]:popover-open`))) {
+    const nav = panel.querySelector("nav");
+    if (!nav || !isVisible(nav)) continue;
+    const places = nav.querySelectorAll("a, button").length;
+    const others = [...panel.querySelectorAll("a, li")].filter((item) => !nav.contains(item)).length;
+    if (panel.getBoundingClientRect().height < innerHeight * 0.9)
+      add("warning", "A14", panel, "The menu opens as a small floating list, use a sidebar over the whole height or tabs at the bottom");
+    else if (places > 1 && places <= MAX_TABS && others < 2)
+      add("warning", "A14", panel, `Only ${places} places behind a menu button, show them as tabs at the bottom`);
   }
 }
 

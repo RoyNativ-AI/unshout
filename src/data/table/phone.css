@@ -1,7 +1,7 @@
 /* On a phone the table keeps its frame, on the same lines as the search (A38), and scrolls inside itself both ways (A41) */
 @media (max-width: 767px) {
   .table-frame {
-    max-height: calc(100dvh - 248px - env(safe-area-inset-bottom)); /* the page itself stays still */
+    max-height: calc(100dvh - 248px - var(--tabs, env(safe-area-inset-bottom))); /* the page itself stays still */
     overscroll-behavior: contain;
     scroll-padding: 44px 0 44px 132px;
     scrollbar-width: none;

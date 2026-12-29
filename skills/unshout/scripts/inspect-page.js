@@ -600,6 +600,20 @@ var unshout = (() => {
       }
     }
   }
+  function checkNavigation({ isPhone, visible, add }) {
+    if (!isPhone) return;
+    const MAX_TABS = 5;
+    for (const panel of visible.filter((element) => element.matches(`${POPUP}, [popover]:popover-open`))) {
+      const nav = panel.querySelector("nav");
+      if (!nav || !isVisible(nav)) continue;
+      const places = nav.querySelectorAll("a, button").length;
+      const others = [...panel.querySelectorAll("a, li")].filter((item) => !nav.contains(item)).length;
+      if (panel.getBoundingClientRect().height < innerHeight * 0.9)
+        add("warning", "A14", panel, "The menu opens as a small floating list, use a sidebar over the whole height or tabs at the bottom");
+      else if (places > 1 && places <= MAX_TABS && others < 2)
+        add("warning", "A14", panel, `Only ${places} places behind a menu button, show them as tabs at the bottom`);
+    }
+  }
   function checkStackedPopups({ isPhone, visible, add }) {
     const isSheet = (element) => isPhone && element.matches("[popover]:popover-open") && element.getBoundingClientRect().width > innerWidth * 0.9;
     const popups = visible.filter((element) => element.matches(POPUP) || isSheet(element));
@@ -964,6 +978,7 @@ var unshout = (() => {
     checkLastLines,
     checkMenuIcons,
     checkSheets,
+    checkNavigation,
     checkStackedPopups,
     checkCloseButtons,
     checkSettingsTitle,

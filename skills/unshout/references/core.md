@@ -15,7 +15,7 @@ Never leave the browser's default menu next to designed components.
 Every screen and component works at phone width. No sideways scroll, no cut content, no tiny tap targets.
 
 ## A3. On a phone, popups open from the bottom
-Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs. A menu is different, it grows out of the button that opened it.
+Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs. The sidebar is different, it comes in from the side of its button (A14).
 
 ## A4. One component, used everywhere
 Before building a component, search the project for one that does the job, then use or extend it.
@@ -119,10 +119,10 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - Use it on landing pages, onboarding, empty states and feature cards. Not inside a working screen, where it distracts from the task.
 
 ## A13. A tall popup has an X on the left, a small popup has none
-**Small popups have no X.** The menu, a dropdown and a short question close without one:
+**Small popups have no X.** The sidebar, a dropdown and a short question close without one:
 - Pressing outside, pressing Escape or dragging the sheet down closes them. Choosing a row closes them too.
 - A question has its own way out, a button such as `Keep project` or `Cancel`. An X beside it says the same thing twice (A22).
-- For people who use a screen reader, a menu keeps a close button that appears only on keyboard focus.
+- For people who use a screen reader, the sidebar keeps a close button that appears only on keyboard focus.
 
 **Tall popups have an X.** When the popup covers most of the screen, such as settings or a form, there is hardly any outside to press:
 - A round X sits in the top left corner, and a short title is centered in the same row, small and medium weight, about 17px.
@@ -131,11 +131,30 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - The X never covers text and never scrolls away. Hebrew does not move it (A10).
 - To check: the script reports an X in a small popup, an X on the right, and a title beside the X that is large or not centered.
 
-## A14. A phone screen has a menu button or an X, never both
-- A main screen has the menu button on the left. A focused screen, such as one chat, has an X in the same place and no back arrow. Settings and account screens are sheets and follow A37.
-- The logo appears only inside the open menu: on the left, in line with the icons below it. The menu has no X, see A13.
+## A14. On a phone, main places are tabs or a full sidebar
+**Choose by what the product has.** One of them, never both on the same screen:
+
+| The product has | On a phone |
+|---|---|
+| Two to five main places, such as a shop | **Tabs at the bottom**, always in view and near the thumb |
+| More places, or a long history, such as chats or projects | **A menu button that opens a full sidebar** |
+
+- **Tabs:** only icons, at equal distances, with no bar, no line and no words. The page fades out under them. The chosen one is a filled icon in a soft pill about 68 by 44, and the others are grey outlines. Each has its name for screen readers. If an icon is not clear without a word, find a clearer icon. The same tabs stay in the same order on every screen. A tab is a place and never an action, so `Add` is not a tab. The last row of the page scrolls free of them.
+- **Sidebar:** it covers the whole height and about 84% of the width, and comes in from the side of its button. From top to bottom: the logo, the places with icons, what was opened lately as plain words, and the account at the bottom. A swipe back or a press beside it closes it.
+- **Never a small floating list with three rows.** It hides the main places behind a press and still looks empty.
+- With an input at the bottom, such as a chat, the tabs sit under it. They leave while the keyboard is open.
+- **Moving between tabs:** one pill travels to the new tab. On the way it is lifted: a little larger and clear like glass, with a bright edge. It lands and turns back into the quiet pill, in about half a second. A finger can also drag it from tab to tab. The screen itself changes at once, without a slide or a fade, and each tab keeps its place in the page.
+- **In Apple apps this is the system's own:** `TabView` in SwiftUI or `UITabBarController` in UIKit, and `NavigationSplitView` for a sidebar (A8). The liquid glass, the lens and the drag come with them. Never rebuild them.
+- **On the web it is a copy,** since Apple gives no web version of UIKit. The ready part `.tabs` in [starter.js](../assets/starter.js) does it with plain CSS. WebKit has a private property for the real glass, `-apple-visual-effect`, but it works only inside an app's own web view and may change, so do not build on it.
+- **An app that is a web page in a shell** puts the system tab bar around the web view, and hides the web tabs.
+
+**Around them**
+- A screen has a menu button or an X, never both.
+- With a sidebar, its button is at the top left of every main screen. A focused screen, such as one chat, has an X in the same place and no back arrow. Settings and account screens are sheets and follow A37.
+- On a phone the logo appears only inside the open sidebar: on the left, in line with the icons below it. The sidebar has no X, see A13.
 - No header bar and no line under it. Round buttons float, and the page fades out under them.
 - On desktop the logo is at the top left. Show the main destinations in a sidebar or a top row when there is room, and use the menu button only when there is not.
+- To check: open the menu with `--click`. The script warns about a small floating menu, and about a sidebar that holds only a few places.
 - In a native Apple app, the system back button stays for screens opened deeper in a stack, see A8.
 
 ## A15. Buttons in one panel are a set
@@ -228,7 +247,7 @@ Motion is almost invisible: it shows that a tap was received or where something 
 - No typing effect, no letter by letter, no words that swap, no blur.
 
 **Menus, sheets and screens**
-- A menu grows from its button. A sheet rises from the bottom and follows the finger. A deeper screen comes from the side. Closing goes back the same way.
+- A small menu grows from its button. A sidebar comes in from its side. A sheet rises from the bottom and follows the finger. A deeper screen comes from the side. Closing goes back the same way.
 
 **Values**
 - In Apple apps keep the system motion: `withAnimation` with no custom curve, and system buttons, sheets and navigation.

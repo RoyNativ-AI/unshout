@@ -1,7 +1,7 @@
 /* Appears when rows are chosen */
 .table-bar {
   position: fixed;
-  inset: auto auto 24px 50%;
+  inset: auto auto calc(24px + var(--tabs, 0px)) 50%;
   z-index: 3;
   display: flex;
   align-items: center;

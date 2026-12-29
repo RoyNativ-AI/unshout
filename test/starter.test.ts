@@ -119,11 +119,70 @@ describe("starter components", { concurrency: 3 }, () => {
     await settled(page);
     const close = page.locator("#menu .menu-close");
     assert.ok((await boxOf(close)).width <= 1);
-    for (let press = 0; press < 4 && !(await close.evaluate((button) => button === document.activeElement)); press++)
+    for (let press = 0; press < 12 && !(await close.evaluate((button) => button === document.activeElement)); press++)
       await page.keyboard.press("Tab");
     assert.ok((await boxOf(close)).width > 100);
     await page.keyboard.press("Enter");
     assert.ok(!(await page.locator("#menu").evaluate((menu: HTMLDialogElement) => menu.open)));
+  });
+
+  test("the menu button opens a sidebar over the whole height, and a swipe closes it", async () => {
+    const page = await open(375);
+    await page.locator("[data-open=menu]").click();
+    await settled(page);
+    const menu = page.locator("#menu");
+    const box = await boxOf(menu);
+    assert.deepEqual([box.x, box.y, box.height], [0, 0, 800]);
+    assert.ok(box.width > 300 && box.width < 340, "the page beside it should stay in view");
+    const swipe = (distance: number) =>
+      menu.evaluate((element, distance) => {
+        const send = (type: string, x: number) =>
+          element.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 300, pointerId: 1, pointerType: "touch", bubbles: true }));
+        element.setPointerCapture = () => {}; // a made up finger cannot be captured
+        send("pointerdown", 280);
+        send("pointermove", 280 - distance);
+        send("pointerup", 280 - distance);
+      }, distance);
+    await swipe(8);
+    assert.ok(await menu.evaluate((element: HTMLDialogElement) => element.open), "a press closed the sidebar");
+    await swipe(200);
+    assert.ok(!(await menu.evaluate((element: HTMLDialogElement) => element.open)), "a swipe did not close the sidebar");
+  });
+
+  test("tabs change the screen, keep its place, and the pill can be dragged", async () => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 600 } });
+    await page.goto(new URL("../examples/tabs.html", import.meta.url).href);
+    const state = () =>
+      page.evaluate(() => ({
+        screens: [...document.querySelectorAll("main")].filter((screen) => screen.offsetHeight > 0).map(({ id }) => id),
+        chosen: [...document.querySelectorAll(".tabs [aria-current]")].map((tab) => tab.getAttribute("aria-label")),
+        isLifted: document.querySelector(".tabs")?.hasAttribute("data-lifted"),
+      }));
+    const tab = (name: string) => page.locator(".tabs").getByRole("link", { name });
+    const middle = async (name: string) => {
+      const box = await boxOf(tab(name));
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    assert.deepEqual((await state()).screens, ["overview"]);
+    await tab("Orders").click();
+    assert.deepEqual(await state(), { screens: ["orders"], chosen: ["Orders"], isLifted: true });
+    await page.waitForTimeout(700);
+    assert.equal((await state()).isLifted, false, "the pill did not land");
+    const pill = await boxOf(page.locator(".tabs-pill"));
+    assert.ok(Math.abs(pill.x + pill.width / 2 - (await middle("Orders")).x) < 1, "the pill is not on its tab");
+
+    await page.evaluate(() => scrollTo(0, 120));
+    await tab("Customers").click();
+    await tab("Orders").click();
+    assert.equal(await page.evaluate(() => scrollY), 120, "the tab lost its place");
+
+    const [from, to] = [await middle("Orders"), await middle("Settings")];
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x - 10, to.y, { steps: 5 });
+    await page.mouse.up();
+    assert.deepEqual((await state()).screens, ["settings"]);
+    await page.close();
   });
 
   test("a long drag closes the sheet and a short one does not", async () => {

@@ -1,0 +1,137 @@
+/* Tabs: up to five main places at the bottom of a phone (A14). On a computer the menu button takes their place. */
+.tabs {
+  display: none;
+}
+
+/* Only the screen of the chosen tab shows, also when the page gives its screens a display of their own */
+:is(main, section)[hidden] {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: 8px 20px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  /* No bar and no line: the page fades out under the icons */
+  .tabs::before {
+    content: "";
+    position: absolute;
+    inset: -20px 0 0;
+    z-index: -1;
+    background: var(--bg);
+    -webkit-mask-image: linear-gradient(transparent, #000 28px);
+    mask-image: linear-gradient(transparent, #000 28px);
+    pointer-events: none;
+  }
+
+  /* The place of the chosen tab, counted from the markup, so it is right before any script runs */
+  .tabs:has(> a:nth-of-type(2)) {
+    --count: 2;
+  }
+  .tabs:has(> a:nth-of-type(3)) {
+    --count: 3;
+  }
+  .tabs:has(> a:nth-of-type(4)) {
+    --count: 4;
+  }
+  .tabs:has(> a:nth-of-type(5)) {
+    --count: 5;
+  }
+  .tabs:has(> a:nth-of-type(2)[aria-current="page"]) {
+    --at: 1;
+  }
+  .tabs:has(> a:nth-of-type(3)[aria-current="page"]) {
+    --at: 2;
+  }
+  .tabs:has(> a:nth-of-type(4)[aria-current="page"]) {
+    --at: 3;
+  }
+  .tabs:has(> a:nth-of-type(5)[aria-current="page"]) {
+    --at: 4;
+  }
+
+  /* One pill that travels between the tabs. While it moves it is lifted: larger, and clear like glass. */
+  .tabs-pill {
+    --pill: min(68px, (100% - 40px) / var(--count, 1));
+    position: absolute;
+    top: 8px;
+    left: calc(20px + (100% - 40px) / var(--count, 1) * (var(--at, 0) + 0.5) - var(--pill) / 2);
+    width: var(--pill);
+    height: 44px;
+    border-radius: 999px;
+    background: var(--selected);
+    pointer-events: none;
+    view-transition-name: tabs-pill;
+    transition:
+      scale 0.35s var(--spring),
+      background-color 0.25s,
+      box-shadow 0.25s;
+  }
+
+  .tabs[data-lifted] .tabs-pill {
+    background: var(--glass-fill);
+    box-shadow:
+      inset 0 1px 1px var(--glass-shine),
+      inset 0 0 0 1px var(--glass-edge),
+      inset 0 -6px 12px rgb(255 255 255 / 0.12),
+      0 6px 20px rgb(0 0 0 / 0.14);
+    scale: 1.24 1.3;
+  }
+
+  .tabs a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 68px;
+    max-width: 100%;
+    height: 44px;
+    border-radius: 999px;
+    color: var(--quiet);
+    touch-action: none; /* a finger can slide from tab to tab */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabs a:active {
+    opacity: 0.7;
+  }
+
+  .tabs a[aria-current="page"] {
+    color: var(--text);
+  }
+
+  /* The outline turns into the filled icon in the same place */
+  .tabs svg {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.2s,
+      scale 0.35s var(--spring);
+  }
+
+  .tabs a[aria-current="page"] .tab-line,
+  .tabs a:not([aria-current="page"]) .tab-fill {
+    opacity: 0;
+  }
+
+  .tabs[data-lifted] a[aria-current="page"] svg {
+    scale: 1.16;
+  }
+
+  /* The last row of the page can always scroll free of the tabs */
+  body:has(> .tabs) {
+    --tabs: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: var(--tabs);
+  }
+
+  /* One way to get around, never two */
+  body:has(> .tabs) > [data-open="menu"] {
+    display: none;
+  }
+}

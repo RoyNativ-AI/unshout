@@ -20,7 +20,14 @@ import {
 import { checkAccess, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
 import { checkIcons, checkListIcons, checkProviderLogos } from "./rules/icons.ts";
 import { checkCards, checkLonelyButtons, checkOverflow, checkRowOfControls, checkRows, checkStartLine } from "./rules/layout.ts";
-import { checkButtonSets, checkCloseButtons, checkSettingsTitle, checkSheets, checkStackedPopups } from "./rules/popups.ts";
+import {
+  checkButtonSets,
+  checkCloseButtons,
+  checkNavigation,
+  checkSettingsTitle,
+  checkSheets,
+  checkStackedPopups,
+} from "./rules/popups.ts";
 import { checkGlassCount, checkSlowMotion } from "./rules/speed.ts";
 import { checkSideStripes, checkStyles } from "./rules/style.ts";
 import { checkNumberColumns, checkTables } from "./rules/tables.ts";
@@ -41,6 +48,7 @@ const CHECKS = [
   checkLastLines,
   checkMenuIcons,
   checkSheets,
+  checkNavigation,
   checkStackedPopups,
   checkCloseButtons,
   checkSettingsTitle,

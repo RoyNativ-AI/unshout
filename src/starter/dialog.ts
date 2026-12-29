@@ -1,7 +1,8 @@
 import { closest } from "../shared/dom.ts";
 import { setUpScreens } from "./screens.ts";
 
-const CLOSE_DISTANCE = 0.3; // part of the sheet's height
+const CLOSE_DISTANCE = 0.3; // part of the panel's size
+const DRAG_START = 10; // pixels
 const CLOSE_SPEED = 0.5; // pixels per millisecond
 
 export function setUpDialog(dialog: HTMLDialogElement) {
@@ -15,26 +16,49 @@ export function setUpDialog(dialog: HTMLDialogElement) {
   });
 
   const handle = dialog.querySelector<HTMLElement>(".handle");
-  if (!handle) return;
-  let start: { y: number; time: number } | null = null;
+  if (handle) followFinger(dialog, handle, "down");
+  if (dialog.matches(".menu")) followFinger(dialog, dialog, "left");
+}
+
+// The panel follows the finger, and closes after a long or a quick drag
+function followFinger(dialog: HTMLDialogElement, area: HTMLElement, way: "down" | "left") {
+  const isDown = way === "down";
+  let start: { x: number; y: number; time: number } | null = null;
+  let isDragging = false;
+  const moved = ({ clientX, clientY }: PointerEvent) => {
+    if (!start) return { along: 0, across: 0 };
+    const [x, y] = [clientX - start.x, clientY - start.y];
+    return isDown ? { along: y, across: x } : { along: -x, across: y };
+  };
+  const take = (event: PointerEvent) => {
+    isDragging = true;
+    area.setPointerCapture(event.pointerId);
+    dialog.dataset.dragging = "";
+  };
   const finish = (event: PointerEvent) => {
     if (!start) return;
-    const distance = event.clientY - start.y;
-    const speed = distance / Math.max(1, event.timeStamp - start.time);
+    const { along } = moved(event);
+    const speed = along / Math.max(1, event.timeStamp - start.time);
+    const size = isDown ? dialog.offsetHeight : dialog.offsetWidth;
+    const shouldClose = isDragging && (along > size * CLOSE_DISTANCE || (along > 20 && speed > CLOSE_SPEED));
     start = null;
+    isDragging = false;
     delete dialog.dataset.dragging;
     dialog.style.removeProperty("--drag");
-    const shouldClose = distance > dialog.offsetHeight * CLOSE_DISTANCE || (distance > 20 && speed > CLOSE_SPEED);
     if (event.type === "pointerup" && shouldClose) dialog.close();
   };
-  handle.addEventListener("pointerdown", (event) => {
-    start = { y: event.clientY, time: event.timeStamp };
-    handle.setPointerCapture(event.pointerId);
-    dialog.dataset.dragging = "";
+  area.addEventListener("pointerdown", (event) => {
+    if (!isDown && event.pointerType === "mouse") return;
+    start = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (isDown) take(event);
   });
-  handle.addEventListener("pointermove", (event) => {
-    if (start) dialog.style.setProperty("--drag", `${Math.max(0, event.clientY - start.y)}px`);
+  area.addEventListener("pointermove", (event) => {
+    if (!start) return;
+    const { along, across } = moved(event);
+    // The sidebar holds links, so a press becomes a drag only after a clear move to the side
+    if (!isDragging && along > DRAG_START && along > Math.abs(across)) take(event);
+    if (isDragging) dialog.style.setProperty("--drag", `${Math.max(0, along) * (isDown ? 1 : -1)}px`);
   });
-  handle.addEventListener("pointerup", finish);
-  handle.addEventListener("pointercancel", finish);
+  area.addEventListener("pointerup", finish);
+  area.addEventListener("pointercancel", finish);
 }

@@ -58,7 +58,7 @@ For button, heading and sheet motion follow A25, and for speed A47. For an expla
 
 ## Ready parts
 
-[assets/starter.css](assets/starter.css) and [assets/starter.js](assets/starter.js) hold tokens for both modes, buttons, form cards, fields, a time range, file upload, a dropdown, a sheet, a menu, cards and rows that already follow these rules. [assets/example.html](assets/example.html) shows the markup.
+[assets/starter.css](assets/starter.css) and [assets/starter.js](assets/starter.js) hold tokens for both modes, buttons, form cards, fields, a time range, file upload, a dropdown, a sheet, a sidebar, bottom tabs, cards and rows that already follow these rules. [assets/example.html](assets/example.html) shows the markup.
 
 [assets/data.css](assets/data.css) and [assets/data.js](assets/data.js) add summary cards, a line chart and an editable table (A40, A41). They need the starter files. In a TypeScript project copy `data.d.ts` too, it holds their types. The markup is in `examples/dashboard.html` and `examples/table.html` of the repository.
 
