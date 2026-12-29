@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 75 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 76 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 28 to 31 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -161,7 +161,7 @@ npm install playwright-core
 node skills/unshout/scripts/check.mjs http://localhost:3000
 ```
 
-It opens the page at four widths, in light and dark mode. Add `--click "<selector>"` to check an open popup, `--filter "<selector>"` to find numbers that ignore a filter, or `--shots <folder>` to save screenshots. It needs Chrome. The exit code is 1 when there are errors, so it also fits in CI.
+It opens the page at five widths, in light and dark mode. Add `--click "<selector>"` to check an open popup, `--filter "<selector>"` to find numbers that ignore a filter, or `--shots <folder>` to save screenshots. It needs Chrome. The exit code is 1 when there are errors, so it also fits in CI.
 
 Give it all pages in one command, and it also finds parts that do not match, and a control such as "All repos" that was built again on another screen:
 
@@ -184,6 +184,8 @@ node skills/unshout/scripts/check.mjs new.html --before old.html --shots shots
 ```
 
 It reports photos, logos, status colors, cards, actions and rows that disappeared, and saves both screens side by side. A bare screen has few faults, and it can still be worse than the one it replaced.
+
+**When you keep a design** and only fix it, add `--fix`. Colors, fonts and other choices of the owner are then listed apart, and are not errors.
 
 A page that still waits for its data after 10 seconds is reported as `LOAD`, and never as a clean result.
 

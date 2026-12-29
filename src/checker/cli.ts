@@ -10,11 +10,14 @@ import { inTurn } from "./pool.ts";
 import { checkRefresh } from "./refresh.ts";
 import { type MergedFinding, merge, type PageFindings, print } from "./report.ts";
 import { checkAnswer } from "./response.ts";
+import { printChoices, splitTaste } from "./taste.ts";
 
 const OLD_LOADING = "The old screen was still loading, so the comparison is not complete";
 
 const options = readOptions();
-const browser = await launch(await loadChromium()).catch((error) => fail(`Could not start the browser: ${messageOf(error)}`));
+const browser = await launch(await loadChromium(options.folders)).catch((error) =>
+  fail(`Could not start the browser: ${messageOf(error)}`),
+);
 let findings: MergedFinding[];
 try {
   const pages: PageFindings[] = [];
@@ -65,11 +68,15 @@ try {
 }
 await browser.close();
 
+const { problems, choices } = options.fix ? splitTaste(findings) : { problems: findings, choices: [] };
+findings = problems;
 const errors = findings.filter((finding) => finding.level === "error").length;
 if (options.json) {
-  console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings }, null, 2));
+  console.log(JSON.stringify({ targets: options.targets.map(({ url }) => url), widths: options.widths, findings, choices }, null, 2));
 } else {
   print(findings);
+  printChoices(choices);
+  if (!options.steps.length) console.log("Menus, panels and popups were closed. Check each one with --click.");
   if (options.targets.length === 1 && !options.steps.length)
     console.log("One page was checked. Give all pages in one command, to find parts that were built twice.");
   console.log(`${errors} errors, ${findings.length - errors} warnings`);

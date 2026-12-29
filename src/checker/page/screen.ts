@@ -7,7 +7,7 @@ const BRANDS =
   /\b(logo|brand|whatsapp|telegram|slack|discord|instagram|facebook|linkedin|tiktok|youtube|google|gmail|apple|microsoft|github|gitlab|notion|figma|jira|airtable|zapier|hubspot|salesforce|shopify|stripe|paypal|dropbox|zoom|openai|anthropic|aws|amazon)\b/i;
 const FAMILIES = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"];
 const FRAME = "nav, body > header, body > footer, [role='navigation'], [role='banner'], [role='contentinfo']";
-const CONTROL = "button, a[href], [role='button'], [role='link'], [role='tab'], [role='menuitem'], input[type='submit']";
+const CONTROL = "button, summary, a[href], [role='button'], [role='link'], [role='tab'], [role='menuitem'], input[type='submit']";
 
 const nameOf = (element: Element) => {
   const words = element.getAttribute("aria-label") || element.textContent || element.getAttribute("title") || "";
@@ -24,8 +24,8 @@ const isLogo = (element: Element) => {
 
 const isPhoto = (element: Element) => {
   const { width, height } = element.getBoundingClientRect();
-  if (Math.min(width, height) < 16) return false;
-  return element.matches("img") || /url\(/.test(getComputedStyle(element).backgroundImage);
+  if (Math.min(width, height) < 16 || element.matches("select, input, button")) return false; // the arrow of a field
+  return element.matches("img") || /url\("?(?!data:image\/svg)/.test(getComputedStyle(element).backgroundImage);
 };
 
 function colorsOf(element: HTMLElement) {

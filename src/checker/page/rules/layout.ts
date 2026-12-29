@@ -1,6 +1,6 @@
 import type { Page } from "../../types.ts";
 import { toRgba } from "../color.ts";
-import { isVisible, lineCount, ownText } from "../dom.ts";
+import { isDecorative, isVisible, lineCount, ownText, wordBoxes } from "../dom.ts";
 
 export function checkOverflow({ visible, add }: Page) {
   const limit = document.documentElement.clientWidth;
@@ -21,15 +21,48 @@ export function checkOverflow({ visible, add }: Page) {
   add("error", "A2", cause ?? document.body, "The page scrolls sideways because this is wider than the screen");
 }
 
+const isPainted = (element: Element) => {
+  const style = getComputedStyle(element);
+  return (
+    toRgba(style.backgroundColor)[3] > 0.02 ||
+    style.backgroundImage !== "none" ||
+    (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0 && toRgba(style.borderLeftColor)[3] > 0.02)
+  );
+};
+
+// A box that hides what is too wide also hides the end of a sentence, and the page does not scroll to show it
+export function checkCutText({ visible, add }: Page) {
+  const OUTSIDE = 4; // pixels
+  const limit = document.documentElement.clientWidth;
+  const isOut = ({ left, right }: DOMRect) => (left < -OUTSIDE && right > 0) || (right > limit + OUTSIDE && left < limit);
+  const cut = visible.filter((element) => {
+    const isControl = element.matches("button, input, select, textarea, a") && isPainted(element);
+    if ((!ownText(element) && !isControl) || isDecorative(element)) return false;
+    if (!(isControl && isOut(element.getBoundingClientRect())) && !wordBoxes(element).some(isOut)) return false;
+    for (let node: Element | null = element; node && node !== document.documentElement; node = node.parentElement) {
+      const { overflowX, position, animationName } = getComputedStyle(node);
+      if (/auto|scroll/.test(overflowX) || position === "fixed" || animationName !== "none") return false; // it can be moved into view
+    }
+    return true;
+  });
+  if (document.documentElement.scrollWidth <= limit + 1 && cut.length)
+    add(
+      "error",
+      "A2",
+      cut[0],
+      `This is cut at the edge of the screen${cut.length > 1 ? `, here and in ${cut.length - 1} more places` : ""}`,
+    );
+}
+
 export function checkCards({ visible, add }: Page) {
   const headingsAndText = "h1, h2, h3, h4, h5, h6, p";
   const textsIn = (card: Element) => {
     const texts = [...card.querySelectorAll(headingsAndText)].filter(isVisible);
-    return texts.length || !card.matches("button, a") ? texts : [card];
+    return texts.length || !card.matches("button, a") || !(card as HTMLElement).innerText.trim() ? texts : [card];
   };
   for (const parent of visible) {
     const { display } = getComputedStyle(parent);
-    if (!/grid|flex/.test(display) && !parent.matches("ul, ol")) continue;
+    if ((!/grid|flex/.test(display) && !parent.matches("ul, ol")) || parent.closest("nav")) continue;
     const texts = [...parent.children]
       .filter((child) => isVisible(child) && !child.matches("article")) // what people wrote has its own length
       .map(textsIn)
@@ -94,6 +127,15 @@ export function checkPlanFeatures({ visible, add }: Page) {
   }
 }
 
+// A list whose numbers are drawn with styles: the text follows its number, and not the line of the page
+const hasNumberBefore = (element: Element) => {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    if (!["none", "normal", '""'].includes(getComputedStyle(node, "::before").content)) return true;
+    if (node.matches("li, section, main")) return false;
+  }
+  return false;
+};
+
 export function checkStartLine({ visible, add }: Page) {
   const popups = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog']"));
   const root = popups.at(-1) ?? document.body;
@@ -103,14 +145,6 @@ export function checkStartLine({ visible, add }: Page) {
       if (["fixed", "sticky", "absolute"].includes(getComputedStyle(node).position)) return true;
     }
     return Boolean(element.closest("nav, [role='listbox'], [role='option'], [aria-pressed], [aria-current]"));
-  };
-  const isPainted = (element: Element) => {
-    const style = getComputedStyle(element);
-    return (
-      toRgba(style.backgroundColor)[3] > 0.02 ||
-      style.backgroundImage !== "none" ||
-      (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0 && toRgba(style.borderLeftColor)[3] > 0.02)
-    );
   };
   const wide = root.getBoundingClientRect().width * 0.6;
   const isFullWidth = (box: DOMRect) => box.left < 4 && box.right > innerWidth - 24;
@@ -131,6 +165,7 @@ export function checkStartLine({ visible, add }: Page) {
     if (style.textAlign === "center") continue;
     range.selectNodeContents(element);
     const text = range.getBoundingClientRect();
+    if (hasNumberBefore(element)) continue;
     const before = element.previousElementSibling?.getBoundingClientRect();
     if (before && before.width > 1 && before.bottom > text.top + 2 && before.top < text.bottom - 2) continue; // it follows an icon or a label in the same row
     const distance = (surface: Element) => {
@@ -150,13 +185,13 @@ export function checkLonelyButtons({ visible, add }: Page) {
   for (const parent of visible) {
     const items = [...parent.children].filter(isVisible);
     if (items.length < 3 || !items.every((item) => item.matches("button, a, [role='button']"))) continue;
-    const perLine = new Map<number, number>();
-    for (const item of items) {
-      const { top, height } = item.getBoundingClientRect();
-      const middle = Math.round((top + height / 2) / 4);
-      perLine.set(middle, (perLine.get(middle) ?? 0) + 1);
+    const counts: number[] = [];
+    let end = -Infinity;
+    for (const { top, bottom } of items.map((item) => item.getBoundingClientRect()).sort((a, b) => a.top - b.top)) {
+      if ((top + bottom) / 2 > end) counts.push(0);
+      counts[counts.length - 1]++;
+      end = Math.max(end, bottom);
     }
-    const counts = [...perLine.values()];
     if (counts.length > 1 && counts[0] > 1 && counts.at(-1) === 1) add("error", "A31", parent, "One button is left alone on the last line");
   }
 }

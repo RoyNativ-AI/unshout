@@ -22,12 +22,20 @@ import {
   checkTapTargets,
   checkTwinActions,
 } from "./rules/controls.ts";
-import { checkAccess, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
-import { checkCardHeights, checkDropdownArrows, checkFieldStart, checkGluedIcons, checkPlainControls } from "./rules/finish.ts";
+import { checkAccess, checkHeaderAction, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
+import {
+  checkCardHeights,
+  checkCoveredControls,
+  checkDropdownArrows,
+  checkFieldStart,
+  checkGluedIcons,
+  checkPlainControls,
+} from "./rules/finish.ts";
 import { checkConnectedFields, checkDropdownWidth, checkLongLists, checkRepeatedTitles, checkTypedChoices } from "./rules/forms.ts";
 import { checkIcons, checkListIcons, checkProviderLogos } from "./rules/icons.ts";
 import {
   checkCards,
+  checkCutText,
   checkLonelyButtons,
   checkOverflow,
   checkPlanFeatures,
@@ -57,10 +65,19 @@ import {
   checkOneLineLabels,
   checkText,
 } from "./rules/text.ts";
-import { checkFontFamilies, checkHeadingOrder, checkHeadingSpace, checkLineHeight, checkLineLength, checkTextSizes } from "./rules/type.ts";
+import {
+  checkFontFamilies,
+  checkHeadingOrder,
+  checkHeadingSpace,
+  checkLandingScale,
+  checkLineHeight,
+  checkLineLength,
+  checkTextSizes,
+} from "./rules/type.ts";
 
 const CHECKS = [
   checkOverflow,
+  checkCutText,
   checkCards,
   checkCardHeights,
   checkPlainControls,
@@ -128,6 +145,9 @@ const CHECKS = [
   checkLineHeight,
   checkLineLength,
   checkHeadingSpace,
+  checkLandingScale,
+  checkHeaderAction,
+  checkCoveredControls,
 ];
 
 // Runs inside the page. The build turns this folder into one script, which cli.ts sends to the browser.

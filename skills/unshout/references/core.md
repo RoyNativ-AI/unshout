@@ -85,6 +85,14 @@ Choose the font before designing the screen, and write one sentence on why it fi
 
 ## A10. Hebrew changes the text direction, not the whole interface
 A right-to-left language is not a reason to mirror the product. AI flips everything, and the logo ends up on the right.
+
+**First decide which one it is:**
+
+| What it is | The interface |
+|---|---|
+| An app, or a site that also exists in another language | Stays where it is in English. The list below is for it |
+| A public site that exists only in Hebrew | Starts on the right: logo, menu, columns and steps, with `dir="rtl"` on the page. A logo on the left looks foreign there |
+
 - The logo, menu button, navigation, sidebar and action buttons stay where they are in the English version.
 - One thing does change sides: in a chat, a question in Hebrew stands on the left, because the answer starts on the right (A58).
 - Only the text runs right to left. Paragraphs, headings and typed text take their direction from their own language (`dir="auto"` on the text block, not `dir="rtl"` on the whole page).
@@ -104,6 +112,8 @@ The reference screens set the level: black, white, greys and at most one accent 
 - Empty space is part of the design. Do not fill it.
 - Status colors are not accents and do not count (A74). In a redesign, what helps people scan is never what gets removed (A70).
 - Glass (A7) is blur and translucency only, never a color gradient.
+- **What is removed leaves something in its place.** When a gradient or a glow gave a landing page its feeling, replace it with a flat color of the brand, a photo or a real drawing of its subject. Plain grey is not the answer.
+- Two areas that meet at a clean edge are not a gradient.
 - Two things are not decoration and stay allowed: the thin light edge on glass, and content fading out under floating controls. Make that fade with `mask-image`, or use `.top-fade` from the starter.
 
 ## A12. Explain the product with abstract UI animations
@@ -161,6 +171,7 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - A screen has a menu button or an X, never both.
 - With a sidebar, its button is at the top left of every main screen. A focused screen, such as one chat, has an X in the same place and no back arrow. Settings and account screens are sheets and follow A37.
 - On a phone the logo appears only inside the open sidebar: on the left, in line with the icons below it. The sidebar has no X, see A13.
+- **All of this is for apps.** A landing page keeps its logo and its menu button in view on a phone (A76).
 - No header bar and no line under it. Round buttons float, and the page fades out under them.
 - On desktop the logo is at the top left. Show the main destinations in a sidebar or a top row when there is room, and use the menu button only when there is not.
 - To check: open the menu with `--click`. The script warns about a small floating menu, and about a sidebar that holds only a few places.
@@ -204,6 +215,8 @@ A heading or description must not end with one word alone on its last line, at a
 - **Either fewer words or more.** Shorten the text until it is one line, or let the last line reach about half of the longest one. `Its 12 files are deleted for good.` is better than two sentences that end with `be undone.`
 - Shorten or reword the text first. A description that needs three lines on a phone is usually too long anyway.
 - Then add `text-wrap: balance` to headings and short centered text, and `text-wrap: pretty` to longer text.
+- **Words of other people, log lines and code are not reworded.** Use only the two styles there.
+- After `balance`, look again: it must not split a name such as `eu-west-1`, leave a wide card half empty or leave one letter at the end of a line.
 - Do not force it with `<br>`, which breaks at other widths.
 
 ## A20. No long dashes
@@ -221,6 +234,7 @@ No acid or glowing colors: lime, cyan, hot pink, electric green or anything that
 ## A22. One action, one button
 Two buttons that lead to the same place become one. The common case is `Sign in` beside `Sign up`: show one `Sign in` button, and let the next screen handle new accounts.
 - The same goes for a link and a button with the same target, or two names for one action.
+- On a landing page the main action may stand in the header and again in the page, since the page is long. They have the same words (A76).
 - Before removing one, check that a new user can still finish the task through the other.
 
 ## A23. One accent color, chosen with thought
@@ -321,7 +335,7 @@ A dropdown, menu or settings list is not a bare column of words. Every row start
 ## A30. A headline fits on one line
 On a phone, the main heading is one line. If it wraps, make the words fewer before making the text smaller.
 - The title of an app screen is one or two words, such as `Settings`, and small (A37).
-- A landing page may use two lines only when each line is its own short sentence. Never three.
+- A landing page may use two lines. Three only when a good headline is already there and shorter words would say less (A76).
 - To check: the script warns when the main heading wraps at 320 or 375.
 
 ## A31. No button is left alone on a second line
@@ -334,6 +348,7 @@ Buttons that belong together form a clean shape at every width.
 Never two lines, at any width and in any language. This covers buttons, field labels, chips, tabs and badges.
 - **If it does not fit:** first use fewer words, such as `Save` and not `Save all of my changes`. Then give it more room, by stacking the buttons at full width or putting the label above the field.
 - Do not cut the text with three dots, and do not make it smaller to squeeze it in.
+- **A row that can be pressed is content and not a button:** a title with a second line under it, an alert, or a question that opens its answer. It may wrap, and it is never cut.
 - An explanation goes in the small grey text under the field (B26), never in the label.
 - For an agreement checkbox, the label is short, such as `I accept the terms`, and the details are behind the link.
 - Check the longest language too. A label that fits in English may not fit in German.
@@ -476,7 +491,8 @@ Pick the sizes once, before the first screen, and use only them. AI picks a new 
 
 | Text | Phone | Desktop | Line height |
 |---|---|---|---|
-| Headline of a landing page | 32 to 40 | 48 to 64 | 1.05 to 1.15 |
+| Headline of a landing page | 36 to 46 | 56 to 88 | 1.0 to 1.15 |
+| Title of a section on a landing page | 28 to 34 | 40 to 56 | 1.1 to 1.2 |
 | Page title on a website | 28 | 32 | 1.2 |
 | Section title | 22 | 24 | 1.25 |
 | Title of a card, a popup or an app screen | 17 or 18 | 17 or 18 | 1.3 |
@@ -484,7 +500,7 @@ Pick the sizes once, before the first screen, and use only them. AI picks a new 
 | Second line, field label, table | 14 | 14 | 1.45 |
 | Smallest: chart axis, badge | 12 or 13 | 12 or 13 | 1.4 |
 
-- **At most six sizes on one page**, and one large one. Neighbors differ clearly: 16 beside 17 looks like a mistake.
+- **At most six sizes on one page**, and one large one. A landing page may use eight. Neighbors differ clearly: 16 beside 17 looks like a mistake.
 - **The larger the text, the tighter the lines.** Large headlines may also have slightly tighter letters, up to -0.02em. Normal and small text keeps its letter spacing.
 - **Rank follows size.** One `h1`, then `h2`, then `h3`, with no level skipped. A lower heading is never larger than the one above it. Only the small title in the top row of an app screen may be smaller than what is under it (A37). Choose the level by meaning and the size with CSS.
 - **Before making text larger,** try a stronger color, a heavier weight or more space around it. Change one or two of them, not all three.
@@ -604,7 +620,7 @@ Ready part: `data-tip="..."` in the starter files. **Check:** the script reports
 
 Only for a product that takes payments. Every screen of it uses the product's font, colors, corners and words: plans, adding a card, the default card, removing a card, invoices, receipts, changing and canceling. Never send people to a hosted portal or a page with another look.
 
-- **The pricing page** shows at most three plans, each a full card on a light line: name, a large price with a small `/month`, one grey line such as `No card needed`, a line, what is included with a check for each, and a full width button at the bottom. Prices, lines and buttons stand on the same height in all cards. **Each feature is one line,** at every width: two to four words, with no brackets and no explanation. A longer one is split into two features, or explained in a hint (A48). One plan has a line in the accent color and the main button, with no gradient, glow or `Most popular` ribbon. The things that make people choose it can stand in one tinted box. Month and year switch in one control that says what is saved.
+- **The pricing page** shows at most three plans, each a full card on a light line: name, a large price with a small `/month`, one grey line such as `No card needed`, a line, what is included with a check for each, and a full width button at the bottom. Prices, lines and buttons stand on the same height in all cards. **Each feature is one line,** at every width: two to four words, with no brackets and no explanation. A longer one is split into two features, or explained in a hint (A48). One plan has a line in the accent color and the main button, with no gradient, glow or `Most popular` ribbon. It must still be found at a glance: when the line is too quiet, fill the whole card with the dark or the brand color. The things that make people choose it can stand in one tinted box. Month and year switch in one control that says what is saved.
 - **Plans inside the account** are a short list, so all prices fit on one screen. The chosen one opens, and the current plan is marked and has no button.
 - **Before paying,** one screen shows the plan, the price, the card and the exact amount for today. The button says the amount, such as `Pay $28.80`.
 - **Billing** is one row in settings. It opens the plan and its next payment, the cards, then the last three invoices with a row for all of them.
@@ -861,6 +877,7 @@ A new look is worth nothing when people find things slower than before.
 - **Working tools are not landing pages.** A person who reads 300 rows a day needs differences they can see without reading. When every row looks the same, too much was removed.
 - **Compare before and after** side by side, with the same data, the same width and the same scroll position. Ask: what is found faster now, and what is found slower?
 - **Show one screen and wait for a yes** before touching the next one.
+- **Never weaken the first screen.** On a landing page the headline, the main button and the picture of the product stay at least as strong as they were (A76).
 - **When the new one is not clearly better, keep the old one and say so.** That is a good result.
 - **Check:** `--before <url or file>` reports photos, logos, status colors, cards, actions and visible rows that disappeared.
 
@@ -908,7 +925,7 @@ In a list that people scan, the level of each row is seen before it is read.
 
 - A soft badge: light fill, darker text and a thin line of the same color. Only the worst level has a strong fill, so it stands out alone.
 - All badges have the same width and stand in one column at the start of the row, so the titles start on one line.
-- One scale in the whole product, such as red, orange, amber, blue and grey. These colors are used for nothing else, and the accent is not one of them.
+- One scale in the whole product, such as red, orange, amber, blue and grey. These colors are used for nothing else, and the accent is not one of them. When the brand itself is red, amber or blue, the main button keeps it, and a state always has its word and its badge shape.
 - The word is always inside. Color is never the only sign.
 - **A row has up to three lines:** the title in bold, where it is in grey, and one more fact in small text. The date stands at the end.
 - In a table where the status is edited in its cell, a dot with a word is enough (A41).
@@ -925,3 +942,15 @@ On a computer, a working tool keeps its menu open at the side. On a phone the sa
 - The logo and the name are at the top, and small facts such as the last update are at the bottom, in grey.
 - The places inside a section are tabs at the top of the page, not a second level in the menu.
 - **Check:** the page is seen before the menu, and the chosen place is clear without reading. Ready part: `.side-menu` in [starter.css](../assets/starter.css).
+
+## A76. A landing page is not an app
+
+An app is used every day, so it is quiet. A landing page has a few seconds with someone who does not know the product, so its first screen is large, clear and has a character of its own. The sizes and the empty corners of an app make it flat.
+
+- **The headline says what the product does,** in the sizes of A43. In a redesign the old headline stays when it is clear. `See what happened right before it broke` is better than `It broke. See why`, which is shorter and says less.
+- **The product is seen working on the first screen,** on a phone too: the real screen with real content, and the one moment that proves the headline is marked in it. A picture beside the headline that shows nothing of the product comes second.
+- **The header** has the logo, a few links, and on a computer the main button at its end. On a phone the logo and the menu button stay in view.
+- **It has the feeling of the brand:** its color over a large area, a photo or a drawing of its subject. Minimal means few things, and not pale ones (A11).
+- **On a phone, many equal things are a short list,** not a tower of large cards. Six products are six rows with a small picture.
+- **Which rules count here:** A2, A5, A9 to A11, A15, A18 to A27, A30 to A32, A38, A43, A44, A47, A66, A67 and this one. A49 when it has prices. The rules for menus, tabs, settings, tables and chats are for apps, so there is no need to read them for a landing page.
+- **Check:** show someone only the first screen for five seconds. They can say what the product is and what to press. The script warns about a headline or section titles that are too small, and about a header without a main button.

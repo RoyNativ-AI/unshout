@@ -55,6 +55,7 @@ var unshout = (() => {
     const boxes = [];
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
+      if (walker.currentNode.parentElement?.closest("select")) continue;
       const range = document.createRange();
       range.selectNodeContents(walker.currentNode);
       boxes.push(...[...range.getClientRects()].filter(({ width }) => width > 0));
@@ -80,6 +81,10 @@ var unshout = (() => {
       }
     }
     return boxes.filter(({ width }) => width > 0);
+  };
+  var isLanding = () => {
+    const headline = document.querySelector("h1");
+    return headline !== null && parseFloat(getComputedStyle(headline).fontSize) >= 28 && [...document.querySelectorAll("h2")].filter(isVisible).length >= 3 && document.querySelector("body > footer, body > * > footer") !== null;
   };
   var POPUP = "dialog[open], [role='dialog'], [role='alertdialog']";
 
@@ -284,6 +289,16 @@ var unshout = (() => {
     const chroma = Math.hypot(a, b);
     return chroma > 0.28 || lightness > 0.8 && chroma > 0.15;
   };
+  var isGradient = (image) => {
+    if (!/gradient\(/.test(image)) return false;
+    const layers = image.split(/(?=(?:repeating-)?(?:linear|radial|conic)-gradient\()/).filter((layer) => layer.includes("gradient("));
+    return layers.some((layer) => {
+      const stops = [
+        ...layer.matchAll(/((?:rgba?|color|oklch|oklab|lab|lch|hsla?|hwb)\([^()]*\)|transparent)((?:\s+-?[\d.]+(?:%|px))*)/g)
+      ].flatMap(([, color, places]) => (places.trim() ? places.trim().split(/\s+/) : [""]).map((place) => ({ color, place })));
+      return !stops.length || stops.some(({ color, place }, i) => i > 0 && color !== stops[i - 1].color && (!place || place !== stops[i - 1].place));
+    });
+  };
   var hueOf = (color) => {
     if (!color || !CSS.supports("color", color)) return null;
     const [red, green, blue, alpha] = toRgba(color);
@@ -333,6 +348,11 @@ var unshout = (() => {
         const before = cards[index - 1]?.getBoundingClientRect();
         const box = card.getBoundingClientRect();
         if (!before || Math.abs(before.top - box.top) > 2 || box.left < before.right) continue;
+        const column = (one) => cards.map((other) => other.getBoundingClientRect()).filter(({ left }) => Math.abs(left - one.left) < 2);
+        const endOf = (one) => Math.max(
+          ...column(one).filter(({ top }) => top < Math.max(before.bottom, box.bottom)).map(({ bottom }) => bottom)
+        );
+        if (Math.abs(endOf(before) - endOf(box)) <= 2) continue;
         const difference = Math.round(Math.abs(before.height - box.height));
         if (difference > 2) add("error", "A5", card, `This card and the one beside it have different heights, ${difference}px apart`);
       }
@@ -408,12 +428,29 @@ var unshout = (() => {
       if (gaps.length && gap < LEAST) add("warning", "A67", title, "The icon touches the words beside it, leave 6 to 8px");
     }
   }
+  function checkCoveredControls({ visible, add }) {
+    const layers = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog'], [aria-modal='true']"));
+    const opened = visible.filter((element) => element.matches("[aria-expanded='true'][aria-controls]"));
+    const panels = [...layers, ...opened.flatMap((button) => document.getElementById(button.getAttribute("aria-controls") ?? "") ?? [])];
+    const top = panels.at(-1);
+    if (!top) return;
+    for (const control of visible.filter((element) => top.contains(element) && element.matches("a, button, input, select, textarea"))) {
+      const { left, top: start, width, height } = control.getBoundingClientRect();
+      const [x, y] = [left + width / 2, start + height / 2];
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const over = document.elementFromPoint(x, y);
+      if (!over || top.contains(over) || over.contains(top)) continue;
+      if (getComputedStyle(control).pointerEvents === "none") continue;
+      add("error", "A67", control, `It cannot be pressed, ${describe(over)} lies over it`);
+      return;
+    }
+  }
 
   // src/checker/page/screen.ts
   var BRANDS = /\b(logo|brand|whatsapp|telegram|slack|discord|instagram|facebook|linkedin|tiktok|youtube|google|gmail|apple|microsoft|github|gitlab|notion|figma|jira|airtable|zapier|hubspot|salesforce|shopify|stripe|paypal|dropbox|zoom|openai|anthropic|aws|amazon)\b/i;
   var FAMILIES = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"];
   var FRAME = "nav, body > header, body > footer, [role='navigation'], [role='banner'], [role='contentinfo']";
-  var CONTROL = "button, a[href], [role='button'], [role='link'], [role='tab'], [role='menuitem'], input[type='submit']";
+  var CONTROL = "button, summary, a[href], [role='button'], [role='link'], [role='tab'], [role='menuitem'], input[type='submit']";
   var nameOf = (element) => {
     const words2 = element.getAttribute("aria-label") || element.textContent || element.getAttribute("title") || "";
     return words2.replace(/\s+/g, " ").trim();
@@ -427,8 +464,8 @@ var unshout = (() => {
   };
   var isPhoto = (element) => {
     const { width, height } = element.getBoundingClientRect();
-    if (Math.min(width, height) < 16) return false;
-    return element.matches("img") || /url\(/.test(getComputedStyle(element).backgroundImage);
+    if (Math.min(width, height) < 16 || element.matches("select, input, button")) return false;
+    return element.matches("img") || /url\("?(?!data:image\/svg)/.test(getComputedStyle(element).backgroundImage);
   };
   function colorsOf(element) {
     const { color, backgroundColor, fill, stroke } = getComputedStyle(element);
@@ -681,23 +718,41 @@ var unshout = (() => {
   }
 
   // src/checker/page/rules/document.ts
+  function isHebrewSite() {
+    if (!isLanding() || document.querySelector("link[hreflang], a[hreflang], [data-language], select[name*='lang' i]")) return false;
+    const letters = document.body.innerText.match(/\p{L}/gu) ?? [];
+    return letters.filter((letter) => /\p{Script=Hebrew}/u.test(letter)).length > letters.length * 0.7;
+  }
+  function checkHeaderAction({ isPhone, add }) {
+    if (isPhone || innerWidth < 1200 || !isLanding()) return;
+    const header = document.querySelector("header");
+    if (!header || !isVisible(header)) return;
+    const isFilled = (element) => isVisible(element) && toRgba(getComputedStyle(element).backgroundColor)[3] > 0.5;
+    if (![...header.querySelectorAll("a, button")].some(isFilled))
+      add("warning", "A76", header, "The header has no main button, so its end is empty and the action is far away");
+  }
   function checkLogo({ visible, add }) {
-    if (document.documentElement.dir === "rtl" || document.body.dir === "rtl") {
+    const isRight = (element) => element.getBoundingClientRect().left > innerWidth / 2;
+    const isHebrew = isHebrewSite();
+    if (!isHebrew && (document.documentElement.dir === "rtl" || document.body.dir === "rtl")) {
       add("error", "A10", document.body, "The whole page is set to right-to-left. Set the direction on text blocks only");
     }
     const logo = visible.find(
       (element) => element.matches("header [class*='logo' i], header img[alt*='logo' i], nav [class*='logo' i], [data-logo], header a[href='/']")
     );
     if (!logo) return;
-    const box = logo.getBoundingClientRect();
-    if (box.left > innerWidth / 2) add("error", "A10", logo, "The logo sits on the right side of the header");
+    if (isHebrew && !isRight(logo)) add("warning", "A10", logo, "This site is only in Hebrew, so its logo and menu start on the right");
+    if (!isHebrew && isRight(logo)) add("error", "A10", logo, "The logo sits on the right side of the header");
   }
   function checkLinkPreview({ add }) {
     const root = document.documentElement;
     const content = (name) => document.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.content.trim();
     if (/noindex/i.test(content("robots") ?? "")) return;
     const missing = ["description", "og:title", "og:description", "og:url", "og:image"].filter((name) => !content(name));
-    if (missing.length) add("error", "A26", root, `A shared link has no full preview, missing: ${missing.join(", ")}`);
+    const isDraft = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+    const isOnlyAddress = missing.every((name) => name === "og:url" || name === "og:image");
+    if (missing.length)
+      add(isDraft && isOnlyAddress ? "warning" : "error", "A26", root, `A shared link has no full preview, missing: ${missing.join(", ")}`);
     const image = content("og:image");
     if (image && !/^https?:\/\//i.test(image)) add("error", "A26", root, "og:image must be a full address starting with https://");
   }
@@ -866,8 +921,10 @@ var unshout = (() => {
       const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
       return tops.size === buttons.length ? buttons.filter((button) => button.offsetWidth > list.clientWidth * 0.8) : [];
     };
-    for (const list of visible.filter((element) => element.matches(LIST))) {
+    const lists = visible.filter((element) => element.matches(LIST));
+    for (const list of lists) {
       const rows = rowsOf(list);
+      if (lists.some((other) => other !== list && list.contains(other) && rowsOf(other).length === rows.length)) continue;
       if (rows.length < MIN_ROWS || rows.every(isPlainValue)) continue;
       const count = rows.filter(hasIcon).length;
       if (count === 0) add("warning", "A29", list, "A list of choices without icons");
@@ -884,12 +941,21 @@ var unshout = (() => {
       const { backgroundImage, maskImage } = getComputedStyle(element);
       return element.matches("img, svg, picture") || `${backgroundImage} ${maskImage}`.includes("url(");
     };
+    const stands = (picture, name) => {
+      const NEAR2 = 32;
+      const [a, b] = [picture.getBoundingClientRect(), name.getBoundingClientRect()];
+      const across = Math.max(a.left - b.right, b.left - a.right);
+      const down = Math.max(a.top - b.bottom, b.top - a.bottom);
+      return a.width > 0 && a.width <= 80 && Math.max(across, down) <= NEAR2 && Math.min(across, down) < 0;
+    };
+    const isBeside = (element) => !element.closest("button, a") && // a button carries its own logo
+    [...element.parentElement?.parentElement?.querySelectorAll("*") ?? []].some((item) => isPicture(item) && stands(item, element));
     for (const element of visible) {
       if (!LABEL.test(ownText(element).trim()) || element.closest("nav, footer, select")) continue;
       const box = element.closest("button, a, li, article, tr, [class*='card']") ?? element.parentElement ?? element;
       const title = element.closest("dialog, [role='dialog']")?.querySelector("h1, h2, h3");
       const nearby = [box, ...box.querySelectorAll("*"), ...title ? [...title.children, ...title.parentElement?.children ?? []] : []];
-      if (!nearby.some((item) => isPicture(item) && !item.closest("[data-close]"))) {
+      if (!nearby.some((item) => isPicture(item) && !item.closest("[data-close]")) && !isBeside(element)) {
         add("error", "A24", element, "An outside service is named without its logo");
       }
     }
@@ -911,15 +977,41 @@ var unshout = (() => {
     const cause = wide.filter((element) => reach(element) > furthest - 1).findLast((element) => getComputedStyle(element).position !== "fixed");
     add("error", "A2", cause ?? document.body, "The page scrolls sideways because this is wider than the screen");
   }
+  var isPainted = (element) => {
+    const style = getComputedStyle(element);
+    return toRgba(style.backgroundColor)[3] > 0.02 || style.backgroundImage !== "none" || parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0 && toRgba(style.borderLeftColor)[3] > 0.02;
+  };
+  function checkCutText({ visible, add }) {
+    const OUTSIDE = 4;
+    const limit = document.documentElement.clientWidth;
+    const isOut = ({ left, right }) => left < -OUTSIDE && right > 0 || right > limit + OUTSIDE && left < limit;
+    const cut = visible.filter((element) => {
+      const isControl = element.matches("button, input, select, textarea, a") && isPainted(element);
+      if (!ownText(element) && !isControl || isDecorative(element)) return false;
+      if (!(isControl && isOut(element.getBoundingClientRect())) && !wordBoxes(element).some(isOut)) return false;
+      for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+        const { overflowX, position, animationName } = getComputedStyle(node);
+        if (/auto|scroll/.test(overflowX) || position === "fixed" || animationName !== "none") return false;
+      }
+      return true;
+    });
+    if (document.documentElement.scrollWidth <= limit + 1 && cut.length)
+      add(
+        "error",
+        "A2",
+        cut[0],
+        `This is cut at the edge of the screen${cut.length > 1 ? `, here and in ${cut.length - 1} more places` : ""}`
+      );
+  }
   function checkCards({ visible, add }) {
     const headingsAndText = "h1, h2, h3, h4, h5, h6, p";
     const textsIn = (card) => {
       const texts = [...card.querySelectorAll(headingsAndText)].filter(isVisible);
-      return texts.length || !card.matches("button, a") ? texts : [card];
+      return texts.length || !card.matches("button, a") || !card.innerText.trim() ? texts : [card];
     };
     for (const parent of visible) {
       const { display } = getComputedStyle(parent);
-      if (!/grid|flex/.test(display) && !parent.matches("ul, ol")) continue;
+      if (!/grid|flex/.test(display) && !parent.matches("ul, ol") || parent.closest("nav")) continue;
       const texts = [...parent.children].filter((child) => isVisible(child) && !child.matches("article")).map(textsIn).filter((list) => list.length > 0);
       if (texts.length < 2) continue;
       const shape = (list) => list.map((element) => element.localName).join();
@@ -974,6 +1066,13 @@ var unshout = (() => {
       }
     }
   }
+  var hasNumberBefore = (element) => {
+    for (let node = element; node; node = node.parentElement) {
+      if (!["none", "normal", '""'].includes(getComputedStyle(node, "::before").content)) return true;
+      if (node.matches("li, section, main")) return false;
+    }
+    return false;
+  };
   function checkStartLine({ visible, add }) {
     const popups = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog']"));
     const root = popups.at(-1) ?? document.body;
@@ -983,10 +1082,6 @@ var unshout = (() => {
         if (["fixed", "sticky", "absolute"].includes(getComputedStyle(node).position)) return true;
       }
       return Boolean(element.closest("nav, [role='listbox'], [role='option'], [aria-pressed], [aria-current]"));
-    };
-    const isPainted = (element) => {
-      const style = getComputedStyle(element);
-      return toRgba(style.backgroundColor)[3] > 0.02 || style.backgroundImage !== "none" || parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0 && toRgba(style.borderLeftColor)[3] > 0.02;
     };
     const wide = root.getBoundingClientRect().width * 0.6;
     const isFullWidth = (box) => box.left < 4 && box.right > innerWidth - 24;
@@ -1003,6 +1098,7 @@ var unshout = (() => {
       if (style.textAlign === "center") continue;
       range.selectNodeContents(element);
       const text = range.getBoundingClientRect();
+      if (hasNumberBefore(element)) continue;
       const before = element.previousElementSibling?.getBoundingClientRect();
       if (before && before.width > 1 && before.bottom > text.top + 2 && before.top < text.bottom - 2) continue;
       const distance = (surface) => {
@@ -1021,13 +1117,13 @@ var unshout = (() => {
     for (const parent of visible) {
       const items = [...parent.children].filter(isVisible);
       if (items.length < 3 || !items.every((item) => item.matches("button, a, [role='button']"))) continue;
-      const perLine = /* @__PURE__ */ new Map();
-      for (const item of items) {
-        const { top, height } = item.getBoundingClientRect();
-        const middle = Math.round((top + height / 2) / 4);
-        perLine.set(middle, (perLine.get(middle) ?? 0) + 1);
+      const counts = [];
+      let end = -Infinity;
+      for (const { top, bottom } of items.map((item) => item.getBoundingClientRect()).sort((a, b) => a.top - b.top)) {
+        if ((top + bottom) / 2 > end) counts.push(0);
+        counts[counts.length - 1]++;
+        end = Math.max(end, bottom);
       }
-      const counts = [...perLine.values()];
       if (counts.length > 1 && counts[0] > 1 && counts.at(-1) === 1) add("error", "A31", parent, "One button is left alone on the last line");
     }
   }
@@ -1070,7 +1166,12 @@ var unshout = (() => {
   };
   function checkPageLines({ visible, add }) {
     if (visible.some((element) => element.matches("[role='log']"))) return;
-    const isLoose = (element) => Boolean(element.closest("dialog, [popover], [role='dialog'], [aria-hidden='true']"));
+    const isLoose = (element) => {
+      if (element.closest("dialog, [popover], [role='dialog'], [aria-hidden='true']")) return true;
+      for (let node = element.parentElement; node && node !== document.body; node = node.parentElement)
+        if (/auto|scroll/.test(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth + 1) return true;
+      return false;
+    };
     const wide = visible.filter((element) => {
       const { left: left2, right: right2, width } = element.getBoundingClientRect();
       return width >= innerWidth * WIDE && left2 > 4 && right2 < document.documentElement.clientWidth - 4 && !isLoose(element);
@@ -1153,7 +1254,7 @@ var unshout = (() => {
       const range = document.createRange();
       range.selectNodeContents(title);
       const titleBox = range.getBoundingClientRect();
-      const isShared = titleBox.top < closeBox.bottom - 1;
+      const isShared = titleBox.top < closeBox.bottom - 1 && titleBox.bottom > closeBox.top + 1;
       const isCentered = Math.abs(titleBox.left + titleBox.width / 2 - (dialogBox.left + dialogBox.width / 2)) < 12;
       const isQuiet = parseFloat(getComputedStyle(title).fontSize) <= 20;
       if (isShared && !(isCentered && isQuiet)) {
@@ -1225,17 +1326,23 @@ var unshout = (() => {
   }
 
   // src/checker/page/rules/style.ts
+  var isBrandTile = (element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return Math.max(width, height) <= 80 && !element.textContent?.trim() && element.querySelector("img") !== null;
+  };
   function checkStyles({ visible, add }) {
+    const neon = /* @__PURE__ */ new Map();
     for (const element of visible) {
       const style = getComputedStyle(element);
       const layers = [style, getComputedStyle(element, "::before"), getComputedStyle(element, "::after")];
-      if (layers.some((layer, i) => (i === 0 || layer.content !== "none") && /gradient\(/.test(layer.backgroundImage))) {
+      if (layers.some((layer, i) => (i === 0 || layer.content !== "none") && isGradient(layer.backgroundImage))) {
         add("error", "A11", element, "Gradient background");
       }
       const colors = [style.backgroundColor];
       if (ownText(element) || element.localName === "svg") colors.push(style.color);
       if (parseFloat(style.borderTopWidth) > 0) colors.push(style.borderTopColor);
-      if (colors.some(isNeon)) add("error", "A21", element, "Neon color");
+      const bright = isBrandTile(element) ? void 0 : colors.find(isNeon);
+      if (bright) neon.set(bright, [...neon.get(bright) ?? [], element]);
       if (element.localName === "select" && style.appearance !== "base-select") {
         add("warning", "A1", element, "Native select: the browser draws its open menu, so it does not match the design");
       }
@@ -1245,6 +1352,8 @@ var unshout = (() => {
       const animations = element.getAnimations().filter((animation) => animation.effect?.getTiming().iterations === Infinity);
       if (animations.length && !isDecorative(element)) add("warning", "C33", element, "Animation that never stops");
     }
+    for (const [color, places] of neon)
+      add("error", "A21", places[0], `Neon color ${color}${places.length > 1 ? `, here and in ${places.length - 1} more places` : ""}`);
   }
   function checkSideStripes({ visible, add }) {
     const MIN_STRIPE = 3;
@@ -1305,7 +1414,8 @@ var unshout = (() => {
       if (words2.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
       const [previous, last] = words2.slice(-2);
       if ((last.top + last.bottom) / 2 > previous.bottom) {
-        add("error", "A19", element, "The last line is a single word");
+        const isSmallest = innerWidth < 350 && !element.matches("h1, h2, h3, h4, h5, h6");
+        add(isSmallest ? "warning" : "error", "A19", element, "The last line is a single word");
         continue;
       }
       const isOnLastLine = ({ bottom }) => bottom > (last.top + last.bottom) / 2;
@@ -1357,8 +1467,10 @@ var unshout = (() => {
     if (!isPhone) return;
     for (const heading of visible.filter((element) => element.localName === "h1")) {
       const splitOnPurpose = [...heading.children].some((child) => child.localName === "br" || getComputedStyle(child).display === "block");
+      const isTwoSentences = /[.!?] \S.*[.!?]?$/s.test(heading.innerText.trim());
       const lines = lineCount(heading);
-      if (lines > (splitOnPurpose ? 2 : 1)) add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
+      if (lines > (splitOnPurpose || isTwoSentences || isLanding() ? 2 : 1))
+        add("warning", "A30", heading, `The main heading takes ${lines} lines, use fewer words`);
     }
   }
   function checkOneLineLabels({ visible, add }) {
@@ -1367,6 +1479,11 @@ var unshout = (() => {
       return display !== "inline" && (parseFloat(borderTopWidth) > 0 || !/^(transparent|rgba\(.*, 0\))$/.test(backgroundColor));
     };
     const hasOwnText = (element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim()));
+    const isContent = (control, text) => {
+      const texts = [control, ...control.querySelectorAll("*")].filter((element) => ownText(element) && isVisible(element));
+      const isTall = texts.some((element) => element.getBoundingClientRect().top >= text.getBoundingClientRect().bottom - 1);
+      return isTall || /[?\u061f]$/.test(control.innerText.trim());
+    };
     const isCut = (element) => getComputedStyle(element).overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1;
     for (const control of visible) {
       const isLabel = control.matches("button, [role='button'], [role='tab'], label") || control.localName === "a" && looksLikeButton(control);
@@ -1376,6 +1493,7 @@ var unshout = (() => {
       );
       if (!text) continue;
       const lines = lineCount(text);
+      if (lines > 1 && isContent(control, text)) continue;
       if (lines > 1) add("error", "A32", control, `The text takes ${lines} lines, use fewer words or give it more room`);
       else if (!control.matches("[aria-haspopup], [role='combobox']") && (isCut(text) || isCut(control)))
         add("error", "A32", control, "The text is cut off, use fewer words or give it more room");
@@ -1396,7 +1514,9 @@ var unshout = (() => {
   var LARGE = 24;
   var sizeOf = (element) => parseFloat(getComputedStyle(element).fontSize);
   var levelOf = (heading) => Number(heading.localName[1]);
-  var textIn = (visible) => visible.filter((element) => ownText(element) && !isDecorative(element) && !element.closest("svg, pre, code, kbd, samp"));
+  var textIn = (visible) => visible.filter(
+    (element) => ownText(element) && sizeOf(element) > 0 && !isDecorative(element) && !element.closest("svg, pre, code, kbd, samp")
+  );
   function checkFontFamilies({ visible, add }) {
     const MAX_FAMILIES = 2;
     const MONO = /mono|courier|consolas|menlo/i;
@@ -1412,9 +1532,10 @@ var unshout = (() => {
   }
   function checkTextSizes({ visible, add }) {
     const MIN_SIZE = 12;
-    const MAX_SIZES = 6;
+    const MAX_SIZES = isLanding() ? 8 : 6;
     const sizes = /* @__PURE__ */ new Set();
-    for (const element of textIn(visible)) {
+    const popup = visible.findLast((element) => element.matches("dialog:modal, [aria-modal='true']"));
+    for (const element of textIn(visible).filter((item) => !popup || popup.contains(item))) {
       const size = sizeOf(element);
       sizes.add(Math.round(size));
       if (size < MIN_SIZE) add("error", "A43", element, `Text of ${Number(size.toFixed(1))}px is too small, use at least ${MIN_SIZE}px`);
@@ -1485,10 +1606,22 @@ var unshout = (() => {
       }
     }
   }
+  function checkLandingScale({ isPhone, visible, add }) {
+    const LEAST = isPhone ? { headline: 32, section: 24 } : { headline: 52, section: 32 };
+    if (!isLanding() || !isPhone && innerWidth < 1200) return;
+    const headline = visible.find((element) => element.localName === "h1");
+    const sections = visible.filter((element) => element.localName === "h2" && !element.closest("dialog, article, li"));
+    if (headline && sizeOf(headline) < LEAST.headline)
+      add("warning", "A76", headline, `The headline of a landing page is ${sizeOf(headline)}px, use at least ${LEAST.headline}`);
+    const largest = Math.max(...sections.map(sizeOf));
+    if (sections.length && largest < LEAST.section)
+      add("warning", "A76", sections[0], `The titles of the sections are ${largest}px, use at least ${LEAST.section}`);
+  }
 
   // src/checker/page/index.ts
   var CHECKS = [
     checkOverflow,
+    checkCutText,
     checkCards,
     checkCardHeights,
     checkPlainControls,
@@ -1555,7 +1688,10 @@ var unshout = (() => {
     checkHeadingOrder,
     checkLineHeight,
     checkLineLength,
-    checkHeadingSpace
+    checkHeadingSpace,
+    checkLandingScale,
+    checkHeaderAction,
+    checkCoveredControls
   ];
   function inspectPage({ isPhone }) {
     const findings = [];

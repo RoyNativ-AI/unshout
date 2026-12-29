@@ -66,7 +66,7 @@ export function checkCloseButtons({ isPhone, visible, add }: Page) {
     const range = document.createRange();
     range.selectNodeContents(title);
     const titleBox = range.getBoundingClientRect();
-    const isShared = titleBox.top < closeBox.bottom - 1;
+    const isShared = titleBox.top < closeBox.bottom - 1 && titleBox.bottom > closeBox.top + 1;
     const isCentered = Math.abs(titleBox.left + titleBox.width / 2 - (dialogBox.left + dialogBox.width / 2)) < 12;
     const isQuiet = parseFloat(getComputedStyle(title).fontSize) <= 20;
     if (isShared && !(isCentered && isQuiet)) {

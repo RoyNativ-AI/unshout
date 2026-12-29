@@ -1,6 +1,6 @@
 import type { Page } from "../../types.ts";
 import { toRgba } from "../color.ts";
-import { isVisible, ownText, wordBoxes } from "../dom.ts";
+import { describe, isVisible, ownText, wordBoxes } from "../dom.ts";
 
 // Small things that make a finished page look unfinished
 export const hasBox = (element: Element) => {
@@ -24,6 +24,16 @@ export function checkCardHeights({ visible, add }: Page) {
       const before = cards[index - 1]?.getBoundingClientRect();
       const box = card.getBoundingClientRect();
       if (!before || Math.abs(before.top - box.top) > 2 || box.left < before.right) continue;
+      // One tall card may stand beside two that share its height
+      const column = (one: DOMRect) =>
+        cards.map((other) => other.getBoundingClientRect()).filter(({ left }) => Math.abs(left - one.left) < 2);
+      const endOf = (one: DOMRect) =>
+        Math.max(
+          ...column(one)
+            .filter(({ top }) => top < Math.max(before.bottom, box.bottom))
+            .map(({ bottom }) => bottom),
+        );
+      if (Math.abs(endOf(before) - endOf(box)) <= 2) continue;
       const difference = Math.round(Math.abs(before.height - box.height));
       if (difference > 2) add("error", "A5", card, `This card and the one beside it have different heights, ${difference}px apart`);
     }
@@ -111,5 +121,24 @@ export function checkGluedIcons({ visible, add }: Page) {
     const gaps = near.map(({ left, right }) => Math.max(box.left - right, left - box.right)).filter((gap) => gap > -4);
     const gap = Math.min(...gaps);
     if (gaps.length && gap < LEAST) add("warning", "A67", title, "The icon touches the words beside it, leave 6 to 8px");
+  }
+}
+
+// After a menu opens, something may lie over it, such as the dark layer behind it. It looks fine and cannot be pressed.
+export function checkCoveredControls({ visible, add }: Page) {
+  const layers = visible.filter((element) => element.matches("dialog[open], [popover]:popover-open, [role='dialog'], [aria-modal='true']"));
+  const opened = visible.filter((element) => element.matches("[aria-expanded='true'][aria-controls]"));
+  const panels = [...layers, ...opened.flatMap((button) => document.getElementById(button.getAttribute("aria-controls") ?? "") ?? [])];
+  const top = panels.at(-1);
+  if (!top) return;
+  for (const control of visible.filter((element) => top.contains(element) && element.matches("a, button, input, select, textarea"))) {
+    const { left, top: start, width, height } = control.getBoundingClientRect();
+    const [x, y] = [left + width / 2, start + height / 2];
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+    const over = document.elementFromPoint(x, y);
+    if (!over || top.contains(over) || over.contains(top)) continue;
+    if (getComputedStyle(control).pointerEvents === "none") continue;
+    add("error", "A67", control, `It cannot be pressed, ${describe(over)} lies over it`);
+    return;
   }
 }

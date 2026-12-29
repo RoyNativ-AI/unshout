@@ -50,8 +50,11 @@ export function checkListIcons({ visible, add }: Page) {
     const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
     return tops.size === buttons.length ? buttons.filter((button) => button.offsetWidth > list.clientWidth * 0.8) : [];
   };
-  for (const list of visible.filter((element) => element.matches(LIST))) {
+  const lists = visible.filter((element) => element.matches(LIST));
+  for (const list of lists) {
     const rows = rowsOf(list);
+    // A panel around a list is the same list
+    if (lists.some((other) => other !== list && list.contains(other) && rowsOf(other).length === rows.length)) continue;
     if (rows.length < MIN_ROWS || rows.every(isPlainValue)) continue;
     const count = rows.filter(hasIcon).length;
     if (count === 0) add("warning", "A29", list, "A list of choices without icons");
@@ -73,12 +76,23 @@ export function checkProviderLogos({ visible, add }: Page) {
     const { backgroundImage, maskImage } = getComputedStyle(element);
     return element.matches("img, svg, picture") || `${backgroundImage} ${maskImage}`.includes("url(");
   };
+  // The logo may stand in the row around the name, beside it or above it
+  const stands = (picture: Element, name: Element) => {
+    const NEAR = 32; // pixels
+    const [a, b] = [picture.getBoundingClientRect(), name.getBoundingClientRect()];
+    const across = Math.max(a.left - b.right, b.left - a.right);
+    const down = Math.max(a.top - b.bottom, b.top - a.bottom);
+    return a.width > 0 && a.width <= 80 && Math.max(across, down) <= NEAR && Math.min(across, down) < 0;
+  };
+  const isBeside = (element: Element) =>
+    !element.closest("button, a") && // a button carries its own logo
+    [...(element.parentElement?.parentElement?.querySelectorAll("*") ?? [])].some((item) => isPicture(item) && stands(item, element));
   for (const element of visible) {
     if (!LABEL.test(ownText(element).trim()) || element.closest("nav, footer, select")) continue;
     const box = element.closest("button, a, li, article, tr, [class*='card']") ?? element.parentElement ?? element;
     const title = element.closest("dialog, [role='dialog']")?.querySelector("h1, h2, h3");
     const nearby = [box, ...box.querySelectorAll("*"), ...(title ? [...title.children, ...(title.parentElement?.children ?? [])] : [])];
-    if (!nearby.some((item) => isPicture(item) && !item.closest("[data-close]"))) {
+    if (!nearby.some((item) => isPicture(item) && !item.closest("[data-close]")) && !isBeside(element)) {
       add("error", "A24", element, "An outside service is named without its logo");
     }
   }

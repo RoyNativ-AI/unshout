@@ -44,6 +44,16 @@ function readColors() {
     .join();
 }
 
+const PICTURE_WAIT = 3_000;
+
+// Runs in the page. Pictures that wait for a scroll would be empty in the screenshot of the whole page.
+async function loadPictures(limit: number) {
+  const pictures = [...document.querySelectorAll<HTMLImageElement>("img[loading='lazy']")];
+  for (const picture of pictures) picture.loading = "eager";
+  const all = Promise.allSettled(pictures.map((picture) => picture.decode()));
+  await Promise.race([all, new Promise((done) => setTimeout(done, limit))]);
+}
+
 // Opens a page in its own window, and waits for its data
 async function open(browser: Browser, target: Target, width: number) {
   const isPhone = width <= PHONE_MAX;
@@ -59,7 +69,9 @@ async function open(browser: Browser, target: Target, width: number) {
     await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
-    return { context, page, requests, isPhone, hasArrived: await arrive(page, requests) };
+    const hasArrived = await arrive(page, requests);
+    await page.evaluate(loadPictures, PICTURE_WAIT);
+    return { context, page, requests, isPhone, hasArrived };
   } catch (error) {
     await context.close();
     throw error;

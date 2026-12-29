@@ -1,18 +1,26 @@
 import type { Page } from "../../types.ts";
-import { isNeon } from "../color.ts";
+import { isGradient, isNeon } from "../color.ts";
 import { isDecorative, ownText } from "../dom.ts";
 
+// The color of another company around its own logo, such as the yellow of a carrier
+const isBrandTile = (element: Element) => {
+  const { width, height } = element.getBoundingClientRect();
+  return Math.max(width, height) <= 80 && !element.textContent?.trim() && element.querySelector("img") !== null;
+};
+
 export function checkStyles({ visible, add }: Page) {
+  const neon = new Map<string, Element[]>();
   for (const element of visible) {
     const style = getComputedStyle(element);
     const layers = [style, getComputedStyle(element, "::before"), getComputedStyle(element, "::after")];
-    if (layers.some((layer, i) => (i === 0 || layer.content !== "none") && /gradient\(/.test(layer.backgroundImage))) {
+    if (layers.some((layer, i) => (i === 0 || layer.content !== "none") && isGradient(layer.backgroundImage))) {
       add("error", "A11", element, "Gradient background");
     }
     const colors = [style.backgroundColor];
     if (ownText(element) || element.localName === "svg") colors.push(style.color);
     if (parseFloat(style.borderTopWidth) > 0) colors.push(style.borderTopColor);
-    if (colors.some(isNeon)) add("error", "A21", element, "Neon color");
+    const bright = isBrandTile(element) ? undefined : colors.find(isNeon);
+    if (bright) neon.set(bright, [...(neon.get(bright) ?? []), element]);
     if (element.localName === "select" && style.appearance !== "base-select") {
       add("warning", "A1", element, "Native select: the browser draws its open menu, so it does not match the design");
     }
@@ -22,6 +30,9 @@ export function checkStyles({ visible, add }: Page) {
     const animations = element.getAnimations().filter((animation) => animation.effect?.getTiming().iterations === Infinity);
     if (animations.length && !isDecorative(element)) add("warning", "C33", element, "Animation that never stops");
   }
+  // One color is one decision, so it is one finding
+  for (const [color, places] of neon)
+    add("error", "A21", places[0], `Neon color ${color}${places.length > 1 ? `, here and in ${places.length - 1} more places` : ""}`);
 }
 
 export function checkSideStripes({ visible, add }: Page) {

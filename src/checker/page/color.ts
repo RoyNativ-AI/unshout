@@ -52,6 +52,21 @@ export const isNeon = (color: string) => {
   return chroma > 0.28 || (lightness > 0.8 && chroma > 0.15);
 };
 
+// Two colors that meet at one point are a clean edge between two areas. Only a color that melts into another is a gradient.
+export const isGradient = (image: string) => {
+  if (!/gradient\(/.test(image)) return false;
+  const layers = image.split(/(?=(?:repeating-)?(?:linear|radial|conic)-gradient\()/).filter((layer) => layer.includes("gradient("));
+  return layers.some((layer) => {
+    const stops = [
+      ...layer.matchAll(/((?:rgba?|color|oklch|oklab|lab|lch|hsla?|hwb)\([^()]*\)|transparent)((?:\s+-?[\d.]+(?:%|px))*)/g),
+    ].flatMap(([, color, places]) => (places.trim() ? places.trim().split(/\s+/) : [""]).map((place) => ({ color, place })));
+    return (
+      !stops.length ||
+      stops.some(({ color, place }, i) => i > 0 && color !== stops[i - 1].color && (!place || place !== stops[i - 1].place))
+    );
+  });
+};
+
 // The family of a color, from 0 for red to 7 for pink. Null for grey, black, white and what cannot be seen.
 export const hueOf = (color: string) => {
   if (!color || !CSS.supports("color", color)) return null;

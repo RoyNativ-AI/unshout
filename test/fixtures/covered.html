@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Covered menu</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.5 system-ui}#menu{position:fixed;inset:0 auto 0 0;width:300px;background:light-dark(#fff,#222)}#shade{position:fixed;inset:0;background:#0006}</style></head><body>
+<button id="open" aria-expanded="false" aria-controls="menu">Places</button><nav id="menu" hidden><a href="#a">Orders</a><a href="#b">Drivers</a></nav><div id="shade" hidden></div>
+<script>document.querySelector("#open").onclick=(event)=>{event.currentTarget.setAttribute("aria-expanded","true");document.querySelector("#menu").hidden=false;document.querySelector("#shade").hidden=false}</script></body></html>
