@@ -3,7 +3,7 @@ import { after, before, describe, test } from "node:test";
 import { type Browser, chromium } from "playwright-core";
 import type { ChatOptions } from "../src/chat/types.ts";
 import { serve } from "../tools/serve.ts";
-import { boxOf } from "./helpers.ts";
+import { boxOf, settled } from "./helpers.ts";
 
 declare global {
   function createChat(root: HTMLElement, options: ChatOptions): unknown;
@@ -103,6 +103,7 @@ describe("the chat", { concurrency: true }, () => {
     const think = phone.locator("[value=think]");
     const choose = async (name: string) => {
       await phone.locator("[data-add]").tap();
+      await settled(phone);
       await phone.getByRole("menuitemcheckbox", { name }).tap();
     };
     assert.ok(await think.isHidden());
