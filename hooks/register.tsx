@@ -12,7 +12,7 @@ const AGENT_WORDS: Record<State, string> = { waiting: "Waiting", now: "Working",
 const ENDINGS: Record<string, State> = { completed: "done", failed: "stopped", stopped: "stopped" };
 
 // A live report beside the chat while Unshout works: the steps, what the checker found and what is left, and the agents.
-// It only listens. Nothing is sent anywhere, and no tool call is changed.
+// It only listens, and only to the task list, the checker and the agents. Nothing is sent anywhere, and no tool call is changed.
 export const register: Register = (on) => {
   on("session.start", async ($, e, next) => {
     await $.command.register({ name: COMMAND, description: "Show what Unshout is doing now" });
@@ -37,18 +37,21 @@ export const register: Register = (on) => {
     return next(e);
   });
 
-  on("tool.call", async ($, e, next) => {
+  // Only the runs of our own checker are heard, and no other command
+  on("tool.call", { tool: "Bash", command: /check\.mjs/ }, async ($, e, next) => {
     const ran = await next(e);
     const { isOn } = await read($, report);
-    const input: Record<string, unknown> = { ...e };
-    if (e.tool === "Bash" && String(input.command).includes("check.mjs")) {
-      await update($, report, (now) => readCheck(now, String(input.command), textOf(ran)));
-      if (!isOn && (await read($, report)).isOn) await $.ui.open({ id: PANE, title: TITLE });
-    } else if (isOn && !e.agentId) {
-      // An agent keeps a list of its own, and it is not the list of this work
-      const steps = (list: Report["steps"]) => readSteps(list, e.tool, input, ran.result);
-      await update($, report, (now) => ({ ...now, steps: steps(now.steps) }));
-    }
+    await update($, report, (now) => readCheck(now, e.command, textOf(ran)));
+    if (!isOn && (await read($, report)).isOn) await $.ui.open({ id: PANE, title: TITLE });
+    return ran;
+  });
+
+  // The task lists of the different apps
+  on("tool.call", { tool: ["TodoWrite", "TaskCreate", "TaskUpdate", /__update_plan$/] }, async ($, e, next) => {
+    const ran = await next(e);
+    // An agent keeps a list of its own, and it is not the list of this work
+    if (!e.agentId && (await read($, report)).isOn)
+      await update($, report, (now) => ({ ...now, steps: readSteps(now.steps, e.tool, { ...e }, ran.result) }));
     return ran;
   });
 
