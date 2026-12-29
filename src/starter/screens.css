@@ -1,0 +1,159 @@
+/* Settings, account and other side trips: a tall sheet over the app, with a small title in the top row (A37).
+   It holds a whole screen of content, so it is solid and not glass. */
+.sheet-page {
+  --quiet: inherit;
+  --line: inherit;
+  width: min(520px, calc(100% - 32px));
+  height: min(760px, 92dvh);
+  max-height: none;
+  padding: 0 20px 32px;
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  outline: none;
+}
+
+.sheet-page::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+@media (max-width: 767px) {
+  .sheet-page {
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(100dvh - 48px - env(safe-area-inset-top));
+    max-height: none;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 36px 36px 0 0;
+  }
+}
+
+.screen {
+  display: grid;
+  gap: 24px;
+  --surface: var(--raised);
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.screen-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  direction: ltr;
+  padding-block: 16px 8px;
+  background: var(--sheet-surface);
+}
+
+.sheet-page {
+  --sheet-surface: var(--surface);
+}
+
+.screen-top h2 {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+  white-space: nowrap;
+}
+
+/* The next screen comes from the side it leads to, and going back reverses it. */
+.sheet-page[data-moved] .screen {
+  animation: screen-in 0.4s var(--spring);
+}
+
+.sheet-page[data-moved="back"] .screen {
+  --from: -32px;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 32px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-page[data-moved] .screen {
+    animation: none;
+  }
+}
+
+/* Photo or initial, with its edit button under it */
+.profile {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--text);
+  font-size: 34px;
+  font-weight: 500;
+}
+
+/* A setting that works at once (C62) */
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--control-line);
+  cursor: pointer;
+  appearance: none;
+  transition: background 0.2s ease-out;
+}
+
+.switch::before {
+  position: absolute;
+  inset: -6px 0;
+  content: "";
+}
+
+.switch::after {
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+  transition: translate 0.35s var(--spring);
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::after {
+  translate: 20px 0;
+}
+
+[dir="rtl"] .switch::after {
+  inset: 3px 3px auto auto;
+}
+
+[dir="rtl"] .switch:checked::after {
+  translate: -20px 0;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

@@ -1,0 +1,100 @@
+import type { Page } from "../../types.ts";
+import { ownText } from "../dom.ts";
+
+const MIN_TAP_SIZE = 44;
+
+export function checkMenuIcons({ visible, add }: Page) {
+  for (const button of visible.filter((element) => element.matches("button, [role='button'], summary, a"))) {
+    const icon = button.querySelector("svg");
+    if (!icon) continue;
+    const label = `${button.getAttribute("aria-label") ?? ""} ${button.title} ${icon.getAttribute("class") ?? ""}`;
+    if (!/\bmenu\b|hamburger/i.test(label)) continue;
+    const lines = icon.querySelectorAll("line, rect, path");
+    const strokes = lines.length === 1 ? (lines[0].getAttribute("d")?.match(/m/gi)?.length ?? 1) : lines.length;
+    if (strokes === 3) add("error", "A6", button, "The menu icon has three lines, use two");
+  }
+}
+
+export function checkTwinActions({ visible, add }: Page) {
+  const actions = visible.filter((element) => element.matches("a, button, [role='button']"));
+  const named = (pattern: RegExp) => actions.find((element) => pattern.test(element.textContent.trim()));
+  const signIn = named(/^(sign in|log ?in|התחברות|כניסה)$/i);
+  const signUp = named(/^(sign up|register|create (an )?account|הרשמה)$/i);
+  if (signIn && signUp && signIn.parentElement === signUp.parentElement) {
+    add("warning", "A22", signUp, "Sign in and sign up sit side by side, one button is enough");
+  }
+}
+
+export function checkTapTargets({ isPhone, visible, add }: Page) {
+  if (!isPhone) return;
+  for (const element of visible.filter((node) => node.matches("button, [role='button'], summary, select, nav a"))) {
+    const box = element.getBoundingClientRect();
+    // An absolutely placed ::before or ::after may make the tap area larger than what is seen.
+    const layers = ["::before", "::after"]
+      .map((layer) => getComputedStyle(element, layer))
+      .filter(({ content, position }) => content !== "none" && position === "absolute");
+    const largest = (side: "width" | "height") => Math.max(box[side], ...layers.map((layer) => parseFloat(layer[side]) || 0));
+    const [width, height] = [largest("width"), largest("height")];
+    if (width < MIN_TAP_SIZE - 0.5 || height < MIN_TAP_SIZE - 0.5) {
+      add("warning", "A2", element, `Tap target is ${Math.round(width)} by ${Math.round(height)}, aim for ${MIN_TAP_SIZE}`);
+    }
+  }
+}
+
+export function checkInputs({ isPhone, visible, add }: Page) {
+  if (!isPhone) return;
+  const typed =
+    "input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit']), textarea, select";
+  for (const field of visible.filter((element) => element.matches(typed))) {
+    const size = parseFloat(getComputedStyle(field).fontSize);
+    if (size < 16) add("error", "A2", field, `Field text is ${size}px, iPhones zoom in below 16px`);
+  }
+}
+
+export function checkButtonArrows({ visible, add }: Page) {
+  for (const button of visible.filter((element) => element.matches("button, [role='button'], a"))) {
+    const text = button.textContent.trim();
+    if (/\p{L}.*[→➜➔⟶]$/u.test(text) && !/^(next|continue|הבא)/i.test(text)) add("warning", "C45", button, "Arrow at the end of a button");
+  }
+}
+
+export function checkDateFields({ visible, add }: Page) {
+  for (const input of visible.filter((element) =>
+    element.matches("input[type='date'], input[type='datetime-local'], input[type='month'], input[type='week']"),
+  )) {
+    add("warning", "A36", input, "The browser's own date field is showing, use a calendar in the style of the product");
+  }
+}
+
+export function checkFileButtons({ visible, add }: Page) {
+  for (const input of visible.filter((element) => element.matches("input[type='file']"))) {
+    const { opacity, clipPath } = getComputedStyle(input);
+    const { width, height } = input.getBoundingClientRect();
+    if (Number(opacity) > 0 && clipPath === "none" && width > 2 && height > 2)
+      add("error", "A35", input, "The browser's own file button is showing, use a designed area that also accepts dragged files");
+  }
+}
+
+export function checkDragOnPhone({ visible, add }: Page) {
+  if (!matchMedia("(hover: none)").matches) return;
+  const talksAboutDragging = /\b(drag|drop)\b[^.]*\b(files?|photos?|images?|pictures?|here)\b|\bdrag (and|&) drop\b|(גררו|גרור|לגרור)/i;
+  for (const element of visible) {
+    if (talksAboutDragging.test(ownText(element)))
+      add("warning", "A35", element, "Talks about dragging on a phone, where a file is only chosen");
+  }
+}
+
+export function checkPeriodList({ visible, add }: Page) {
+  const PERIOD = /^(last|past) (\d+ )?(minutes?|hours?|days?|weeks?|months?|years?)$|^(today|yesterday|this (week|month|year))$/i;
+  const lists = new Map<Element, number>();
+  for (const row of visible.filter(
+    (element) =>
+      element.matches("button, [role='option'], [role='menuitem'], [role='menuitemradio'], li") && PERIOD.test(element.innerText.trim()),
+  )) {
+    const list = row.parentElement;
+    if (list && !row.querySelector("button, [role='option']")) lists.set(list, (lists.get(list) ?? 0) + 1);
+  }
+  for (const [list, count] of lists)
+    if (count > 5)
+      add("warning", "A36", list, `${count} ready periods, keep the three or four that fit this screen and one for exact dates`);
+}

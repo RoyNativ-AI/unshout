@@ -137,12 +137,22 @@ For another agent, give it the `skills/unshout` folder and ask it to follow `SKI
 
 Found a habit that makes screens look generated? Open an issue with a screenshot. A good rule says what to do, why, and how to check it.
 
+The code is TypeScript, with one small file for each part and each group of checks:
+
+| Folder | What is in it |
+|---|---|
+| `src/starter` | The basic parts. Each one has its behavior and its styles side by side, such as `select.ts` and `select.css` |
+| `src/data` | The chart, the summary cards and the table |
+| `src/checker` | The checker. The checks themselves are in `page/rules`, grouped by subject |
+| `skills/unshout` | What people install. The rules are written here, and `assets` and `scripts` are built from `src` |
+
 ```bash
 npm install
-npm test
+npm run build   # after a change in src
+npm run check   # style, types, an up to date build, and the tests
 ```
 
-The tests use a real browser and the real logo services.
+You need Node 22.18 or newer, and Chrome. The tests use a real browser and the real logo services. GitHub runs all of them except the two that download logos, because SVGL refuses requests from servers.
 
 ## License and credit
 

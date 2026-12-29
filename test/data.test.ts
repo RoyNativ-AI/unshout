@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { chromium } from "playwright-core";
+import { type Browser, type BrowserContextOptions, chromium, type Page } from "playwright-core";
+import { boxOf } from "./helpers.ts";
 
 describe("chart and table", { concurrency: 3 }, () => {
-  let browser;
+  let browser: Browser;
   before(async () => (browser = await chromium.launch({ channel: "chrome" })));
   after(() => browser.close());
 
-  const open = async (name, options = {}) => {
+  const open = async (name: string, options: BrowserContextOptions = {}) => {
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: "reduce", ...options });
     await page.clock.setFixedTime(new Date(2026, 11, 28, 15, 30));
     await page.goto(new URL(`../examples/${name}.html`, import.meta.url).href);
     return page;
   };
   const phone = { viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true };
-  const names = (page) => page.locator("tbody [data-key=customer]").allTextContents();
-  const cell = (page, row, key) => page.locator(`tbody tr:not(.group-row) [data-key=${key}]`).nth(row);
+  const names = (page: Page) => page.locator("tbody [data-key=customer]").allTextContents();
+  const cell = (page: Page, row: number, key: string) => page.locator(`tbody tr:not(.group-row) [data-key=${key}]`).nth(row);
 
   test("the chart is read with the mouse and the keyboard, then returns to the total", async () => {
     const page = await open("dashboard");
@@ -23,12 +24,12 @@ describe("chart and table", { concurrency: 3 }, () => {
     const total = await value.textContent();
     await page.locator(".chart-plot").hover();
     assert.notEqual(await value.textContent(), total);
-    assert.match(await page.locator(".chart-note").textContent(), /^Dec 25, \$[\d,]+ before$/);
+    assert.match(await page.locator(".chart-note").innerText(), /^Dec 25, \$[\d,]+ before$/);
     await page.mouse.move(5, 5);
     assert.equal(await value.textContent(), total);
     await page.locator(".chart-plot").focus();
     await page.keyboard.press("Home");
-    assert.match(await page.locator(".chart-plot").getAttribute("aria-valuetext"), /^Dec 22: /);
+    assert.match((await page.locator(".chart-plot").getAttribute("aria-valuetext")) ?? "", /^Dec 22: /);
     await page.keyboard.press("Escape");
     assert.equal(await value.textContent(), total);
     await page.close();
@@ -36,11 +37,11 @@ describe("chart and table", { concurrency: 3 }, () => {
 
   test("the parts and the points add up to the large number", async () => {
     const page = await open("dashboard");
-    const numbers = (texts) => texts.reduce((sum, text) => sum + Number(text.replace(/[^\d]/g, "")), 0);
+    const numbers = (texts: string[]) => texts.reduce((sum, text) => sum + Number(text.replace(/[^\d]/g, "")), 0);
     for (const period of ["7d", "today", "month"]) {
       await page.locator("[data-range] .select-trigger").click();
       await page.locator(`[data-range-value="${period}"]`).click();
-      const total = numbers([await page.locator(".summary strong").first().textContent()]);
+      const total = numbers([await page.locator(".summary strong").first().innerText()]);
       const parts = numbers(await page.locator("#places .numbers").allTextContents());
       const points = numbers(await page.locator(".for-readers td:nth-child(2)").allTextContents());
       assert.ok(Math.abs(total - parts) <= 3, `${period}: ${parts} is not ${total}`);
@@ -82,15 +83,15 @@ describe("chart and table", { concurrency: 3 }, () => {
   test("pressing a summary card shows it over time", async () => {
     const page = await open("dashboard");
     await page.locator(".summary button", { hasText: "Orders" }).click();
-    assert.match(await page.locator(".chart-note").textContent(), /^Orders, /);
+    assert.match(await page.locator(".chart-note").innerText(), /^Orders, /);
     const orders = Number(await page.locator(".summary strong").nth(1).textContent());
     const points = (await page.locator(".for-readers td:nth-child(2)").allTextContents()).reduce((sum, text) => sum + Number(text), 0);
     assert.ok(Math.abs(orders - points) <= 7, `${points} is not ${orders}`);
     await page.close();
   });
 
-  const column = (page, key) => page.locator(`thead [data-sort=${key}] button`).click();
-  const press = (page, name) => page.locator(".filter-panel").getByRole("button", { name, exact: true }).click();
+  const column = (page: Page, key: string) => page.locator(`thead [data-sort=${key}] button`).click();
+  const press = (page: Page, name: string) => page.locator(".filter-panel").getByRole("button", { name, exact: true }).click();
 
   test("a column sorts both ways and back", async () => {
     const page = await open("table");
@@ -145,13 +146,13 @@ describe("chart and table", { concurrency: 3 }, () => {
     await press(page, "Returned");
     assert.equal(await page.locator("tbody tr").count(), 1);
     await page.getByLabel("Back to the columns").tap();
-    assert.match(await page.locator(".filter-panel .option", { hasText: "Status" }).textContent(), /Returned/);
+    assert.match(await page.locator(".filter-panel .option", { hasText: "Status" }).innerText(), /Returned/);
     await page.close();
   });
 
   test("on a phone the search has the whole row and grouping still works", async () => {
     const page = await open("table", phone);
-    const box = await page.locator(".search").boundingBox();
+    const box = await boxOf(page.locator(".search"));
     assert.equal(box.width, 335);
     await page.getByLabel("Group by status").tap();
     assert.equal(await page.locator(".group-name").first().textContent(), "New3 orders, $140.00");
@@ -164,7 +165,7 @@ describe("chart and table", { concurrency: 3 }, () => {
     assert.equal(await page.locator("tfoot .main-cell").textContent(), "3 of 14 orders");
     await page.locator("[data-search]").fill("");
     await page.locator("[data-group]").click();
-    assert.match(await page.locator(".group-row").first().textContent(), /^New3 orders, \$140\.00$/);
+    assert.match(await page.locator(".group-row").first().innerText(), /^New3 orders, \$140\.00$/);
     await page.locator("[data-group]").click();
     for (const row of [0, 3]) await page.locator("tbody .pick label").nth(row).click();
     assert.equal(await page.locator("[data-count]").textContent(), "2 selected");
@@ -187,25 +188,31 @@ describe("chart and table", { concurrency: 3 }, () => {
 
   test("on a phone the table scrolls inside itself and the names stay", async () => {
     const page = await open("table", phone);
-    const place = () => page.evaluate(() => {
-      const left = (selector) => Math.round(document.querySelector(selector).getBoundingClientRect().left);
-      const { top } = document.querySelector("thead th.main-cell").getBoundingClientRect();
-      return { name: left("tbody .main-cell"), amount: left("tbody [data-key=amount]"), top: Math.round(top), page: [scrollX, scrollY] };
-    });
+    const place = () =>
+      page.evaluate(() => {
+        const boxAt = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+        const left = (selector: string) => Math.round(boxAt(selector).left);
+        const { top } = boxAt("thead th.main-cell");
+        return { name: left("tbody .main-cell"), amount: left("tbody [data-key=amount]"), top: Math.round(top), page: [scrollX, scrollY] };
+      });
     const first = await place();
     assert.ok(first.amount > 375, "the amount should start outside the screen");
     await page.locator(".table-frame").evaluate((frame) => frame.scrollTo(400, 200));
     const then = await place();
     assert.deepEqual([then.name, then.top, then.page], [0, first.top, [0, 0]]);
     assert.ok(then.amount < 375, "the amount was not reached");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, "the page scrolls together with the table");
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),
+      0,
+      "the page scrolls together with the table",
+    );
     await page.close();
   });
 
   test("on a phone a name opens the whole record", async () => {
     const page = await open("table", phone);
     await cell(page, 1, "customer").tap();
-    assert.equal(await page.evaluate(() => document.activeElement.tagName), "DIALOG", "a field was chosen, which opens the keyboard");
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), "DIALOG", "a field was chosen, which opens the keyboard");
     await page.locator("[data-choices] label", { hasText: "Sent" }).tap();
     await page.locator("[data-record] [data-close]").tap();
     assert.equal(await cell(page, 1, "status").textContent(), "Sent");

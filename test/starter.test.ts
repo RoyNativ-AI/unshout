@@ -1,25 +1,42 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { chromium } from "playwright-core";
+import { type Browser, chromium, type Page } from "playwright-core";
+import { boxOf, focusedValue } from "./helpers.ts";
+
+// What the tests leave on the page to look at later
+declare global {
+  interface Window {
+    dragged: DataTransfer;
+    range: { from: Date; to: Date; minutes: number };
+  }
+}
 
 const example = new URL("../skills/unshout/assets/example.html", import.meta.url).href;
 
 describe("starter components", { concurrency: 3 }, () => {
-  let browser;
+  let browser: Browser;
   before(async () => (browser = await chromium.launch({ channel: "chrome" })));
   after(() => browser.close());
 
-  const open = async (width) => {
+  const open = async (width: number) => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.goto(example);
     await page.evaluate(() => document.fonts.ready);
     return page;
   };
-  const settled = (page) => page.evaluate(() => Promise.allSettled(document.getAnimations({ subtree: true }).filter((animation) => animation.effect.getTiming().iterations === 1).map((animation) => animation.finished)));
-  const isOpen = (page) => page.locator("#delete").evaluate((dialog) => dialog.open);
-  const drag = async (page, distance) => {
+  const settled = (page: Page) =>
+    page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getTiming().iterations === 1)
+          .map((animation) => animation.finished),
+      ),
+    );
+  const isOpen = (page: Page) => page.locator("#delete").evaluate((dialog: HTMLDialogElement) => dialog.open);
+  const drag = async (page: Page, distance: number) => {
     await settled(page);
-    const box = await page.locator("#delete .handle").boundingBox();
+    const box = await boxOf(page.locator("#delete .handle"));
     const x = box.x + box.width / 2;
     await page.mouse.move(x, box.y + 5);
     await page.mouse.down();
@@ -53,9 +70,9 @@ describe("starter components", { concurrency: 3 }, () => {
     assert.equal(await page.locator("[name=language]").inputValue(), "he");
     assert.equal(await trigger.getAttribute("aria-expanded"), "false");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.activeElement.matches(".option"));
+    await page.waitForFunction(() => document.activeElement?.matches(".option"));
     await page.keyboard.press("f");
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.value), "fr");
+    assert.equal(await focusedValue(page, "value"), "fr");
     await page.keyboard.press("Escape");
     assert.ok(await trigger.evaluate((element) => element === document.activeElement), "focus did not return to the trigger");
     assert.equal(await page.locator("[name=language]").inputValue(), "he");
@@ -74,7 +91,7 @@ describe("starter components", { concurrency: 3 }, () => {
       const page = await open(width);
       await page.locator("[data-select] .select-trigger").click();
       await settled(page);
-      const box = await page.locator("[data-select] .select-panel").boundingBox();
+      const box = await boxOf(page.locator("[data-select] .select-panel"));
       assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 800, `cut off at ${width}`);
     }
   });
@@ -101,11 +118,12 @@ describe("starter components", { concurrency: 3 }, () => {
     await page.locator("[data-open=menu]").click();
     await settled(page);
     const close = page.locator("#menu .menu-close");
-    assert.ok((await close.boundingBox()).width <= 1);
-    for (let press = 0; press < 4 && !(await close.evaluate((button) => button === document.activeElement)); press++) await page.keyboard.press("Tab");
-    assert.ok((await close.boundingBox()).width > 100);
+    assert.ok((await boxOf(close)).width <= 1);
+    for (let press = 0; press < 4 && !(await close.evaluate((button) => button === document.activeElement)); press++)
+      await page.keyboard.press("Tab");
+    assert.ok((await boxOf(close)).width > 100);
     await page.keyboard.press("Enter");
-    assert.ok(!(await page.locator("#menu").evaluate((menu) => menu.open)));
+    assert.ok(!(await page.locator("#menu").evaluate((menu: HTMLDialogElement) => menu.open)));
   });
 
   test("a long drag closes the sheet and a short one does not", async () => {
@@ -121,47 +139,73 @@ describe("starter components", { concurrency: 3 }, () => {
     const page = await open(375);
     await page.locator("[data-open=delete]").click();
     await settled(page);
-    await page.locator("#delete .button").first().evaluate((button) => {
-      button.removeAttribute("data-close");
-      button.dataset.open = "menu";
-    });
+    await page
+      .locator("#delete .button")
+      .first()
+      .evaluate((button: HTMLElement) => {
+        button.removeAttribute("data-close");
+        button.dataset.open = "menu";
+      });
     await page.locator("#delete [data-open=menu]").click();
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("dialog[open]")].map(({ id }) => id)), ["menu"]);
   });
 
   test("a dropdown inside a sheet stays attached to its field on a phone", async () => {
     const page = await open(375);
-    await page.evaluate(() => document.querySelector("#delete .sheet-body").prepend(document.querySelector("[data-select]")));
+    await page.evaluate(() => document.querySelector("#delete .sheet-body")?.prepend(document.querySelector("[data-select]") ?? ""));
     await page.locator("[data-open=delete]").click();
     await settled(page);
     await page.locator("[data-select] .select-trigger").click();
-    assert.ok(await page.locator("[data-select] .select-panel").evaluate((element) => getComputedStyle(element).visibility === "hidden" || element.getBoundingClientRect().top > 0), "flashed in the corner");
+    assert.ok(
+      await page
+        .locator("[data-select] .select-panel")
+        .evaluate((element) => getComputedStyle(element).visibility === "hidden" || element.getBoundingClientRect().top > 0),
+      "flashed in the corner",
+    );
     await page.locator("[data-select] .select-panel").waitFor();
     await settled(page);
-    const [panel, trigger] = await Promise.all([page.locator("[data-select] .select-panel").boundingBox(), page.locator("[data-select] .select-trigger").boundingBox()]);
+    const [panel, trigger] = await Promise.all([
+      boxOf(page.locator("[data-select] .select-panel")),
+      boxOf(page.locator("[data-select] .select-trigger")),
+    ]);
     assert.ok(panel.y >= 0 && panel.y + panel.height <= 800, "cut off");
     assert.ok(panel.width < 375, "opened as a second sheet");
-    assert.ok(Math.min(Math.abs(panel.y + panel.height - trigger.y), Math.abs(panel.y - trigger.y - trigger.height)) <= 12, "not beside its field");
+    assert.ok(
+      Math.min(Math.abs(panel.y + panel.height - trigger.y), Math.abs(panel.y - trigger.y - trigger.height)) <= 12,
+      "not beside its field",
+    );
     await page.locator("[data-value=he]").click();
     assert.equal(await page.locator("[name=language]").inputValue(), "he");
     assert.ok(await isOpen(page));
   });
 
-  const names = (page) => page.evaluate(() => [...document.querySelector("[data-upload] input").files].map(({ name }) => name));
-  const pdf = (name, size = 2048) => ({ name, mimeType: "application/pdf", buffer: Buffer.alloc(size) });
-  const dragOver = (page, target) =>
-    page.locator(target).first().evaluate((element) => {
-      const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(new File(["a"], "dragged.pdf", { type: "application/pdf" }));
-      dataTransfer.items.add(new File(["a"], "movie.mov", { type: "video/quicktime" }));
-      window.dragged = dataTransfer;
-      const event = new DragEvent("dragover", { dataTransfer, bubbles: true, cancelable: true });
-      element.dispatchEvent(event);
-      return event.defaultPrevented;
-    });
-  const drop = (page, target) =>
-    page.locator(target).first().evaluate((element) => element.dispatchEvent(new DragEvent("drop", { dataTransfer: window.dragged, bubbles: true, cancelable: true })));
-  const dragState = (page) => page.locator("[data-upload]").getAttribute("data-drag");
+  const names = (page: Page) =>
+    page
+      .locator("[data-upload] input")
+      .first()
+      .evaluate((input: HTMLInputElement) => [...(input.files ?? [])].map(({ name }) => name));
+  const pdf = (name: string, size = 2048) => ({ name, mimeType: "application/pdf", buffer: Buffer.alloc(size) });
+  const dragOver = (page: Page, target: string) =>
+    page
+      .locator(target)
+      .first()
+      .evaluate((element) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File(["a"], "dragged.pdf", { type: "application/pdf" }));
+        dataTransfer.items.add(new File(["a"], "movie.mov", { type: "video/quicktime" }));
+        window.dragged = dataTransfer;
+        const event = new DragEvent("dragover", { dataTransfer, bubbles: true, cancelable: true });
+        element.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+  const drop = (page: Page, target: string) =>
+    page
+      .locator(target)
+      .first()
+      .evaluate((element) =>
+        element.dispatchEvent(new DragEvent("drop", { dataTransfer: window.dragged, bubbles: true, cancelable: true })),
+      );
+  const dragState = (page: Page) => page.locator("[data-upload]").getAttribute("data-drag");
 
   test("files can be added by pressing, and removed", async () => {
     const page = await open(1440);
@@ -182,10 +226,12 @@ describe("starter components", { concurrency: 3 }, () => {
     const page = await browser.newPage({ viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true });
     await page.goto(example);
     assert.ok(await page.locator(".drop").isHidden());
-    const pick = async (source, file) => {
+    const pick = async (source: string, file: ReturnType<typeof pdf>) => {
       await page.locator("[data-add]").click();
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator(`[data-source=${source}]`).click()]);
-      const { accept, capture } = await chooser.element().evaluate((input) => ({ accept: input.accept, capture: input.hasAttribute("capture") }));
+      const { accept, capture } = await chooser
+        .element()
+        .evaluate((input: HTMLInputElement) => ({ accept: input.accept, capture: input.hasAttribute("capture") }));
       await chooser.setFiles(file);
       assert.equal(await page.locator(".add-menu:popover-open").count(), 0);
       return { accept, capture };
@@ -198,9 +244,9 @@ describe("starter components", { concurrency: 3 }, () => {
     await page.getByLabel("Remove trip.pdf").click();
     assert.ok(await page.locator("[data-add]").evaluate((button) => button === document.activeElement));
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.activeElement.dataset.source === "camera");
+    await page.waitForFunction(() => document.activeElement?.matches("[data-source=camera]"));
     await page.keyboard.press("ArrowDown");
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.source), "photos");
+    assert.equal(await focusedValue(page, "source"), "photos");
     await page.keyboard.press("Escape");
     assert.ok(await page.locator("[data-add]").evaluate((button) => button === document.activeElement));
     await page.close();
@@ -208,8 +254,8 @@ describe("starter components", { concurrency: 3 }, () => {
 
   test("on a computer a plus button opens the file picker without a menu", async () => {
     const page = await open(1440);
-    await page.locator(".drop").evaluate((area) => (area.style.display = "none"));
-    await page.locator(".add").evaluate((row) => (row.style.display = "flex"));
+    await page.locator(".drop").evaluate((area: HTMLElement) => (area.style.display = "none"));
+    await page.locator(".add").evaluate((row: HTMLElement) => (row.style.display = "flex"));
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator("[data-add]").click()]);
     await chooser.setFiles(pdf("one.pdf"));
     assert.equal(await page.locator(".add-menu:popover-open").count(), 0);
@@ -232,12 +278,17 @@ describe("starter components", { concurrency: 3 }, () => {
     assert.equal(await page.locator("#upload-note").textContent(), "movie.mov is not a supported type");
   });
 
-  const openRange = async (width) => {
+  const openRange = async (width: number) => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.clock.setFixedTime(new Date(2026, 11, 28, 10, 30));
     await page.goto(example);
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => document.querySelector("[data-range]").addEventListener("rangechange", ({ detail }) => (window.range = { ...detail, minutes: (detail.to - detail.from) / 60_000 })));
+    await page.evaluate(() =>
+      document.querySelector("[data-range]")?.addEventListener("rangechange", (event) => {
+        const { from, to } = (event as CustomEvent<{ from: Date; to: Date }>).detail;
+        window.range = { from, to, minutes: (+to - +from) / 60_000 };
+      }),
+    );
     await page.locator("[data-range] .select-trigger").click();
     await settled(page);
     return page;
@@ -259,14 +310,14 @@ describe("starter components", { concurrency: 3 }, () => {
       const page = await openRange(width);
       await page.getByRole("button", { name: "Between dates" }).click();
       await settled(page);
-      const box = await page.locator(".range-panel").boundingBox();
+      const box = await boxOf(page.locator(".range-panel"));
       assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 800, `cut off at ${width}`);
       assert.ok(await page.getByLabel("Tuesday, December 29, 2026").isDisabled());
       await page.getByLabel("Saturday, December 19, 2026").click();
       await page.keyboard.press("ArrowUp");
       await page.keyboard.press("Enter");
       await page.getByRole("button", { name: "Apply" }).click();
-      assert.match(await page.locator("#range-value").textContent(), /^Dec 12 to Dec 19$/);
+      assert.match(await page.locator("#range-value").innerText(), /^Dec 12 to Dec 19$/);
       assert.equal(await page.evaluate(() => Math.round(window.range.minutes)), 8 * 1440);
       assert.equal(await page.evaluate(() => window.range.from.getHours()), 0);
     }

@@ -6,18 +6,21 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, "../skills/unshout/scripts/check.mjs");
-const run = (...args) =>
-  new Promise((done) => {
+type Finding = { rule: string; where: string; message: string; widths: number[] };
+type Output = { status: number; stdout: string; stderr: string };
+
+const run = (...args: string[]) =>
+  new Promise<Output>((done) => {
     execFile(process.execPath, [script, ...args], { cwd: join(here, "..") }, (error, stdout, stderr) =>
-      done({ status: error ? error.code : 0, stdout, stderr }),
+      done({ status: Number(error?.code ?? 0), stdout, stderr }),
     );
   });
-const fixture = (name) => join(here, "fixtures", name);
-const check = async (name, ...args) => {
+const fixture = (name: string) => join(here, "fixtures", name);
+const check = async (name: string, ...args: string[]) => {
   const result = await run(fixture(name), "--json", ...args);
   assert.ok(result.stdout, `nothing was printed, exit ${result.status}: ${result.stderr}`);
   assert.notEqual(result.status, 2, result.stderr);
-  return { status: result.status, findings: JSON.parse(result.stdout).findings };
+  return { status: result.status, findings: JSON.parse(result.stdout).findings as Finding[] };
 };
 
 describe("check.mjs", { concurrency: 3 }, () => {
@@ -43,9 +46,15 @@ describe("check.mjs", { concurrency: 3 }, () => {
     for (const rule of ["A1", "A2", "A5", "A6", "A10", "A11", "C3", "C15", "C17", "C21", "C33", "A25", "A26", "A27"]) {
       assert.ok(rules.has(rule), `${rule} was not reported`);
     }
-    assert.ok(findings.some(({ message }) => message.includes("scrolls sideways")), "overflow was not reported");
-    assert.ok(findings.some(({ message }) => message.includes("logo sits on the right")), "logo was not reported");
-    const reported = (rule, place) => findings.some((finding) => finding.rule === rule && finding.where.includes(place));
+    assert.ok(
+      findings.some(({ message }) => message.includes("scrolls sideways")),
+      "overflow was not reported",
+    );
+    assert.ok(
+      findings.some(({ message }) => message.includes("logo sits on the right")),
+      "logo was not reported",
+    );
+    const reported = (rule: string, place: string) => findings.some((finding) => finding.rule === rule && finding.where.includes(place));
     assert.ok(reported("A5", "chips"), "uneven buttons were not reported");
     assert.ok(reported("C3", "typed"), "typed capitals were not reported");
     assert.ok(reported("A19", "lonely"), "a lonely last word was not reported");
@@ -57,7 +66,10 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(reported("B17", "uneven"), "rows of different heights were not reported");
     const sideways = findings.filter(({ message, widths }) => message.includes("scrolls sideways") && widths.includes(375));
     assert.equal(sideways.length, 1, "one overflow was reported more than once");
-    assert.ok(findings.some(({ rule }) => rule === "A28"), "icons of different weights were not reported");
+    assert.ok(
+      findings.some(({ rule }) => rule === "A28"),
+      "icons of different weights were not reported",
+    );
     assert.ok(reported("A29", "bare"), "a list without icons was not reported");
     assert.ok(reported("A30", "long"), "a wrapping headline was not reported");
     assert.ok(reported("A31", "dropped"), "a lonely button was not reported");
@@ -88,7 +100,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
   });
 
   test("a centered popup fails on a phone and passes on desktop", async () => {
-    const rulesAt = async (width) => {
+    const rulesAt = async (width: string) => {
       const { findings } = await check("popup.html", "--click", "#open", "--widths", width);
       return findings.map(({ rule }) => rule);
     };

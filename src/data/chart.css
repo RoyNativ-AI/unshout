@@ -1,0 +1,145 @@
+/* Line chart: one series in color, the period before it in grey */
+.chart {
+  display: grid;
+  gap: 16px;
+}
+
+.chart-number {
+  display: grid;
+  gap: 2px;
+}
+
+.chart-value {
+  font-size: 44px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.chart-note {
+  min-height: 24px;
+}
+
+.chart-plot {
+  position: relative;
+  height: 220px;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: pan-y; /* a finger sideways reads the chart, up and down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chart-plot:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 6px;
+}
+
+.chart-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-now {
+  stroke: var(--chart);
+}
+
+.chart-before {
+  stroke: var(--chart-before);
+}
+
+.chart-grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart-grid text {
+  fill: var(--quiet);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-point {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.chart[data-reading] .chart-point {
+  opacity: 1;
+}
+
+.chart-point line {
+  stroke: var(--control-line);
+  stroke-width: 1;
+}
+
+.chart-point circle {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.chart-point circle:first-of-type {
+  fill: var(--chart-before);
+}
+
+.chart-point circle:last-of-type {
+  fill: var(--chart);
+}
+
+.chart-days {
+  padding-inline-end: 44px;
+}
+
+.chart-days,
+.chart-legend {
+  display: flex;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.chart-legend {
+  justify-content: flex-start;
+  gap: 20px;
+  font-size: 14px;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-legend b {
+  font-weight: 400;
+}
+
+.chart-legend i {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--chart);
+}
+
+.chart-legend span + span i {
+  background: var(--chart-before);
+}
+
+/* The same numbers as a table, for screen readers */
+.for-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

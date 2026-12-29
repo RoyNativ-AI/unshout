@@ -1,0 +1,102 @@
+/* Glass: only for what floats above content */
+.glass,
+.sheet,
+.menu,
+.select-panel {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 12px rgb(255 255 255 / 0.06),
+    0 12px 40px rgb(0 0 0 / 0.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+}
+
+.icon-button.glass {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+/* Colors on glass are see-through too, and grey text is stronger since the content behind changes. */
+.sheet,
+.menu,
+.select-panel {
+  --quiet: #3a3a40;
+  --line: var(--glass-edge);
+  --hover: var(--glass-fill);
+  --selected: var(--glass-fill);
+}
+
+@media (prefers-color-scheme: dark) {
+  .sheet,
+  .menu,
+  .select-panel {
+    --quiet: #d6d6db;
+  }
+}
+
+/* Never glass on glass: a list inside a popup is solid. */
+.select-panel[data-attached] {
+  background: var(--raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .sheet,
+  .menu,
+  .select-panel {
+    background: var(--raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Content fades out under controls that float at the top */
+.top-title {
+  position: fixed;
+  inset: 16px 76px auto; /* clear of a round button on each side */
+  z-index: 2;
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 44px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-fade {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 84px;
+  background: var(--bg);
+  -webkit-mask-image: linear-gradient(#000 50%, transparent);
+  mask-image: linear-gradient(#000 50%, transparent);
+  pointer-events: none;
+}
+
+/* Menu icon: two lines, the lower one shorter */
+.menu-icon {
+  display: grid;
+  gap: 6.5px; /* with the 1.5px line, both lines land on the pixel grid the same way */
+  width: 20px;
+}
+
+.menu-icon::before,
+.menu-icon::after {
+  content: "";
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.menu-icon::after {
+  width: 13px;
+}

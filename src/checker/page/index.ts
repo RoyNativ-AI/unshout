@@ -1,0 +1,81 @@
+import type { Finding, Page } from "../types.ts";
+import { describe, isVisible } from "./dom.ts";
+import {
+  checkButtonArrows,
+  checkDateFields,
+  checkDragOnPhone,
+  checkFileButtons,
+  checkInputs,
+  checkMenuIcons,
+  checkPeriodList,
+  checkTapTargets,
+  checkTwinActions,
+} from "./rules/controls.ts";
+import { checkAccess, checkLinkPreview, checkLogo, checkMotion } from "./rules/document.ts";
+import { checkIcons, checkListIcons, checkProviderLogos } from "./rules/icons.ts";
+import { checkCards, checkLonelyButtons, checkOverflow, checkRowOfControls, checkRows, checkStartLine } from "./rules/layout.ts";
+import { checkButtonSets, checkCloseButtons, checkSettingsTitle, checkSheets, checkStackedPopups } from "./rules/popups.ts";
+import { checkSideStripes, checkStyles } from "./rules/style.ts";
+import { checkNumberColumns, checkTables } from "./rules/tables.ts";
+import {
+  checkDashes,
+  checkHeadline,
+  checkHiddenSections,
+  checkHypeWords,
+  checkLastLines,
+  checkOneLineLabels,
+  checkText,
+} from "./rules/text.ts";
+
+const CHECKS = [
+  checkOverflow,
+  checkCards,
+  checkLastLines,
+  checkMenuIcons,
+  checkSheets,
+  checkStackedPopups,
+  checkCloseButtons,
+  checkSettingsTitle,
+  checkButtonSets,
+  checkInputs,
+  checkLogo,
+  checkStyles,
+  checkText,
+  checkDashes,
+  checkTwinActions,
+  checkProviderLogos,
+  checkLinkPreview,
+  checkMotion,
+  checkAccess,
+  checkRows,
+  checkStartLine,
+  checkIcons,
+  checkListIcons,
+  checkHeadline,
+  checkLonelyButtons,
+  checkOneLineLabels,
+  checkDragOnPhone,
+  checkPeriodList,
+  checkRowOfControls,
+  checkTables,
+  checkFileButtons,
+  checkDateFields,
+  checkSideStripes,
+  checkButtonArrows,
+  checkHypeWords,
+  checkHiddenSections,
+  checkNumberColumns,
+  checkTapTargets,
+];
+
+// Runs inside the page. The build turns this folder into one script, which cli.ts sends to the browser.
+export function inspectPage({ isPhone }: { isPhone: boolean }): Finding[] {
+  const findings: Finding[] = [];
+  const page: Page = {
+    isPhone,
+    visible: [...document.body.querySelectorAll<HTMLElement>("*")].filter(isVisible),
+    add: (level, rule, element, message) => findings.push({ level, rule, where: describe(element), message }),
+  };
+  for (const check of CHECKS) check(page);
+  return findings;
+}

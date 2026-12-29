@@ -1,0 +1,353 @@
+/* Table: opens and edits like a spreadsheet */
+.table {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.table-add {
+  justify-self: start;
+}
+
+.table-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Side by side means the same height and the same shape (A42) */
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.table-actions .icon-button {
+  width: 48px;
+  min-height: 48px;
+  border-color: var(--control-line);
+}
+
+.table-actions [aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--selected);
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.search svg {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+.table-tools .search .input {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 48px 20px;
+  border-radius: 999px;
+}
+
+.table-frame {
+  overflow: auto;
+  max-height: calc(100dvh - 180px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overscroll-behavior-x: contain;
+  scroll-padding: 44px 0 44px 220px; /* a chosen cell is never under the parts that stay in place */
+}
+
+.data-table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 15px;
+}
+
+.data-table th,
+.data-table td {
+  height: 44px;
+  padding: 0 14px;
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+  background: var(--bg);
+  font-weight: 400;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.data-table :is(th, td):last-child {
+  border-inline-end-width: 0;
+}
+
+.data-table [data-type="money"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: var(--surface);
+}
+
+.data-table thead button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+.data-table thead [data-type="money"] button {
+  flex-direction: row-reverse;
+}
+
+.data-table thead button:focus-visible,
+.data-table .group-row button:focus-visible {
+  outline-offset: -3px;
+}
+
+.data-table thead button svg {
+  opacity: 0;
+  transition:
+    rotate 0.35s var(--spring),
+    opacity 0.15s;
+}
+
+.data-table [aria-sort="ascending"] button,
+.data-table [aria-sort="descending"] button {
+  color: var(--text);
+}
+
+.data-table [aria-sort="ascending"] svg,
+.data-table [aria-sort="descending"] svg {
+  opacity: 1;
+}
+
+.data-table [aria-sort="descending"] svg {
+  rotate: 180deg;
+}
+
+.filter-mark {
+  display: none;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--chart);
+}
+
+.data-table [data-filtered] button {
+  color: var(--text);
+}
+
+.data-table [data-filtered] .filter-mark {
+  display: block;
+}
+
+.filter-panel {
+  width: 264px;
+  max-height: min(480px, calc(100dvh - 24px));
+}
+
+.filter-panel .option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}
+
+.filter-panel .option:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+
+.filter-panel .option[aria-pressed="true"]::after {
+  border-color: currentColor;
+}
+
+.filter-panel .option:not([aria-pressed])::after {
+  display: none;
+}
+
+.filter-panel .option .quiet {
+  margin-inline-start: auto;
+}
+
+.filter-top {
+  position: relative;
+  min-height: 44px;
+  line-height: 44px;
+  text-align: center;
+}
+
+.filter-top .icon-button {
+  position: absolute;
+  inset: 0 auto auto -5px; /* the arrow itself sits on the line of the text */
+  margin: 0;
+}
+
+.filter-name {
+  display: block;
+  margin-top: 8px;
+  padding: 12px 12px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+.filter-panel .form-card {
+  margin: 4px 12px 8px;
+  background: var(--glass-fill);
+}
+
+.filter-panel .form-row {
+  min-height: 48px;
+}
+
+.filter-panel > .button[hidden] {
+  display: none;
+}
+
+.filter-panel > .button {
+  width: calc(100% - 24px);
+  margin: 6px 12px;
+}
+
+/* The number and the name stay in place while the rest scrolls sideways */
+.data-table .pick {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 52px;
+  min-width: 52px;
+  padding: 0;
+  color: var(--quiet);
+  text-align: center;
+}
+
+.data-table .main-cell {
+  position: sticky;
+  left: 52px;
+  z-index: 1;
+}
+
+.data-table thead :is(.pick, .main-cell) {
+  z-index: 3;
+}
+
+.pick label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  cursor: pointer;
+}
+
+.pick input {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--bg);
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick input:is(:checked, :focus-visible),
+.pick .all,
+[data-picking] .pick input {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .data-table tbody tr:not(.group-row):hover > * {
+    background: var(--surface);
+  }
+
+  .data-table tr:hover .pick input {
+    opacity: 1;
+  }
+
+  .data-table thead button:hover {
+    color: var(--text);
+  }
+}
+
+.pick input:checked {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.pick input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 2px 5px 5px;
+  border: solid var(--bg);
+  border-width: 0 1.75px 1.75px 0;
+  rotate: 45deg;
+}
+
+.data-table tr:has(.pick input:checked) > *,
+.data-table tbody tr:has(.pick input:checked):hover > * {
+  background: var(--hover);
+}
+
+.data-table td[tabindex] {
+  cursor: default;
+}
+
+.data-table td[tabindex]:focus {
+  outline: 2px solid var(--chart);
+  outline-offset: -2px;
+}
+
+.data-table td:has(.cell-input) {
+  padding: 0;
+  outline: 2px solid var(--chart);
+  outline-offset: -2px;
+}
+
+.cell-input {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 14px;
+  border: 0;
+  outline: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: inherit;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, var(--control-line));
+}

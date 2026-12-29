@@ -1,0 +1,156 @@
+/* Field */
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > label,
+.field > .label {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.input,
+.select-trigger {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 16px;
+}
+
+.input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* Keep the empty element in the page, so the error does not move the form. */
+.field-error {
+  min-height: 21px;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+/* Form card: fields as rows, with labels and values in two aligned columns */
+.group {
+  display: grid;
+  gap: 8px;
+}
+
+.group + .group,
+.group + .field {
+  margin-top: 16px;
+}
+
+.group-title,
+.group-note {
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* The note and the error share one place, so nothing moves. */
+.group-note {
+  min-height: 21px;
+}
+
+.group-note.error {
+  color: var(--danger);
+}
+
+.form-card {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.form-row {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: 20px;
+  min-height: 56px;
+  padding-inline: 20px;
+  border-radius: 20px;
+}
+
+.form-row + .form-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.form-row > label,
+.form-row > .label {
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.form-row .input,
+.form-row .select-trigger {
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+}
+
+.form-row:has(.input[aria-invalid="true"]) > label {
+  color: var(--danger);
+}
+
+/* With a mouse or keyboard the row shows the focus. On touch the text cursor is enough, like iOS. */
+@media (hover: hover) {
+  .form-row:has(:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+}
+
+/* Row with a second line and a small action at the end */
+.row-text {
+  display: grid;
+  min-width: 0;
+  padding-block: 14px;
+}
+
+.row-text > .quiet {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.button-small {
+  position: relative;
+  min-height: 36px;
+  flex: none;
+  padding: 0 14px;
+  border-color: transparent;
+  background: var(--selected);
+  font-size: 15px;
+}
+
+/* A larger area to tap than what is seen */
+.button-small::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.icon-button-plain {
+  margin-inline-end: -10px;
+  border-color: transparent;
+}

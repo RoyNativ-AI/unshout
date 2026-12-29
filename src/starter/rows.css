@@ -1,0 +1,144 @@
+/* Cards and rows */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.rows > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  margin-inline: 20px;
+}
+
+.rows > li:has(> svg:first-child) {
+  position: relative;
+  gap: 12px;
+  border-top: 0;
+}
+
+.rows > li > svg:first-child {
+  flex: none;
+}
+
+.rows > li > svg:first-child + span {
+  margin-inline-end: auto;
+}
+
+.rows > li + li:has(> svg:first-child)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 36px;
+  height: 1px;
+  background: var(--line);
+}
+
+/* A row that opens something: <li class="row-link"><button class="row">icon, name, value, arrow</button></li> */
+.rows > .row-link {
+  display: block;
+  margin: 0;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.25s ease-out;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--hover);
+  }
+}
+
+.row:active {
+  opacity: 0.7;
+  transition-duration: 0s;
+}
+
+.row:focus-visible {
+  outline-offset: -4px;
+}
+
+.row > svg,
+.row > img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.row > .quiet {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.row > svg:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--quiet);
+}
+
+.rows > .row-link + .row-link {
+  border-top: 0;
+}
+
+/* The line starts where the text starts */
+.rows > .row-link + .row-link .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto 56px;
+  height: 1px;
+  background: var(--line);
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .menu,
+  .drop,
+  .drop svg,
+  .file,
+  .range-presets,
+  .range-dates,
+  .select-panel {
+    transition: none;
+  }
+
+  .button[aria-busy="true"]::after {
+    animation-duration: 2s;
+  }
+}

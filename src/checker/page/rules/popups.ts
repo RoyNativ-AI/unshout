@@ -1,0 +1,95 @@
+import type { Page } from "../../types.ts";
+import { isVisible, POPUP } from "../dom.ts";
+
+export function checkSheets({ isPhone, visible, add }: Page) {
+  if (!isPhone) return;
+  for (const dialog of visible.filter((element) => element.matches(POPUP))) {
+    if (dialog.querySelector("nav")) continue; // a menu grows from its button
+    const box = dialog.getBoundingClientRect();
+    if (Math.abs(box.bottom - innerHeight) > 24) {
+      add("error", "A3", dialog, "On a phone this popup should open from the bottom of the screen");
+    }
+  }
+}
+
+export function checkStackedPopups({ isPhone, visible, add }: Page) {
+  const isSheet = (element: Element) =>
+    isPhone && element.matches("[popover]:popover-open") && element.getBoundingClientRect().width > innerWidth * 0.9;
+  const popups = visible.filter((element) => element.matches(POPUP) || isSheet(element));
+  const overlap = (first: Element, second: Element) => {
+    const [a, b] = [first.getBoundingClientRect(), second.getBoundingClientRect()];
+    const isSameBox = first.contains(second) && Math.abs(a.width - b.width) < 40 && Math.abs(a.height - b.height) < 40;
+    return !isSameBox && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  };
+  const covering = popups.find((popup, index) => popups.slice(0, index).some((earlier) => overlap(earlier, popup)));
+  if (covering) add("error", "A33", covering, "Two popups are open on top of each other, show one at a time");
+}
+
+export function checkCloseButtons({ isPhone, visible, add }: Page) {
+  for (const dialog of visible.filter((element) => element.matches(POPUP))) {
+    const title = [...dialog.querySelectorAll("h1, h2, h3, h4, h5, h6, [role='heading']")].find(isVisible);
+    const close = [...dialog.querySelectorAll<HTMLElement>("button, [role='button']")].find((button) => {
+      const name = `${button.getAttribute("aria-label") ?? ""} ${button.title} ${button.textContent}`.trim();
+      return isVisible(button) && /^(close|dismiss|סגירה|סגור|[x×✕✖])(?![a-zא-ת])/i.test(name);
+    });
+    if (!close) continue;
+    const isSmall =
+      dialog.getBoundingClientRect().height < innerHeight * 0.6 && !dialog.querySelector("input, textarea, select, [role='combobox']");
+    const isIcon = !/\p{L}{2}/u.test(close.innerText);
+    if (isPhone && isSmall && isIcon)
+      add("warning", "A13", dialog, "A small popup needs no X, pressing outside or its own button closes it");
+    const closeBox = close.getBoundingClientRect();
+    const dialogBox = dialog.getBoundingClientRect();
+    if (closeBox.left + closeBox.width / 2 > dialogBox.left + dialogBox.width / 2) {
+      add("warning", "A13", close, "The close button is on the right, it belongs on the left");
+    }
+    if (!title) continue;
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const titleBox = range.getBoundingClientRect();
+    const isShared = titleBox.top < closeBox.bottom - 1;
+    const isCentered = Math.abs(titleBox.left + titleBox.width / 2 - (dialogBox.left + dialogBox.width / 2)) < 12;
+    const isQuiet = parseFloat(getComputedStyle(title).fontSize) <= 20;
+    if (isShared && !(isCentered && isQuiet)) {
+      add("error", "A13", title, "A title beside the close button should be small and centered, or move to the next row");
+    }
+  }
+}
+
+export function checkSettingsTitle({ isPhone, visible, add }: Page) {
+  if (!isPhone) return;
+  const SETTINGS = /^(my )?(account|settings|profile|preferences|account settings|חשבון|החשבון שלי|הגדרות|פרופיל)$/i;
+  const title = visible.find(
+    (element) =>
+      element.matches("h1, h2") && SETTINGS.test(element.innerText.trim()) && parseFloat(getComputedStyle(element).fontSize) >= 26,
+  );
+  if (title) add("warning", "A37", title, "Settings and account open as a sheet over the app, with a small title in the top row");
+  const hasBar = visible.some(
+    (element) =>
+      element.matches("button, a, [role='button']") &&
+      element.getBoundingClientRect().top < 80 &&
+      /menu|back|תפריט|חזרה/i.test(element.getAttribute("aria-label") ?? ""),
+  );
+  const heading = visible.find(
+    (element) =>
+      element.matches("h1") && element.innerText.trim().split(/\s+/).length <= 2 && parseFloat(getComputedStyle(element).fontSize) >= 26,
+  );
+  if (hasBar && heading && heading !== title)
+    add(
+      "warning",
+      "A37",
+      heading,
+      "The title of an app screen is small and centered in the top row, large headlines are for landing pages",
+    );
+}
+
+export function checkButtonSets({ visible, add }: Page) {
+  for (const parent of visible.filter((element) => element.closest("dialog, [role='dialog'], [role='alertdialog'], form"))) {
+    const buttons = [...parent.children].filter(isVisible);
+    if (buttons.length < 2 || !buttons.every((child) => child.matches("button, [role='button']") && child.textContent.trim())) continue;
+    const boxes = buttons.map((button) => button.getBoundingClientRect());
+    const differs = (side: "width" | "height") =>
+      Math.max(...boxes.map((box) => box[side])) - Math.min(...boxes.map((box) => box[side])) > 1;
+    if (differs("height") || differs("width")) add("warning", "A15", parent, "Buttons in this panel have different sizes");
+  }
+}

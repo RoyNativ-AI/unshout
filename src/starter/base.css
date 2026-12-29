@@ -1,0 +1,110 @@
+/* Unshout starter. Copy it into a web project that has no design system yet, then change the tokens. */
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f5f5f6;
+  --raised: #ffffff;
+  --text: #171719;
+  --quiet: #5f5f66;
+  --line: #dcdce0;
+  --control-line: #85858d;
+  --hover: #ebebed;
+  --selected: #e4e4e7;
+  --accent: #171719; /* one color chosen for the product, see A23 */
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
+  --glass: rgb(255 255 255 / 0.42);
+  --glass-calm: rgb(255 255 255 / 0.72);
+  --glass-shine: rgb(255 255 255 / 0.95);
+  --glass-fill: rgb(0 0 0 / 0.07); /* the selected row and small buttons on glass */
+  --glass-edge: rgb(0 0 0 / 0.1);
+  --scrim: rgb(0 0 0 / 0.06);
+  --font: "Instrument Sans", Rubik, system-ui, sans-serif;
+  /* the default iOS spring: 0.5s with no bounce */
+  --spring: linear(0, 0.131, 0.358, 0.562, 0.715, 0.821, 0.89, 0.934, 0.96, 0.977, 0.986, 0.992, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0c;
+    --surface: #17171a;
+    --raised: #212125;
+    --text: #f5f5f4;
+    --quiet: #a5a5ab;
+    --line: #303035;
+    --control-line: #74747c;
+    --hover: #2b2b30;
+    --selected: #35353b;
+    --accent: #f5f5f4;
+    --on-accent: #0b0b0c;
+    --danger: #ff8a80;
+    --glass: rgb(44 44 50 / 0.48);
+    --glass-calm: rgb(36 36 41 / 0.78);
+    --glass-shine: rgb(255 255 255 / 0.28);
+    --glass-fill: rgb(255 255 255 / 0.12);
+    --glass-edge: rgb(255 255 255 / 0.16);
+    --scrim: rgb(0 0 0 / 0.25);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px / 1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:lang(he) {
+  font-family: Rubik, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.quiet {
+  color: var(--quiet);
+}

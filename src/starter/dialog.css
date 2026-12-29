@@ -1,0 +1,157 @@
+/* Dialog: a bottom sheet on a phone, a centered window on desktop */
+.sheet {
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(720px, 92dvh);
+  margin: auto;
+  padding: 12px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 32px;
+  background: var(--glass-calm);
+  -webkit-backdrop-filter: blur(24px) saturate(0.6);
+  backdrop-filter: blur(24px) saturate(0.6); /* a colored button behind the question does not glow through */
+  color: var(--text);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    translate 0.5s var(--spring),
+    opacity 0.25s ease-out,
+    display 0.5s allow-discrete,
+    overlay 0.5s allow-discrete;
+}
+
+.sheet[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.sheet::backdrop,
+.menu::backdrop {
+  background: var(--scrim);
+}
+
+.sheet-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  margin-inline: -12px;
+  direction: ltr; /* the X stays on the left in Hebrew too (A13) */
+  pointer-events: none;
+}
+
+.sheet-top > * {
+  pointer-events: auto;
+}
+
+/* Content scrolls under this button */
+.sheet-top .icon-button {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--raised) 90%, var(--text));
+}
+
+.sheet-body {
+  display: grid;
+  gap: 20px;
+  padding-top: 12px;
+}
+
+.sheet-actions {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.handle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sheet,
+  .select-panel:where(:not([data-attached])) {
+    /* floats a little away from the edges, like sheets in iOS 26 */
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom));
+    width: calc(100% - 16px);
+    max-height: calc(92dvh - 8px);
+    margin: 0;
+    padding-bottom: 20px;
+    border-radius: 32px;
+    opacity: 1;
+    translate: 0 calc(100% + 48px);
+    transition:
+      translate 0.5s var(--spring),
+      display 0.5s allow-discrete,
+      overlay 0.5s allow-discrete;
+  }
+
+  .sheet[open],
+  .select-panel:where(:not([data-attached])):popover-open {
+    translate: 0 var(--drag, 0px);
+  }
+
+  .sheet[data-dragging] {
+    transition: none;
+  }
+
+  @starting-style {
+    .sheet[open],
+    .select-panel:where(:not([data-attached])):popover-open {
+      opacity: 1;
+      translate: 0 calc(100% + 48px);
+    }
+  }
+
+  .select-panel:where(:not([data-attached])) {
+    max-height: 60dvh;
+    padding-top: 12px;
+    padding-inline: 12px;
+  }
+
+  .select-panel:where(:not([data-attached]))[data-title]::before {
+    content: attr(data-title);
+    display: block;
+    padding: 8px 12px;
+    font-weight: 600;
+  }
+
+  .select-panel:where(:not([data-attached]))::backdrop {
+    background: var(--scrim);
+  }
+
+  .option {
+    min-height: 52px;
+  }
+
+  .handle {
+    display: grid;
+    flex: 1;
+    place-items: start center;
+    min-height: 28px;
+    touch-action: none;
+  }
+
+  .handle::before {
+    content: "";
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--control-line);
+  }
+
+  .sheet-actions {
+    grid-auto-flow: row;
+  }
+
+  .sheet-actions .button {
+    min-height: 48px;
+  }
+}
