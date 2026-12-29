@@ -50,9 +50,9 @@ describe("the chat", { concurrency: true }, () => {
 
   test("stop keeps what was written, and later words are thrown away", async () => {
     const { page, box, ask } = await open();
-    await ask("Which train?");
+    await ask("Three days in Lisbon"); // a long answer, so a slow computer still presses Stop in time
     const text = page.locator(".chat-text");
-    await text.getByText("Take the one").waitFor();
+    await text.getByText("Three days are enough").waitFor();
     const send = await boxOf(page.locator(".chat-send"));
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByText("You stopped the answer").first().waitFor();
