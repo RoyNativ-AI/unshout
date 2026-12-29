@@ -97,6 +97,25 @@ describe("the chat", { concurrency: true }, () => {
     await page.close();
   });
 
+  test("on a phone the message box has only a plus, and the modes are in its menu", async () => {
+    const phone = await browser.newPage({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
+    await phone.goto(`${site.address}/examples/chat.html`);
+    const think = phone.locator("[value=think]");
+    const choose = async (name: string) => {
+      await phone.locator("[data-add]").tap();
+      await phone.getByRole("menuitemcheckbox", { name }).tap();
+    };
+    assert.ok(await think.isHidden());
+    await choose("Think");
+    await think.waitFor();
+    await choose("Search");
+    const [mode, send] = [await boxOf(phone.locator("[value=search]")), await boxOf(phone.locator(".chat-send"))];
+    assert.ok(mode.x + mode.width <= send.x && send.x + send.width <= 320, "nothing is pushed out or cut");
+    await think.tap();
+    assert.ok(await think.isHidden(), "a press turns the mode off");
+    await phone.close();
+  });
+
   test("editing a question replaces it and what came after", async () => {
     const { page, box, ask, answered } = await open();
     await ask("Which train?");

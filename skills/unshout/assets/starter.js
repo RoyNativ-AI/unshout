@@ -807,6 +807,7 @@
 
   // src/starter/add-menu.ts
   var HAS_MOUSE = matchMedia("(hover: hover)");
+  var IS_NARROW = matchMedia("(max-width: 767px)");
   var MEDIA = /^(image|video)\/|^\.(jpe?g|png|webp|gif|heic|avif|mp4|mov)$/i;
   function setUpAddMenu(root, input, add) {
     const trigger = root.querySelector("[data-add]");
@@ -820,8 +821,9 @@
       photos: media.join(),
       files: others.join() || input.accept
     };
-    const items = [...menu.querySelectorAll("[data-source]")];
-    for (const item of items) item.hidden = item.dataset.source !== "files" && !media.length;
+    const items = [...menu.querySelectorAll("[role^='menuitem']")];
+    const extra = items.filter((item) => !item.dataset.source);
+    for (const item of items) item.hidden = !extra.includes(item) && item.dataset.source !== "files" && !media.length;
     const picker = document.createElement("input");
     picker.type = "file";
     picker.hidden = true;
@@ -834,7 +836,8 @@
     trigger.setAttribute("aria-haspopup", "menu");
     menu.addEventListener("beforetoggle", (event) => {
       if (event.newState !== "open") return;
-      if (HAS_MOUSE.matches || !media.length) {
+      const hasExtra = IS_NARROW.matches && extra.length > 0;
+      if (!hasExtra && (HAS_MOUSE.matches || !media.length)) {
         event.preventDefault();
         input.click();
         return;

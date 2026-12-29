@@ -59,6 +59,21 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.deepEqual(narrow[0].widths, [375, 1440]);
   });
 
+  test("a button and a talk off the lines of the message box are reported, and a button that is pushed out of it", async () => {
+    const { findings } = await check("chat-line.html", "--widths", "375");
+    const off = findings.filter(({ rule }) => rule === "A58").map(({ where }) => where);
+    assert.equal(off.length, 2, "the button on the edge is fine");
+    assert.ok(off.some((where) => where.includes("off")) && off.some((where) => where.includes("wide")), off.join());
+    assert.equal(findings.filter(({ rule }) => rule === "A62").length, 1);
+  });
+
+  test("a part and a round button a little off the line of the page are reported", async () => {
+    const { findings } = await check("lines.html", "--widths", "375");
+    const off = findings.filter(({ rule }) => rule === "A66").map(({ where }) => where);
+    assert.equal(off.length, 2, "the parts on the line, and the one far from it, are fine");
+    assert.ok(off.some((where) => where.includes("menu")) && off.some((where) => where.includes("second")), off.join());
+  });
+
   test("sizes, heading ranks, lines and heading space are measured", async () => {
     const { findings } = await check("type.html", "--widths", "1440");
     const expected: [rule: string, where: string, message: string][] = [

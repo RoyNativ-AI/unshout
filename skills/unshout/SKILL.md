@@ -53,11 +53,12 @@ When the request can be read both ways and there is a real design to lose, use F
 3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.
 4. **Remove.** Delete what has no job: labels, badges, icons, borders, sections, words. In Fix mode, list these and ask first.
 5. **Build in this order.** Spacing, color, components, copy, type, layout, states, motion. Finish one across the whole screen before the next.
-6. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
-7. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
-8. **Check.** Run the script below, on several pages together when the product has them, fix what it finds, then look at the screenshots yourself.
-9. **Remember.** After New or Redesign work, run the script in "Later features" and fill in `DESIGN.md`. In Fix mode, offer it and wait.
-10. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
+6. **Line up the neighbors.** A part that was moved or resized takes the parts around it to the same line, at every width (A66).
+7. **Finish the hidden parts.** Open every dropdown, menu and sheet, in light and dark mode, and design each state in `components.md`.
+8. **Reach the other pages.** A part that was made or changed here goes to the shared folder, and every page with an older version uses it now (A45). In Fix mode, list those pages and ask first.
+9. **Check.** Run the script below, on several pages together when the product has them, fix what it finds, then look at the screenshots yourself.
+10. **Remember.** After New or Redesign work, run the script in "Later features" and fill in `DESIGN.md`. In Fix mode, offer it and wait.
+11. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 
 For button, heading and sheet motion follow A25, and for speed A47. For an explaining animation, follow A12: propose ideas in words before drawing anything.
 

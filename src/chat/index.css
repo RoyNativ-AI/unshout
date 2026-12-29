@@ -1,4 +1,30 @@
 /* Chat: text on a page, a floating message box, and steps that say what happens now (A17, A58 to A61) */
+/* Two lines on each side (A58). What has a background stands on the outer one: the round buttons, the question and the message box.
+   Bare text stands on the inner one, exactly above the text inside the message box. The parent holds them, so the buttons know them too. */
+:has(> .chat) {
+  --side: 8px;
+  --inset: 13px;
+  --wide: 1080px;
+  --edge: max(var(--side), calc((100% - var(--bar, 0px) - var(--wide)) / 2));
+}
+
+@media (min-width: 768px) {
+  :has(> .chat) {
+    --side: 20px;
+  }
+}
+
+/* The round buttons above the talk, such as the menu and a new chat */
+.chat-top {
+  position: fixed;
+  inset: calc(16px + env(safe-area-inset-top)) auto auto var(--edge);
+  z-index: 2;
+}
+
+.chat-top-end {
+  inset-inline: auto calc(var(--edge) + var(--bar, 0px));
+}
+
 .chat {
   position: relative;
   display: block;
@@ -7,23 +33,17 @@
   padding: 0;
   height: 100dvh;
   overflow: hidden;
-  --side: 16px; /* the talk uses the width of the screen, see A58 */
-  --wide: 1080px;
 }
 
 .chat-page {
   height: 100%;
-  padding: 76px var(--side) calc(var(--foot, 120px) + var(--keyboard, 0px) + 24px);
-  overflow-y: auto;
+  padding: 76px calc(var(--side) + var(--inset)) calc(var(--foot, 120px) + var(--keyboard, 0px) + 24px);
+  overflow: hidden auto;
   overscroll-behavior: contain;
   outline: none;
 }
 
 @media (min-width: 768px) {
-  .chat {
-    --side: 32px;
-  }
-
   .chat-text {
     font-size: 17px;
     line-height: 1.6;
@@ -31,7 +51,7 @@
 }
 
 .chat-list {
-  max-width: var(--wide);
+  max-width: calc(var(--wide) - 2 * var(--inset));
   margin-inline: auto;
 }
 
@@ -53,6 +73,7 @@
 /* The question */
 .chat-mine {
   display: grid;
+  margin-inline: calc(-1 * var(--inset));
   grid-template-columns: minmax(0, 1fr);
   justify-items: end;
   gap: 6px;
@@ -73,7 +94,7 @@
   gap: 8px;
   max-width: min(88%, 720px);
   min-height: 32px;
-  padding: 0 4px;
+  padding: 0 var(--inset);
   border: 0;
   background: transparent;
   color: var(--quiet);
@@ -141,7 +162,8 @@
 }
 
 .chat-text pre {
-  padding: 16px;
+  margin-inline: calc(-1 * var(--inset));
+  padding: 16px var(--inset);
   overflow-x: auto;
   border-radius: 16px;
   background: var(--surface);
@@ -172,6 +194,10 @@
 
 .chat-table th {
   color: var(--quiet);
+}
+
+.chat-keep {
+  white-space: nowrap;
 }
 
 .chat-cite {
@@ -247,7 +273,7 @@
 /* Small quiet buttons under a message */
 .chat-actions {
   display: flex;
-  margin: 4px -13px 0;
+  margin: 4px calc(-1 * var(--inset)) 0;
 }
 
 .chat-small {
@@ -319,7 +345,8 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 16px;
-  padding: 10px 12px 10px 16px;
+  margin-inline: calc(-1 * var(--inset));
+  padding: 10px var(--inset);
   border-radius: 20px;
   background: var(--surface);
 }
@@ -346,7 +373,7 @@
 
 .chat-sources ol {
   display: grid;
-  margin: 0;
+  margin: 0 calc(-1 * var(--inset));
   padding: 0;
   border-radius: 20px;
   background: var(--surface);
@@ -355,7 +382,7 @@
 
 .chat-sources a {
   display: grid;
-  padding: 12px 20px;
+  padding: 12px var(--inset);
   color: inherit;
   text-decoration: none;
 }
@@ -380,8 +407,8 @@
 
 .chat-next {
   min-height: 48px;
-  margin-inline: -12px;
-  padding: 10px 12px;
+  margin-inline: calc(-1 * var(--inset));
+  padding: 10px var(--inset);
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -405,9 +432,9 @@
 /* The message box floats, and the talk fades out under it */
 .chat-foot {
   position: absolute;
-  inset: auto 0 var(--keyboard, 0px);
+  inset: auto var(--bar, 0px) var(--keyboard, 0px) 0;
   z-index: 1;
-  padding: 0 calc(var(--side) - 4px) calc(12px + env(safe-area-inset-bottom));
+  padding: 0 var(--side) calc(12px + env(safe-area-inset-bottom));
   pointer-events: none;
 }
 
@@ -427,10 +454,11 @@
 
 .chat-box {
   display: grid;
-  max-width: calc(var(--wide) + 8px);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--wide);
   margin-inline: auto;
-  padding: 8px;
-  border-radius: 30px;
+  padding: 12px;
+  border-radius: 24px;
   cursor: text;
 }
 
@@ -438,7 +466,7 @@
   field-sizing: content;
   width: 100%;
   max-height: 208px; /* eight lines, and then it scrolls */
-  padding: 8px 12px 10px;
+  padding: 4px 0 10px;
   border: 0;
   outline: none;
   resize: none;
@@ -458,6 +486,26 @@
   gap: 8px;
 }
 
+/* Small to look at, and still 44px to press */
+.chat-buttons .icon-button {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+}
+
+.chat-buttons .icon-button::before,
+.chat-mode::before {
+  position: absolute;
+  inset: -5px; /* counted from inside the border */
+  content: "";
+}
+
+.chat-buttons .icon-button > svg {
+  width: 18px;
+  height: 18px;
+}
+
 /* Modes that do not fit scroll to the side, so the send button never moves */
 .chat-modes {
   display: flex;
@@ -466,6 +514,8 @@
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  margin-block: -4px; /* room for the press area of the modes */
+  padding-block: 4px;
 }
 
 .chat-send {
@@ -488,8 +538,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 0 14px;
+  position: relative;
+  min-height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
@@ -517,7 +568,7 @@
 }
 
 .chat-about {
-  padding-inline-start: 12px;
+  margin-inline-end: -8px;
 }
 
 .chat-about[hidden],
@@ -543,7 +594,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 0 4px 4px;
+  padding-bottom: 4px;
 }
 
 .chat-file {
@@ -648,7 +699,7 @@
 /* When each message was sent, in grey */
 .chat-time {
   align-self: center;
-  padding-inline: 4px;
+  padding-inline: var(--inset);
   color: var(--quiet);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -656,7 +707,7 @@
 }
 
 .chat-actions > .chat-time {
-  margin-inline: 8px 13px;
+  padding-inline: 8px var(--inset);
 }
 
 .chat-day {
@@ -664,4 +715,54 @@
   color: var(--quiet);
   font-size: 13px;
   text-align: center;
+}
+
+/* On a phone the message box has only the plus. The modes are in its menu, and a mode that is on stands beside it. */
+.chat-mode > svg:last-child {
+  display: none;
+}
+
+.chat-extra {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .chat-mode[aria-pressed="false"] {
+    display: none;
+  }
+
+  .chat-mode > svg:last-child {
+    display: block;
+  }
+
+  /* Two modes at once have room for their icons only. The name stays for a screen reader. */
+  .chat-modes:has([aria-pressed="true"] ~ [aria-pressed="true"]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .chat-extra {
+    display: contents;
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-plus[data-modes-only] {
+    display: none;
+  }
+}
+
+.add-menu [role="menuitemcheckbox"] > svg {
+  margin-inline: auto 4px;
+}
+
+.add-menu [role="menuitemcheckbox"] {
+  white-space: nowrap;
+}
+
+.add-menu [aria-checked="false"] > svg {
+  visibility: hidden;
 }

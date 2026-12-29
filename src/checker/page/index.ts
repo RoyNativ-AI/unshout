@@ -3,7 +3,7 @@ export { collectParts } from "./parts.ts";
 
 import type { Finding, Page } from "../types.ts";
 import { describe, isVisible } from "./dom.ts";
-import { checkChatWidth } from "./rules/chat.ts";
+import { checkBoxControls, checkChatLines, checkChatWidth } from "./rules/chat.ts";
 import {
   checkButtonArrows,
   checkButtonWidth,
@@ -32,6 +32,7 @@ import {
   checkRows,
   checkStartLine,
 } from "./rules/layout.ts";
+import { checkPageLines } from "./rules/lines.ts";
 import {
   checkButtonSets,
   checkCloseButtons,
@@ -74,6 +75,9 @@ const CHECKS = [
   checkDropdownWidth,
   checkRepeatedTitles,
   checkChatWidth,
+  checkChatLines,
+  checkBoxControls,
+  checkPageLines,
   checkLogo,
   checkStyles,
   checkText,

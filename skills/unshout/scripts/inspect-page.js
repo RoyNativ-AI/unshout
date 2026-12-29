@@ -150,8 +150,50 @@ var unshout = (() => {
   }
 
   // src/checker/page/rules/chat.ts
-  var SIDE = { phone: 24, computer: 40 };
+  var SIDE = { phone: 24, computer: 48 };
   var ENOUGH = 900;
+  var SAME = 2;
+  var innerSides = (element) => {
+    const { left, right } = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const inside = (side) => parseFloat(style[`padding${side}`]) + parseFloat(style[`border${side}Width`]);
+    return { left: left + inside("Left"), right: right - inside("Right") };
+  };
+  function checkChatLines({ visible, add }) {
+    const talk = visible.find((element) => element.matches("[role='log']"));
+    const field = visible.find((element) => element.matches("form textarea"));
+    const form = field?.closest("form");
+    if (!talk || !field || !form) return;
+    const box = form.getBoundingClientRect();
+    const isOff = (one, other) => Math.abs(one - other) > SAME;
+    for (const button of visible.filter((element) => element.matches("button, a") && getComputedStyle(element).position === "fixed")) {
+      const { left, right, top } = button.getBoundingClientRect();
+      if (top > 100) continue;
+      const isLeft = left + right < box.left + box.right;
+      const off = isLeft ? left - box.left : right - box.right;
+      if (isOff(off, 0)) add("warning", "A58", button, `It stands ${Math.round(Math.abs(off))}px off the edge of the message box`);
+    }
+    const [words, text] = [innerSides(field), innerSides(talk)];
+    if (isOff(words.left, text.left) || isOff(words.right, text.right))
+      add(
+        "warning",
+        "A58",
+        talk,
+        `The talk starts at ${Math.round(text.left)}px and the words in the message box at ${Math.round(words.left)}px`
+      );
+  }
+  function checkBoxControls({ visible, add }) {
+    for (const field of visible.filter((element) => element.matches("form textarea"))) {
+      const form = field.closest("form");
+      if (!form) continue;
+      const box = form.getBoundingClientRect();
+      const out = visible.find((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return element.matches("button") && form.contains(element) && !element.closest("[popover]") && (left < box.left - 1 || right > box.right + 1);
+      });
+      if (out) add("error", "A62", out, "This button is pushed out of the message box, move some of the others into the plus menu");
+    }
+  }
   function checkChatWidth({ isPhone, visible, add }) {
     for (const talk of visible.filter((element) => element.matches("[role='log']"))) {
       let holder = talk.parentElement;
@@ -722,6 +764,40 @@ var unshout = (() => {
     }
   }
 
+  // src/checker/page/rules/lines.ts
+  var NEAR = { from: 3, to: 16 };
+  var WIDE = 0.6;
+  var mostCommon = (values) => {
+    const count = (value) => values.filter((other) => Math.abs(other - value) < NEAR.from).length;
+    return values.reduce((best, value) => count(value) > count(best) ? value : best);
+  };
+  function checkPageLines({ visible, add }) {
+    if (visible.some((element) => element.matches("[role='log']"))) return;
+    const isLoose = (element) => Boolean(element.closest("dialog, [popover], [role='dialog'], [aria-hidden='true']"));
+    const wide = visible.filter((element) => {
+      const { left: left2, right: right2, width } = element.getBoundingClientRect();
+      return width >= innerWidth * WIDE && left2 > 4 && right2 < document.documentElement.clientWidth - 4 && !isLoose(element);
+    });
+    const parts = wide.filter((element) => !wide.some((other) => other !== element && other.contains(element)));
+    const corners = visible.filter((element) => {
+      const { top, left: left2, right: right2 } = element.getBoundingClientRect();
+      const isAtSide = left2 < innerWidth * 0.2 || right2 > innerWidth * 0.8;
+      return element.matches("button, a") && getComputedStyle(element).position === "fixed" && top < 100 && isAtSide && !isLoose(element);
+    });
+    if (!parts.length || parts.length + corners.length < 2) return;
+    const boxes = parts.map((part) => part.getBoundingClientRect());
+    const left = mostCommon(boxes.map((box) => box.left));
+    const right = mostCommon(boxes.map((box) => box.right));
+    for (const element of [...parts, ...corners]) {
+      const box = element.getBoundingClientRect();
+      const isCorner = corners.includes(element);
+      const isStart = box.left < innerWidth / 2;
+      const offsets = isCorner ? [isStart ? box.left - left : box.right - right] : [box.left - left, box.right - right];
+      const off = offsets.map(Math.abs).find((offset) => offset >= NEAR.from && offset <= NEAR.to);
+      if (off) add("warning", "A66", element, `It stands ${Math.round(off)}px off the line of the parts around it`);
+    }
+  }
+
   // src/checker/page/rules/popups.ts
   function checkSheets({ isPhone, visible, add }) {
     if (!isPhone) return;
@@ -1130,6 +1206,9 @@ var unshout = (() => {
     checkDropdownWidth,
     checkRepeatedTitles,
     checkChatWidth,
+    checkChatLines,
+    checkBoxControls,
+    checkPageLines,
     checkLogo,
     checkStyles,
     checkText,
