@@ -8,3 +8,8 @@ main { display: grid; gap: 24px; max-width: 520px; margin: 0 auto; padding: 84px
 .total strong { font-size: 44px; font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 /* On a phone the upload has no area of its own until a file is added. */
 @media (hover: none) { .upload:has(> .files[hidden]):has(> .group-note:empty) { height: 0; margin-bottom: -24px; } }
+
+/* Between two pages the pill travels too, in browsers that support it */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}

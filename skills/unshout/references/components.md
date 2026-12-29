@@ -7,7 +7,7 @@ Use the project's own values first. These fill the gaps.
 | Separate input | 48 tall, side padding 16, thin border, visible focus, text at least 16px on phones so iPhones do not zoom in |
 | Form row | at least 56 tall, grey label and value in two aligned columns, side padding 20, inside one card with radius 20 |
 | Small button in a row | 36 tall with a tap area of 44, side padding 14, quiet grey fill |
-| Button | 44 tall, 48 at the bottom of a phone sheet, 8 between stacked buttons, side padding 16 to 20, same height as neighbours |
+| Button | 44 tall, 48 at the bottom of a phone sheet, 8 between stacked buttons, side padding 16 to 20, same height as neighbours, full width on a phone, at most 320 wide on a computer |
 | Dropdown panel | 8 below the trigger, options 44 tall, padding 6, scrolls after about 7 options |
 | Bottom sheet | 8 away from the screen edges, corners 32, grab handle, header stays while content scrolls, respects the safe area, at most 92% of the screen height |
 | Dialog on desktop | radius 32, at most 480 wide for simple content |

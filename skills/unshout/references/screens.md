@@ -14,15 +14,15 @@ Sizes are estimates measured from the screenshots.
 - B5. Top actions are round buttons, about 44pt, at the same distance from both edges.
 - B6. Related actions share one capsule instead of floating separately.
 - B7. Icons are one line set with the same weight. The selected tab is a filled icon inside a pill, the others are grey outlines.
-- B8. The bottom bar has three items at most, icons only when the icons are clear. Each still has an accessible label.
+- B8. Tabs follow A14. A bottom bar with actions has three items at most, icons only when the icons are clear. Each still has an accessible label.
 
 ## Input
 - B9. At rest the input is one row: add, placeholder, microphone.
 - B10. On focus it grows into two rows, text above and tools below.
 - B11. With the keyboard open, the bottom bar leaves, the input sits above the keyboard and the content re-centers in the space left.
 
-## Menu
-- B12. The menu opens over a blurred view of the screen behind it.
+## Sidebar
+- B12. The sidebar covers the whole height (A14), and opens over a blurred view of the screen behind it.
 - B13. Main destinations are large rows with icons. History is plain text rows, with no icons and no dividers.
 - B14. Main actions float at the bottom, in thumb reach, and the list fades out beneath them.
 

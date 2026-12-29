@@ -16,7 +16,9 @@
     background-color 0.15s;
 }
 
+/* As wide as its words on a computer, up to a limit. On a phone it fills the width. */
 .button {
+  max-width: 320px;
   padding: 0 20px;
   font-weight: 500;
   white-space: nowrap;
@@ -34,7 +36,10 @@
   color: var(--on-accent);
 }
 
+/* Deleting: red words on a soft red, so it never looks like a regular button */
 .button-danger {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
 }
 
@@ -42,6 +47,10 @@
   .button:not(.button-main):hover,
   .icon-button:hover {
     background: var(--hover);
+  }
+
+  .button.button-danger:hover {
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
   }
 }
 
@@ -80,6 +89,11 @@
 }
 
 @media (max-width: 767px) {
+  .button:where(:not(.button-small, .range-trigger)) {
+    width: 100%;
+    max-width: none;
+  }
+
   .button-set {
     display: grid;
     grid-template-columns: 1fr 1fr;

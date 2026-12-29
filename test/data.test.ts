@@ -39,7 +39,7 @@ describe("chart and table", { concurrency: 3 }, () => {
     const page = await open("dashboard");
     const numbers = (texts: string[]) => texts.reduce((sum, text) => sum + Number(text.replace(/[^\d]/g, "")), 0);
     for (const period of ["7d", "today", "month"]) {
-      await page.locator("[data-range] .select-trigger").click();
+      await page.locator("[data-range] .range-trigger").click();
       await page.locator(`[data-range-value="${period}"]`).click();
       const total = numbers([await page.locator(".summary strong").first().innerText()]);
       const parts = numbers(await page.locator("#places .numbers").allTextContents());
@@ -196,10 +196,11 @@ describe("chart and table", { concurrency: 3 }, () => {
         return { name: left("tbody .main-cell"), amount: left("tbody [data-key=amount]"), top: Math.round(top), page: [scrollX, scrollY] };
       });
     const first = await place();
+    assert.ok(first.name >= 16, "the table touches the edge of the screen");
     assert.ok(first.amount > 375, "the amount should start outside the screen");
     await page.locator(".table-frame").evaluate((frame) => frame.scrollTo(400, 200));
     const then = await place();
-    assert.deepEqual([then.name, then.top, then.page], [0, first.top, [0, 0]]);
+    assert.deepEqual([then.name, then.top, then.page], [first.name, first.top, [0, 0]]);
     assert.ok(then.amount < 375, "the amount was not reached");
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollHeight - innerHeight),

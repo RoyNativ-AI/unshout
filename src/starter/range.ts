@@ -7,7 +7,7 @@ type View = "presets" | "dates";
 
 export function setUpRange(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => need<T>(root, selector);
-  const trigger = find<HTMLButtonElement>(".select-trigger");
+  const trigger = find<HTMLButtonElement>(".range-trigger");
   const [value, panel, presets, dates, month] = [".select-value", ".range-panel", ".range-presets", ".range-dates", ".month"].map(
     (selector) => find(selector),
   );

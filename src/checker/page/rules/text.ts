@@ -5,13 +5,22 @@ import { isDecorative, isVisible, lineCount, ownText, wordBoxes } from "../dom.t
 export function checkLastLines({ visible, add }: Page) {
   const MIN_WORDS = 4;
   const MAX_LINES = 4;
+  const SHORT_END = 0.4; // of the longest line
   for (const element of visible) {
     if (!element.matches("h1, h2, h3, h4, h5, h6, p") && !(ownText(element) && getComputedStyle(element).display === "block")) continue;
     if (isDecorative(element)) continue;
     const words = wordBoxes(element);
     if (words.length < MIN_WORDS || lineCount(element) > MAX_LINES) continue;
     const [previous, last] = words.slice(-2);
-    if ((last.top + last.bottom) / 2 > previous.bottom) add("error", "A19", element, "The last line is a single word");
+    if ((last.top + last.bottom) / 2 > previous.bottom) {
+      add("error", "A19", element, "The last line is a single word");
+      continue;
+    }
+    const isOnLastLine = ({ bottom }: DOMRect) => bottom > (last.top + last.bottom) / 2;
+    const widthOf = (boxes: DOMRect[]) => Math.max(...boxes.map(({ right }) => right)) - Math.min(...boxes.map(({ left }) => left));
+    const ending = words.filter(isOnLastLine);
+    if (ending.length < words.length && widthOf(ending) < widthOf(words) * SHORT_END)
+      add("warning", "A19", element, "The last line has only a few short words, use fewer words so it fits, or more so it fills the line");
   }
 }
 

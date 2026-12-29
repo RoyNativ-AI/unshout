@@ -1,7 +1,8 @@
 import { need } from "../../shared/dom.ts";
 import { make } from "../make.ts";
 import type { TableColumn } from "../types.ts";
-import { BACK, FORWARD } from "./icons.ts";
+import { BACK, CHOICE, DATE, FORWARD, MONEY, MONTH, SORT_DOWN, SORT_UP, TEXT, TODAY, WEEK } from "./icons.ts";
+import { labelOfChoice, labelWithIcon } from "./option-label.ts";
 import { describeFilter, isEmpty, PERIODS } from "./query.ts";
 import type { Filter, TableState } from "./state.ts";
 
@@ -16,16 +17,16 @@ const ORDER: Record<TableColumn["type"], [up: string, down: string]> = {
   date: ["Oldest first", "Newest first"],
 };
 
-const labelOf = (text: string, tone?: string) =>
-  make("span", { className: `option-label${tone === undefined ? "" : " status"}`, "data-tone": tone ?? "" }, text);
+const TYPE_ICONS: Record<TableColumn["type"], string> = { text: TEXT, choice: CHOICE, money: MONEY, date: DATE };
+const PERIOD_ICONS: Record<string, string> = { Today: TODAY, "Last 7 days": WEEK, "Last 30 days": MONTH };
 
-function optionOf(label: HTMLElement, press: () => void) {
-  const option = make("button", { className: "option", type: "button" }, label);
+function optionOf(label: HTMLElement[], press: () => void) {
+  const option = make("button", { className: "option", type: "button" }, ...label);
   option.addEventListener("click", press);
   return option;
 }
 
-function toggleOf(label: HTMLElement, isOn: boolean, press: () => void) {
+function toggleOf(label: HTMLElement[], isOn: boolean, press: () => void) {
   const option = optionOf(label, press);
   option.setAttribute("aria-pressed", String(isOn));
   return option;
@@ -48,7 +49,7 @@ export function createFilterPanel(root: HTMLElement, columns: TableColumn[], sta
     ORDER[type].map((text, index) => {
       const isDown = index === 1;
       const isOn = state.sort?.key === key && state.sort.isDown === isDown;
-      return toggleOf(labelOf(text), isOn, () => {
+      return toggleOf(labelWithIcon(text, isDown ? SORT_DOWN : SORT_UP), isOn, () => {
         state.sort = isOn ? null : { key, isDown };
         render();
         again(index);
@@ -61,7 +62,8 @@ export function createFilterPanel(root: HTMLElement, columns: TableColumn[], sta
     const names = isChoice ? (column.choices ?? []) : Object.keys(PERIODS);
     return names.map((name, index) => {
       const isOn = filter instanceof Set ? filter.has(name) : filter === name;
-      return toggleOf(labelOf(name, column.tones && (column.tones[name] ?? "")), isOn, () => {
+      const label = isChoice ? labelOfChoice(name, column) : labelWithIcon(name, PERIOD_ICONS[name]);
+      return toggleOf(label, isOn, () => {
         if (isChoice) {
           const chosen = new Set(filter instanceof Set ? filter : []);
           if (!chosen.delete(name)) chosen.add(name);
@@ -130,7 +132,7 @@ export function createFilterPanel(root: HTMLElement, columns: TableColumn[], sta
 
   const showColumns = () => {
     const options = columns.map((column) => {
-      const option = optionOf(labelOf(column.label), () => {
+      const option = optionOf(labelWithIcon(column.label, column.icon ?? TYPE_ICONS[column.type]), () => {
         showColumn(column, true);
         need(panel, "button").focus({ focusVisible: false });
       });

@@ -69,7 +69,7 @@ describe("check.mjs", { concurrency: 3 }, () => {
   });
 
   test("the dashboard follows its period", async () => {
-    const period = ["--filter", ".select-trigger", "--filter", "[data-range-value='today']"];
+    const period = ["--filter", ".range-trigger", "--filter", "[data-range-value='today']"];
     const { findings } = await check("../../examples/dashboard.html", "--widths", "375", ...period);
     // An average or a percentage can be equal by chance. Totals of one day and of seven cannot.
     const ignored = findings.filter(
@@ -135,7 +135,9 @@ describe("check.mjs", { concurrency: 3 }, () => {
       findings.some(({ rule }) => rule === "A28"),
       "icons of different weights were not reported",
     );
+    assert.ok(reported("A19", "short-end"), "a last line of two short words was not reported");
     assert.ok(reported("A29", "bare"), "a list without icons was not reported");
+    assert.ok(reported("A29", "bare-buttons"), "a list of plain buttons without icons was not reported");
     assert.ok(reported("A30", "long"), "a wrapping headline was not reported");
     assert.ok(reported("A31", "dropped"), "a lonely button was not reported");
     assert.ok(reported("A32", "wrapped"), "a label on two lines was not reported");
@@ -147,6 +149,13 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.ok(tableWidths.includes(1440), "column names that scroll away were not reported");
     assert.ok(reported("A42", "odd"), "a field and a button of different shapes were not reported");
     assert.ok(reported("A36", "periods"), "a long list of periods was not reported");
+    assert.ok(reported("A36", "period-field"), "a period that looks like a form field was not reported");
+    assert.ok(reported("A15", "narrow"), "a button that does not fill the width of a phone was not reported");
+    const aboutDelete = findings.filter(({ rule, where }) => rule === "A15" && where.includes("delete")).map(({ message }) => message);
+    assert.ok(
+      aboutDelete.some((message) => message.includes("make it red")),
+      "a delete button in a regular color was not reported",
+    );
     assert.ok(reported("A35", "drag-words"), "dragging on a phone was not reported");
     assert.ok(reported("A38", "off-line"), "a text beside the start line was not reported");
     assert.ok(reported("C8", "hype"), "a hype word was not reported");

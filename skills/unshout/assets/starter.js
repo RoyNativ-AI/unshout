@@ -38,6 +38,7 @@
 
   // src/starter/dialog.ts
   var CLOSE_DISTANCE = 0.3;
+  var DRAG_START = 10;
   var CLOSE_SPEED = 0.5;
   function setUpDialog(dialog) {
     setUpScreens(dialog);
@@ -49,28 +50,48 @@
       if (!inside) dialog.close();
     });
     const handle = dialog.querySelector(".handle");
-    if (!handle) return;
+    if (handle) followFinger(dialog, handle, "down");
+    if (dialog.matches(".menu")) followFinger(dialog, dialog, "left");
+  }
+  function followFinger(dialog, area, way) {
+    const isDown = way === "down";
     let start = null;
+    let isDragging = false;
+    const moved = ({ clientX, clientY }) => {
+      if (!start) return { along: 0, across: 0 };
+      const [x, y] = [clientX - start.x, clientY - start.y];
+      return isDown ? { along: y, across: x } : { along: -x, across: y };
+    };
+    const take = (event) => {
+      isDragging = true;
+      area.setPointerCapture(event.pointerId);
+      dialog.dataset.dragging = "";
+    };
     const finish = (event) => {
       if (!start) return;
-      const distance = event.clientY - start.y;
-      const speed = distance / Math.max(1, event.timeStamp - start.time);
+      const { along } = moved(event);
+      const speed = along / Math.max(1, event.timeStamp - start.time);
+      const size = isDown ? dialog.offsetHeight : dialog.offsetWidth;
+      const shouldClose = isDragging && (along > size * CLOSE_DISTANCE || along > 20 && speed > CLOSE_SPEED);
       start = null;
+      isDragging = false;
       delete dialog.dataset.dragging;
       dialog.style.removeProperty("--drag");
-      const shouldClose = distance > dialog.offsetHeight * CLOSE_DISTANCE || distance > 20 && speed > CLOSE_SPEED;
       if (event.type === "pointerup" && shouldClose) dialog.close();
     };
-    handle.addEventListener("pointerdown", (event) => {
-      start = { y: event.clientY, time: event.timeStamp };
-      handle.setPointerCapture(event.pointerId);
-      dialog.dataset.dragging = "";
+    area.addEventListener("pointerdown", (event) => {
+      if (!isDown && event.pointerType === "mouse") return;
+      start = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+      if (isDown) take(event);
     });
-    handle.addEventListener("pointermove", (event) => {
-      if (start) dialog.style.setProperty("--drag", `${Math.max(0, event.clientY - start.y)}px`);
+    area.addEventListener("pointermove", (event) => {
+      if (!start) return;
+      const { along, across } = moved(event);
+      if (!isDragging && along > DRAG_START && along > Math.abs(across)) take(event);
+      if (isDragging) dialog.style.setProperty("--drag", `${Math.max(0, along) * (isDown ? 1 : -1)}px`);
     });
-    handle.addEventListener("pointerup", finish);
-    handle.addEventListener("pointercancel", finish);
+    area.addEventListener("pointerup", finish);
+    area.addEventListener("pointercancel", finish);
   }
 
   // src/starter/period.ts
@@ -161,7 +182,7 @@
   // src/starter/range.ts
   function setUpRange(root) {
     const find = (selector) => need(root, selector);
-    const trigger = find(".select-trigger");
+    const trigger = find(".range-trigger");
     const [value, panel, presets, dates, month] = [".select-value", ".range-panel", ".range-presets", ".range-dates", ".month"].map(
       (selector) => find(selector)
     );
@@ -361,6 +382,104 @@
     follow(panel, trigger);
   }
 
+  // src/starter/tabs.ts
+  var DRAG_START2 = 8;
+  var TRAVEL = 480;
+  var LIFTED = 220;
+  function setUpTabs(tabs) {
+    const links = [...tabs.querySelectorAll("a")];
+    const pill = need(tabs, ".tabs-pill");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const scrolled = /* @__PURE__ */ new Map();
+    const screenOf = (link) => {
+      const id = link.getAttribute("href")?.match(/^#(.+)/)?.[1];
+      return id ? document.getElementById(id) : null;
+    };
+    const screens = links.map(screenOf).filter((screen) => screen !== null);
+    const middleOf = (element) => {
+      const { left, width } = element.getBoundingClientRect();
+      return left + width / 2;
+    };
+    let landing;
+    const stopTravel = () => {
+      for (const animation of pill.getAnimations()) if (!(animation instanceof CSSTransition)) animation.cancel();
+    };
+    const travel = (change) => {
+      const from = middleOf(pill);
+      pill.style.translate = "";
+      stopTravel();
+      change();
+      clearTimeout(landing);
+      if (calm.matches) return;
+      const distance = from - middleOf(pill);
+      if (Math.abs(distance) < 1) return tabs.removeAttribute("data-lifted");
+      tabs.dataset.lifted = "";
+      const easing = getComputedStyle(tabs).getPropertyValue("--spring").trim() || "ease-out";
+      pill.animate({ translate: [`${distance}px 0`, "0 0"] }, { duration: TRAVEL, easing });
+      landing = setTimeout(() => tabs.removeAttribute("data-lifted"), LIFTED);
+    };
+    const show = (screen) => {
+      const before = screens.find(({ hidden }) => !hidden);
+      if (before) scrolled.set(before, scrollY);
+      travel(() => {
+        for (const other of screens) other.hidden = other !== screen;
+        for (const link of document.querySelectorAll("nav a")) {
+          const target = screenOf(link);
+          if (!target) continue;
+          if (target === screen) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        }
+      });
+      scrollTo(0, before === screen ? 0 : scrolled.get(screen) ?? 0);
+      tabs.dispatchEvent(new CustomEvent("tabchange", { detail: { id: screen.id } }));
+    };
+    document.addEventListener("click", (event) => {
+      const link = closest(event, "a[href^='#']");
+      const screen = link instanceof HTMLAnchorElement ? screenOf(link) : null;
+      if (!screen || !screens.includes(screen)) return;
+      event.preventDefault();
+      history.replaceState(null, "", `#${screen.id}`);
+      show(screen);
+    });
+    let start = null;
+    let isDragging = false;
+    tabs.addEventListener("dragstart", (event) => event.preventDefault());
+    tabs.addEventListener("pointerdown", ({ clientX }) => {
+      start = clientX;
+    });
+    tabs.addEventListener("pointermove", (event) => {
+      if (start === null) return;
+      if (!isDragging && Math.abs(event.clientX - start) < DRAG_START2) return;
+      if (!isDragging) {
+        isDragging = true;
+        clearTimeout(landing);
+        stopTravel();
+        tabs.setPointerCapture(event.pointerId);
+        tabs.dataset.lifted = "";
+      }
+      const [first, last] = [middleOf(links[0]), middleOf(links[links.length - 1])];
+      const current = links.find((link) => link.getAttribute("aria-current") === "page") ?? links[0];
+      const at = Math.min(Math.max(event.clientX, first), last);
+      pill.style.translate = `${at - middleOf(current)}px 0`;
+    });
+    const finish = (event) => {
+      const wasDragging = isDragging;
+      start = null;
+      isDragging = false;
+      if (!wasDragging) return;
+      const away = (link) => Math.abs(middleOf(link) - middleOf(pill));
+      const nearest = links.reduce((best, link) => away(link) < away(best) ? link : best);
+      const isChosen = nearest.getAttribute("aria-current") === "page";
+      if (event.type === "pointerup" && !isChosen) nearest.click();
+      else travel(() => {
+      });
+    };
+    tabs.addEventListener("pointerup", finish);
+    tabs.addEventListener("pointercancel", finish);
+    const linked = screens.find(({ id }) => id === location.hash.slice(1));
+    if (linked?.hidden) show(linked);
+  }
+
   // src/starter/add-menu.ts
   var HAS_MOUSE = matchMedia("(hover: hover)");
   var MEDIA = /^(image|video)\/|^\.(jpe?g|png|webp|gif|heic|avif|mp4|mov)$/i;
@@ -556,6 +675,7 @@
   document.querySelectorAll("[data-select]").forEach(setUpSelect);
   document.querySelectorAll("[data-range]").forEach(setUpRange);
   document.querySelectorAll("[data-upload]").forEach(setUpUpload);
+  document.querySelectorAll(".tabs").forEach(setUpTabs);
   document.querySelectorAll("dialog").forEach(setUpDialog);
   document.addEventListener("click", (event) => {
     const id = closest(event, "[data-open]")?.dataset.open;

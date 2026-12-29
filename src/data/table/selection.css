@@ -1,7 +1,7 @@
 /* Appears when rows are chosen */
 .table-bar {
   position: fixed;
-  inset: auto auto 24px 50%;
+  inset: auto auto calc(24px + var(--tabs, 0px)) 50%;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -14,6 +14,10 @@
     translate 0.5s var(--spring),
     opacity 0.2s,
     display 0.5s allow-discrete;
+}
+
+.table-bar .button {
+  width: auto;
 }
 
 .table-bar[hidden] {

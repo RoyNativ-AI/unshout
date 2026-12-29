@@ -13,11 +13,13 @@ import { closest } from "../shared/dom.ts";
 import { setUpDialog } from "./dialog.ts";
 import { setUpRange } from "./range.ts";
 import { setUpSelect } from "./select.ts";
+import { setUpTabs } from "./tabs.ts";
 import { setUpUpload } from "./upload.ts";
 
 document.querySelectorAll<HTMLElement>("[data-select]").forEach(setUpSelect);
 document.querySelectorAll<HTMLElement>("[data-range]").forEach(setUpRange);
 document.querySelectorAll<HTMLElement>("[data-upload]").forEach(setUpUpload);
+document.querySelectorAll<HTMLElement>(".tabs").forEach(setUpTabs);
 document.querySelectorAll("dialog").forEach(setUpDialog);
 document.addEventListener("click", (event) => {
   const id = closest(event, "[data-open]")?.dataset.open;

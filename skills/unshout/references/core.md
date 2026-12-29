@@ -15,7 +15,7 @@ Never leave the browser's default menu next to designed components.
 Every screen and component works at phone width. No sideways scroll, no cut content, no tiny tap targets.
 
 ## A3. On a phone, popups open from the bottom
-Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs. A menu is different, it grows out of the button that opened it.
+Dialogs, pickers and confirmations open as a bottom sheet, like a native app. On desktop they can be dialogs. The sidebar is different, it comes in from the side of its button (A14).
 
 ## A4. One component, used everywhere
 Before building a component, search the project for one that does the job, then use or extend it.
@@ -119,10 +119,10 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - Use it on landing pages, onboarding, empty states and feature cards. Not inside a working screen, where it distracts from the task.
 
 ## A13. A tall popup has an X on the left, a small popup has none
-**Small popups have no X.** The menu, a dropdown and a short question close without one:
+**Small popups have no X.** The sidebar, a dropdown and a short question close without one:
 - Pressing outside, pressing Escape or dragging the sheet down closes them. Choosing a row closes them too.
 - A question has its own way out, a button such as `Keep project` or `Cancel`. An X beside it says the same thing twice (A22).
-- For people who use a screen reader, a menu keeps a close button that appears only on keyboard focus.
+- For people who use a screen reader, the sidebar keeps a close button that appears only on keyboard focus.
 
 **Tall popups have an X.** When the popup covers most of the screen, such as settings or a form, there is hardly any outside to press:
 - A round X sits in the top left corner, and a short title is centered in the same row, small and medium weight, about 17px.
@@ -131,18 +131,42 @@ Offer two or three ideas in words, pick one with the user, and only then build i
 - The X never covers text and never scrolls away. Hebrew does not move it (A10).
 - To check: the script reports an X in a small popup, an X on the right, and a title beside the X that is large or not centered.
 
-## A14. A phone screen has a menu button or an X, never both
-- A main screen has the menu button on the left. A focused screen, such as one chat, has an X in the same place and no back arrow. Settings and account screens are sheets and follow A37.
-- The logo appears only inside the open menu: on the left, in line with the icons below it. The menu has no X, see A13.
+## A14. On a phone, main places are tabs or a full sidebar
+**Choose by what the product has.** One of them, never both on the same screen:
+
+| The product has | On a phone |
+|---|---|
+| Two to five main places, such as a shop | **Tabs at the bottom**, always in view and near the thumb |
+| More places, or a long history, such as chats or projects | **A menu button that opens a full sidebar** |
+
+- **Tabs:** only icons, at equal distances, with no bar, no line and no words. The page fades out under them. The chosen one is a filled icon in a soft pill about 68 by 44, and the others are grey outlines. Each has its name for screen readers. If an icon is not clear without a word, find a clearer icon. The same tabs stay in the same order on every screen. A tab is a place and never an action, so `Add` is not a tab. The last row of the page scrolls free of them.
+- **Sidebar:** it covers the whole height and about 84% of the width, and comes in from the side of its button. From top to bottom: the logo, the places with icons, what was opened lately as plain words, and the account at the bottom. A swipe back or a press beside it closes it.
+- **Never a small floating list with three rows.** It hides the main places behind a press and still looks empty.
+- With an input at the bottom, such as a chat, the tabs sit under it. They leave while the keyboard is open.
+- **Moving between tabs:** one pill travels to the new tab. On the way it is lifted: a little larger and clear like glass, with a bright edge. It lands and turns back into the quiet pill, in about half a second. A finger can also drag it from tab to tab. The screen itself changes at once, without a slide or a fade, and each tab keeps its place in the page.
+- **In Apple apps this is the system's own:** `TabView` in SwiftUI or `UITabBarController` in UIKit, and `NavigationSplitView` for a sidebar (A8). The liquid glass, the lens and the drag come with them. Never rebuild them.
+- **On the web it is a copy,** since Apple gives no web version of UIKit. The ready part `.tabs` in [starter.js](../assets/starter.js) does it with plain CSS. WebKit has a private property for the real glass, `-apple-visual-effect`, but it works only inside an app's own web view and may change, so do not build on it.
+- **An app that is a web page in a shell** puts the system tab bar around the web view, and hides the web tabs.
+
+**Around them**
+- A screen has a menu button or an X, never both.
+- With a sidebar, its button is at the top left of every main screen. A focused screen, such as one chat, has an X in the same place and no back arrow. Settings and account screens are sheets and follow A37.
+- On a phone the logo appears only inside the open sidebar: on the left, in line with the icons below it. The sidebar has no X, see A13.
 - No header bar and no line under it. Round buttons float, and the page fades out under them.
 - On desktop the logo is at the top left. Show the main destinations in a sidebar or a top row when there is room, and use the menu button only when there is not.
+- To check: open the menu with `--click`. The script warns about a small floating menu, and about a sidebar that holds only a few places.
 - In a native Apple app, the system back button stays for screens opened deeper in a stack, see A8.
 
 ## A15. Buttons in one panel are a set
 - Same height and same size in the same panel.
-- On a phone they fill the width and stack with a small gap. Two equal choices sit side by side at equal width.
+- **On a phone a button fills the width**, from the start line to the end line, on the page and in a panel. Several stack with a small gap. Two equal choices sit side by side at equal width.
+- **On a computer it is as wide as its words, up to 320px.** It never stretches across the page.
+- Small controls keep the width of their words on a phone too: a button inside a row, such as `Edit photo`, the period button (A36), and chips.
 - At most one filled button per panel. The others are outlined.
-- When the panel confirms a deletion, nothing is filled: the safe choice is outlined, and the destructive one is outlined with red text.
+- **A delete button never looks like a regular one.** Red words on a soft red background, with a trash icon when it stands on the page. It is the same part everywhere, and it asks first or can be undone (D8).
+- When the panel confirms a deletion, nothing has a strong fill: the safe choice is outlined, and the destructive one is the soft red.
+- It is the last thing on its screen, away from the buttons people press often.
+- To check: the script warns about a delete button that is not red, and about a button that stands alone on a phone and does not fill the width.
 
 ## A16. Errors and waiting talk like a person
 - An error says what happened and what to do next, with a button that does it. Never only "Something went wrong" or a code.
@@ -163,8 +187,9 @@ No emoji anywhere in the interface: headings, buttons, menus, badges, empty stat
 - Do not swap every emoji for an icon. If it added nothing, remove it.
 - Text that people type themselves may contain emoji and stays as they wrote it.
 
-## A19. The last line is never a single word
-A heading or description must not end with one word alone on its last line, at any width.
+## A19. The last line is never a word or two
+A heading or description must not end with one word alone on its last line, at any width. Two short words under a full line look just as wrong.
+- **Either fewer words or more.** Shorten the text until it is one line, or let the last line reach about half of the longest one. `Its 12 files are deleted for good.` is better than two sentences that end with `be undone.`
 - Shorten or reword the text first. A description that needs three lines on a phone is usually too long anyway.
 - Then add `text-wrap: balance` to headings and short centered text, and `text-wrap: pretty` to longer text.
 - Do not force it with `<br>`, which breaks at other widths.
@@ -222,7 +247,7 @@ Motion is almost invisible: it shows that a tap was received or where something 
 - No typing effect, no letter by letter, no words that swap, no blur.
 
 **Menus, sheets and screens**
-- A menu grows from its button. A sheet rises from the bottom and follows the finger. A deeper screen comes from the side. Closing goes back the same way.
+- A small menu grows from its button. A sidebar comes in from its side. A sheet rises from the bottom and follows the finger. A deeper screen comes from the side. Closing goes back the same way.
 
 **Values**
 - In Apple apps keep the system motion: `withAnimation` with no custom curve, and system buttons, sheets and navigation.
@@ -275,8 +300,10 @@ A dropdown, menu or settings list is not a bare column of words. Every row start
 - The icon says something about that row. The same icon repeated on every row, or a dot, does not count.
 - **What to use:** an icon from the set (A28) for actions and places, a real logo for companies (A24), a photo or initial for people, a color dot for colors, and a small preview for themes and layouts.
 - **Languages** get a letter from their own script, such as `A`, `א` or `あ`. Not a flag, since a language is not a country.
-- Lists of plain numbers, dates or times, and a history of past chats, stay as text.
-- To check: the script warns about a list of choices with no icons, and about a list where only some rows have one.
+- **Periods and sorting count too:** a clock for the last hour, a sun for today, a calendar for a week or a month, and arrows for up and down.
+- The words are always beside the icon. An icon alone is not an option in a list.
+- Lists of plain numbers, and a history of past chats, stay as text.
+- To check: open each list with `--click`. The script warns about a list of choices with no icons, also when its rows are plain buttons, and about a list where only some rows have one.
 
 ## A30. A headline fits on one line
 On a phone, the main heading is one line. If it wraps, make the words fewer before making the text smaller.
@@ -342,13 +369,17 @@ Most generated date filters either stop at "Last 30 days", or list every period 
 - Two periods that give almost the same answer are one too many, such as `Today` beside `Last 24 hours`.
 - Everything that is not in the list is reached through `Between dates`, which has hours too.
 - **Between dates:** a calendar for the first and last day, with a start time and an end time.
+- Every row has its icon beside the words (A29).
 - Start on the period people check most, such as `Today` for orders. A live screen does not start with 30 days.
 - **It looks like the rest of the product:** the same panel, rows, buttons, font and accent color. Never the browser's own date field or an unstyled calendar from a library.
 - The calendar opens inside the same panel, with a way back (A33). On a phone all of it is a sheet from the bottom.
-- The closed button says exactly what is chosen, such as `Last hour` or `12 Dec to 19 Dec`.
+- **Closed, it is a small button and not a form field.** A calendar icon and the chosen period, as wide as its words, with a soft background. No border around the whole row, and no `Period` label above it, since the icon and the words already say it. Screen readers still get the label.
+- It sits at the top of what it changes, on the start line, above the first card. On a wide screen it may sit at the end of the title row.
+- The button says exactly what is chosen, such as `Last hour` or `12 Dec to 19 Dec`.
+- A date that is part of a form, such as a birthday or a delivery day, is a normal field with a label (D12). A calendar icon at its end tells it apart from a dropdown.
 - Month names, the first day of the week and the 24 hour clock follow the user's language. Days in the future are off when the data is in the past.
 - "Last 7 days" includes today. Say which time zone is used when people in different places read the same screen.
-- To check: the script warns about the browser's own date field. Choose one short period, one long one, and two exact dates.
+- To check: the script warns about the browser's own date field, a list of more than five periods, and a period control that is much wider than its words. Choose one short period, one long one, and two exact dates.
 
 ## A37. Settings and account open over the app, not as a page
 Account, settings, profile and similar side trips are a tall sheet that rises over the screen the user came from. They are not a page of their own.
@@ -412,7 +443,7 @@ A number alone does not say whether things are good. Every main number is seen o
 - Grouping shows the count and the sum beside each group's name.
 - Money lines up at the end of its column with equal-width digits (C66). Thin lines, one background, no striped rows.
 - Above the table there is only search and what people really use. `Add` sits at the end of the list, where the new row appears.
-- **On a phone it is still a table.** It goes from edge to edge and scrolls inside itself, up and sideways, while the page stays still. The first column, the column names and the last row do not move. The last column that fits is cut in the middle, so people see that there is more.
+- **On a phone it is still a table.** It keeps its margins and its round frame, on the same lines as the search above it and the button below it (A38). It never touches the edges of the screen. It scrolls inside itself, up and sideways, while the page stays still. The first column, the column names and the last row do not move. The last column that fits is cut in the middle, so people see that there is more.
 - On a phone the row numbers disappear to leave room, and pressing a name opens the whole record in a sheet without bringing up the keyboard, so nobody must scroll sideways to read one row. The other cells are edited in place.
 - To check: the script warns about a table that is wider than the phone and pushes the page or loses its first column, and about a long table whose column names scroll away. Then edit a cell, sort and group with the keyboard alone. Ready part: `createTable` in [data.js](../assets/data.js).
 

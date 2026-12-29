@@ -41,8 +41,17 @@ export function checkListIcons({ visible, add }: Page) {
       return icon.width > 0 && icon.left + icon.width / 2 < box.left + box.width / 2;
     });
   const isPlainValue = (row: Element) => /^[\d\s:.,/%+-]+$/.test(row.textContent.trim());
-  for (const list of visible.filter((element) => element.matches("[role='listbox'], [role='menu'], dialog nav"))) {
-    const rows = [...list.querySelectorAll("[role='option'], [role^='menuitem'], a")];
+  const LIST = "[role='listbox'], [role='menu'], [popover], dialog nav";
+  // A list may also be made of plain buttons, one above the other. Buttons side by side, such as days, are not a list.
+  const rowsOf = (list: Element) => {
+    const marked = [...list.querySelectorAll("[role='option'], [role^='menuitem'], a")];
+    if (marked.length) return marked;
+    const buttons = [...list.querySelectorAll<HTMLElement>("button")].filter((button) => isVisible(button) && button.innerText.trim());
+    const tops = new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
+    return tops.size === buttons.length ? buttons.filter((button) => button.offsetWidth > list.clientWidth * 0.8) : [];
+  };
+  for (const list of visible.filter((element) => element.matches(LIST))) {
+    const rows = rowsOf(list);
     if (rows.length < MIN_ROWS || rows.every(isPlainValue)) continue;
     const count = rows.filter(hasIcon).length;
     if (count === 0) add("warning", "A29", list, "A list of choices without icons");
