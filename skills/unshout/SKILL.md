@@ -54,7 +54,7 @@ When the request can be read both ways and there is a real design to lose, use F
 8. **Check.** Run the script below, on several pages together when the product has them, fix what it finds, then look at the screenshots yourself.
 9. **Report.** Say what changed, what was not checked and what the user must supply, such as missing real numbers.
 
-For button, heading and sheet motion follow A25. For an explaining animation, follow A12: propose ideas in words before drawing anything.
+For button, heading and sheet motion follow A25, and for speed A47. For an explaining animation, follow A12: propose ideas in words before drawing anything.
 
 ## Ready parts
 

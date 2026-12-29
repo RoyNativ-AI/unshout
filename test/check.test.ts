@@ -78,6 +78,16 @@ describe("check.mjs", { concurrency: 3 }, () => {
     assert.deepEqual(ignored, []);
   });
 
+  test("slow motion, too much glass and a late answer are reported", async () => {
+    const { findings } = await check("slow.html", "--widths", "375,1440", "--click", "#open");
+    const speed = findings.filter(({ rule }) => rule === "A47").map(({ where, message }) => `${where} ${message}`);
+    assert.ok(speed.some((text) => text.includes("#grows") && text.includes("height")));
+    assert.ok(speed.some((text) => text.includes("#all")));
+    assert.ok(!speed.some((text) => text.includes("#fine")));
+    assert.ok(speed.some((text) => text.includes("7 glass surfaces")));
+    assert.ok(speed.some((text) => /answered after [3-9]\d\dms/.test(text)));
+  });
+
   test("clicks need one page", async () => {
     const { status, stderr } = await run(fixture("good.html"), fixture("bad.html"), "--click", "#open");
     assert.equal(status, 2);

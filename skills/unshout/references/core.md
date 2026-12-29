@@ -56,6 +56,7 @@ In an iOS, iPadOS or macOS app, original system components are required, not loo
 
 - Build custom only when no system component does the job. Then use `glassEffect`, and wrap neighbours in `GlassEffectContainer`.
 - Do not paint custom backgrounds on system bars and sheets. They cover the glass.
+- Speed is part of it, see A47.
 - React Native: native components first, and `expo-glass-effect` for glass. It needs iOS 26 and falls back to a plain view, so design that fallback.
 - Web and Android: Apple's components do not exist there. Use one accessible library and follow A7 for the look. Do not ship SF Symbols or the SF fonts there, since Apple licenses them for its own platforms.
 
@@ -501,3 +502,33 @@ When a period or any other filter changes, every number, chart, table and total 
 - What is chosen stays when the user refreshes, goes back or sends the link, so it is part of the address. Moving to another page that has the same filter keeps it.
 - With no results, say which filter caused it and offer to clear it. A zero is shown as a zero, and missing data is not shown as zero.
 - To check: `--filter "<css selector>"` presses the filter, and reports every number and chart that stayed the same. Repeat it when a menu opens first. A number can stay the same by chance, so try two periods. Then compare one total with the real data.
+
+## A47. Everything answers at once and stays smooth
+A beautiful panel that opens half a second late feels broken. Speed is part of the design, and it is checked like the design.
+
+**In Apple apps, the original is also the fast one**
+- If iOS has the component, use it (A8). Never rebuild a menu, a sheet, a tab bar or the glass itself from blur, gradients and shadows. The system version is already smooth, follows the finger, and respects reduced motion and transparency.
+- Custom glass is for the few controls that iOS does not have. Neighbors go into one `GlassEffectContainer`, and only a few are on the screen together. Not on every row of a list, and not on content.
+- Before adding a custom effect, check that the plain system component does not already do it.
+
+**A press never waits**
+- The button reacts and the menu, sheet or screen opens at once. **It opens first and loads after:** the content that is ready shows immediately, and the rest arrives inside.
+- No server call, file, database, image or long calculation between the press and the opening. In an Apple app that work leaves the main thread, and only the result comes back to it.
+- No delay on purpose, and no waiting for an animation to end before the next press works. An animation can be interrupted and turned back in the middle.
+- The keyboard, the scrolling and the typing stay smooth while an answer streams in. Update the text in small groups, not on every letter, and draw only the message that changes.
+
+**Lists and screens**
+- Long lists draw only what is on the screen: `List` or `LazyVStack` in SwiftUI, a virtual list on the web.
+- In SwiftUI nothing heavy happens in `body`: no sorting, date formatting or image decoding. Views read only the values they show, so one change does not redraw the whole screen.
+- Images are loaded in the size they are shown.
+
+**On the web**
+- Animate only `transform` and `opacity` (A25). Never `width`, `height`, `top` or `transition: all`.
+- Blur is drawn again while the page moves behind it. Six glass surfaces on one screen at most, and none on repeated rows.
+
+**To check**
+- On a real phone, and an older one too. The simulator and a debug build do not show the real speed. Open and close each menu quickly ten times, scroll fast while something loads, then repeat with Low Power Mode.
+- In an Apple app, record it with the SwiftUI and Hangs instruments. A press answered after more than 0.1s, or a jump while scrolling, is a bug and not polish.
+- On the web, the script reports slow animations and too much glass, and with `--click` a press that was answered after more than 0.2s.
+
+Sources: [glass performance](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views), [responsiveness](https://developer.apple.com/documentation/xcode/understanding-user-interface-responsiveness), [SwiftUI performance](https://developer.apple.com/documentation/xcode/understanding-and-improving-swiftui-performance), [INP](https://web.dev/articles/inp).

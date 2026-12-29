@@ -55,6 +55,22 @@ function compareData(before, after) {
   });
 }
 
+// src/checker/response.ts
+var GOOD = 200;
+var watchAnswers = (page) => page.addInitScript(() => {
+  new PerformanceObserver((list) => {
+    const watched = window;
+    for (const { duration } of list.getEntries()) watched.slowestAnswer = Math.max(watched.slowestAnswer ?? 0, duration);
+  }).observe({ type: "event", durationThreshold: 16 });
+});
+var readAnswer = (page) => page.evaluate(() => window.slowestAnswer ?? 0);
+function checkAnswer(results) {
+  const fastest = Math.min(...results.map(({ answer }) => answer));
+  if (fastest <= GOOD) return [];
+  const message = `A press was answered after ${Math.round(fastest)}ms, it should take less than ${GOOD}ms`;
+  return [{ level: "warning", rule: "A47", where: "html", message }];
+}
+
 // src/checker/check-page.ts
 var PHONE_MAX = 767;
 var pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
@@ -85,6 +101,7 @@ async function checkWidth(browser2, options2, target, width) {
   });
   try {
     const page = await context.newPage();
+    await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 3e4 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
@@ -105,6 +122,7 @@ async function checkWidth(browser2, options2, target, width) {
       await page.waitForTimeout(FILTER_WAIT);
       unfiltered = compareData(before, await page.evaluate(read));
     }
+    const answer = await readAnswer(page);
     const results = [];
     const looks = [];
     for (const scheme of ["light", "dark"]) {
@@ -118,7 +136,8 @@ async function checkWidth(browser2, options2, target, width) {
         width,
         scheme,
         findings: [...unfiltered, ...await page.evaluate(inspect(isPhone))],
-        parts: await page.evaluate(collect)
+        parts: await page.evaluate(collect),
+        answer
       });
       looks.push(await page.evaluate(readColors));
     }
@@ -230,7 +249,8 @@ try {
   const [first, ...others] = options.targets;
   const check = (target) => Promise.all(options.widths.map((width) => checkWidth(browser, options, target, width))).then((all) => all.flat());
   const firstResults = await check(first);
-  pages.push(...firstResults.map((result) => ({ ...result, page: first.name })));
+  const slow = checkAnswer(firstResults);
+  pages.push(...firstResults.map((result) => ({ ...result, page: first.name, findings: [...result.findings, ...slow] })));
   for (const target of others) {
     const results = await check(target);
     results.forEach((result, i) => {

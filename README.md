@@ -2,7 +2,7 @@
 
 # Interfaces that look designed, not generated
 
-A skill for your coding agent. It brings 46 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
+A skill for your coding agent. It brings 47 rules, ready parts, and a checker that opens the page in a real browser and lists what is wrong.
 
 ![Three screens before and after: account, orders and files. Before: gradients, emoji and uneven cards, with 27 or 28 errors each. After: calm screens with no errors, shown in use. The account opens over the app, the orders are filtered to the last hour, and a file is added.](docs/before-after.gif)
 
@@ -104,7 +104,8 @@ The skill also teaches the agent to explain a product with a small moving illust
 | One accent color, chosen for the product | Not the default purple |
 | Light and dark mode, always both | People already chose one |
 | Hebrew runs right to left, the logo stays in place | Translating is not mirroring |
-| On Apple devices, real system components | An imitation always feels off |
+| On Apple devices, real system components | An imitation always feels off, and is slower |
+| A press is answered at once, and the content loads after | A beautiful panel that opens late feels broken |
 
 All of them are in [core.md](skills/unshout/references/core.md), with ways to check them. Another 70 short ones, about habits that make a screen look generated, are in [ai-tells.md](skills/unshout/references/ai-tells.md).
 

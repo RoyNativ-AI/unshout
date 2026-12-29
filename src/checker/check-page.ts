@@ -5,12 +5,13 @@ import type { Browser } from "playwright-core";
 import { compareData } from "./filter.ts";
 import type { Options, Target } from "./options.ts";
 import type { DataSnapshot } from "./page/data.ts";
+import { readAnswer, watchAnswers } from "./response.ts";
 import type { Finding, Part } from "./types.ts";
 
 const PHONE_MAX = 767;
 
 export type Scheme = "light" | "dark";
-export type Result = { width: number; scheme: Scheme; findings: Finding[]; parts: Part[] };
+export type Result = { width: number; scheme: Scheme; findings: Finding[]; parts: Part[]; answer: number };
 
 // Built from the page folder, beside this script
 const pageScript = await readFile(new URL("./inspect-page.js", import.meta.url), "utf8");
@@ -47,6 +48,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
   });
   try {
     const page = await context.newPage();
+    await watchAnswers(page);
     await page.goto(target.url, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
@@ -67,6 +69,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
       await page.waitForTimeout(FILTER_WAIT);
       unfiltered = compareData(before, await page.evaluate<DataSnapshot>(read));
     }
+    const answer = await readAnswer(page);
     const results: Result[] = [];
     const looks: string[] = [];
     for (const scheme of ["light", "dark"] as const) {
@@ -81,6 +84,7 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
         scheme,
         findings: [...unfiltered, ...(await page.evaluate<Finding[]>(inspect(isPhone)))],
         parts: await page.evaluate<Part[]>(collect),
+        answer,
       });
       looks.push(await page.evaluate(readColors));
     }
