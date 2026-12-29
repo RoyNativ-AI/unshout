@@ -56,7 +56,10 @@ export function checkCloseButtons({ isPhone, visible, add }: Page) {
       add("warning", "A13", dialog, "A small popup needs no X, pressing outside or its own button closes it");
     const closeBox = close.getBoundingClientRect();
     const dialogBox = dialog.getBoundingClientRect();
-    if (closeBox.left + closeBox.width / 2 > dialogBox.left + dialogBox.width / 2) {
+    // A panel at the side of a computer screen closes near the edge it came from (A71)
+    const isSidePanel =
+      !isPhone && dialogBox.right > innerWidth - 24 && dialogBox.width < innerWidth * 0.9 && dialogBox.height > innerHeight * 0.8;
+    if (!isSidePanel && closeBox.left + closeBox.width / 2 > dialogBox.left + dialogBox.width / 2) {
       add("warning", "A13", close, "The close button is on the right, it belongs on the left");
     }
     if (!title) continue;
@@ -109,7 +112,11 @@ export function checkButtonSets({ visible, add }: Page) {
       )
     )
       continue;
-    const boxes = buttons.map((button) => button.getBoundingClientRect());
+    const all = buttons.map((button) => button.getBoundingClientRect());
+    // The main one may have a whole row of its own, over the others that share the next row
+    const [first, ...others] = all;
+    const isOver = others.length > 1 && first.bottom <= others[0].top && others.every(({ top }) => top === others[0].top);
+    const boxes = isOver ? others : all;
     const differs = (side: "width" | "height") =>
       Math.max(...boxes.map((box) => box[side])) - Math.min(...boxes.map((box) => box[side])) > 1;
     if (differs("height") || differs("width")) add("warning", "A15", parent, "Buttons in this panel have different sizes");

@@ -27,10 +27,8 @@ export const luminance = (rgb: Rgb) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-// OKLab lightness and chroma: bright and very saturated colors are the ones that look like neon.
-export const isNeon = (color: string) => {
-  const [red, green, blue, alpha] = toRgba(color);
-  if (alpha < 0.5) return false;
+// OKLab: lightness, green to red, blue to yellow
+const toLab = ([red, green, blue]: Rgb) => {
   const [r, g, b] = [red, green, blue].map((value) => {
     const channel = value / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
@@ -38,9 +36,35 @@ export const isNeon = (color: string) => {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const chroma = Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+  return {
+    lightness: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  };
+};
+
+// Bright and very saturated colors are the ones that look like neon.
+export const isNeon = (color: string) => {
+  const [red, green, blue, alpha] = toRgba(color);
+  if (alpha < 0.5) return false;
+  const { lightness, a, b } = toLab([red, green, blue]);
+  const chroma = Math.hypot(a, b);
   return chroma > 0.28 || (lightness > 0.8 && chroma > 0.15);
+};
+
+// The family of a color, from 0 for red to 7 for pink. Null for grey, black, white and what cannot be seen.
+export const hueOf = (color: string) => {
+  if (!color || !CSS.supports("color", color)) return null;
+  const [red, green, blue, alpha] = toRgba(color);
+  if (alpha < 0.05) return null;
+  const { lightness, a, b } = toLab([red, green, blue]);
+  // A soft fill has little color in it, and it still says something
+  if (Math.hypot(a, b) < (lightness > 0.9 ? 0.025 : 0.05)) return null;
+  const angle = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  const ENDS = [40, 75, 115, 165, 215, 275, 325]; // where the next family starts, from red at 10 degrees
+  if (angle < 10) return ENDS.length;
+  const index = ENDS.findIndex((end) => angle < end);
+  return index < 0 ? ENDS.length : index;
 };
 
 // What the browser paints behind a page that has no background of its own

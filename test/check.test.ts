@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -90,6 +91,95 @@ describe("check.mjs", { concurrency: 3 }, () => {
     const lost = await Promise.all([isLost(""), isLost("?keep=yes")]);
     server.close();
     assert.deepEqual(lost, [true, false]);
+  });
+
+  describe("a page that loads its content", () => {
+    let address = "";
+    const server = createServer(async ({ url = "" }, answer) => {
+      if (url === "/late") {
+        await new Promise((done) => setTimeout(done, 2_000));
+        answer.end("Four orders came in");
+      } else if (url === "/events") {
+        answer.writeHead(200, { "Content-Type": "text/event-stream" }).write("data: hello\n\n");
+      } else if (url !== "/never") {
+        answer.setHeader("Content-Type", "text/html").end(await readFile(fixture("late.html")));
+      }
+    });
+    before(async () => {
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    });
+    after(() => {
+      server.closeAllConnections();
+      server.close();
+    });
+    const load = async (what: string) => {
+      const { stdout, status } = await run(`${address}/?load=${what}`, "--json", "--widths", "1440");
+      return { status, rules: (JSON.parse(stdout).findings as Finding[]).map(({ rule }) => rule) };
+    };
+
+    test("late content is waited for and checked", async () => {
+      const { rules } = await load("late");
+      assert.deepEqual(rules, ["A43"], "only the small words that came late are wrong");
+    });
+
+    test("a request that never ends is not a clean run", async () => {
+      const { rules, status } = await load("never");
+      assert.ok(rules.includes("LOAD"));
+      assert.equal(status, 1);
+    });
+
+    test("event streams do not hold the check", async () => {
+      const [stream, source] = await Promise.all([load("events"), load("events&source=yes")]);
+      assert.deepEqual(
+        [stream, source],
+        [
+          { status: 0, rules: [] },
+          { status: 0, rules: [] },
+        ],
+      );
+    });
+  });
+
+  test("a redesign that lost what helped people is reported", async () => {
+    const lost = async (now: string, old: string) => {
+      const { status, findings } = await check(now, "--before", old, "--widths", "1440");
+      return { status, places: findings.filter(({ rule }) => rule === "A70").map(({ level, where }) => `${level} ${where}`) };
+    };
+    const rich = fixture("reports-rich.html");
+    const [bare, same, orders] = await Promise.all([
+      lost("reports-bare.html", rich),
+      lost("reports-rich.html", rich),
+      lost("orders-grey.html", join(here, "../examples/orders-before.html")),
+    ]);
+    assert.deepEqual(bare.places.sort(), [
+      "error colors",
+      "error logos",
+      "error photos",
+      'warning "Export"',
+      "warning groups",
+      "warning rows",
+    ]);
+    assert.deepEqual(same.places, [], "the same page twice lost nothing");
+    assert.equal(orders.status, 1, `plain grey orders passed: ${orders.places}`);
+    assert.ok(
+      orders.places.some((place) => place.startsWith("error")),
+      orders.places.join(),
+    );
+  });
+
+  test("two places after # keep their own names and screenshots", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "unshout-shots-"));
+    try {
+      const page = fixture("bad.html");
+      const { stdout } = await run(`${page}#one`, `${page}#two`, "--json", "--widths", "1440", "--shots", folder);
+      const pages = new Set((JSON.parse(stdout).findings as { page: string }[]).map((finding) => finding.page));
+      assert.deepEqual([...pages], ["bad.html#one", "bad.html#two"]);
+      assert.equal((await readdir(folder)).length, 4);
+    } finally {
+      await rm(folder, { recursive: true });
+    }
   });
 
   test("a part and a round button a little off the line of the page are reported", async () => {
@@ -296,6 +386,12 @@ describe("check.mjs", { concurrency: 3 }, () => {
   test("a close button on the right, beside a large title, fails", async () => {
     const { findings } = await check("popup.html", "--click", "#open", "--widths", "1440");
     assert.equal(findings.filter(({ rule }) => rule === "A13").length, 2);
+  });
+
+  test("words that touch the ends of a button are reported", async () => {
+    const { findings } = await check("tight.html", "--widths", "1440");
+    const tight = findings.filter(({ message }) => message.includes("from the end of the button")).map(({ where }) => where);
+    assert.deepEqual(tight, ["button#tight"]);
   });
 
   test("uneven buttons and small field text in a popup are reported", async () => {

@@ -1,0 +1,83 @@
+/* What a person said (A73): <article class="comment"><photo or .avatar> <div class="comment-card">.comment-top and the words */
+.comments {
+  display: grid;
+  gap: 12px;
+}
+
+.comment {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.comment > img,
+.comment > .avatar {
+  width: 28px;
+  height: 28px;
+  margin-top: 4px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.comment-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.comment-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--raised) 96%, var(--text));
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.comment-top strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.comment-top code {
+  margin-inline-start: auto;
+  overflow: hidden;
+  background: none;
+  text-overflow: ellipsis;
+}
+
+.comment p {
+  padding: 8px 12px;
+}
+
+.comment code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--hover);
+  font:
+    12px / 1.5 ui-monospace,
+    monospace;
+}
+
+.comment .comment-top code {
+  padding: 0;
+  background: none;
+}
+
+.comment blockquote {
+  margin: 0 12px 12px;
+  padding: 2px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--line);
+  color: var(--quiet);
+  text-wrap: balance;
+}
+
+.comment blockquote strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}

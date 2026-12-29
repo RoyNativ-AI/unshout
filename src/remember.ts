@@ -15,7 +15,8 @@ This applies to every change that adds or touches something people see, also whe
 - Read \`DESIGN.md\` first. It has the look of this product and the list of its shared parts, and it wins over the general rules.
 - Use a part that exists. When a new one is needed, build it from the same tokens, sizes and corners, put it in the shared folder, and add its line to \`DESIGN.md\` in the same change.
 - Finish every state: hover, keyboard focus, loading, empty, error, long text, phone, light and dark.
-- No gradients, emoji, extra labels or a second accent color.
+- No gradients, emoji, extra labels or a second accent color. Photos, logos and status colors are content, and stay.
+- Do not propose anything under "Rejected" in \`DESIGN.md\`. When the owner rejects a design, add it there with the reason in the same change.
 - Before saying it is done, open the page together with an older page of the product in the checker of the skill, and look at the screenshots.
 ${END}`;
 
@@ -37,6 +38,9 @@ The look of this product. Every new screen starts here.
 
 ## Decisions
 One line for each choice that is not obvious, with the reason.
+
+## Rejected
+What the owner did not want, and why. Nothing here is proposed again.
 `;
 
 const exists = (path: string) =>

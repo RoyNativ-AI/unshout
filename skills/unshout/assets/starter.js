@@ -1070,6 +1070,7 @@
   // src/starter/index.ts
   /*! Behavior for starter.css: dropdowns, sheets and menus. No dependencies.
   <button data-open="id">   opens the <dialog id="id">
+  <dialog class="panel">    a panel at the side for the details of a row. The row that opened it stays marked, see examples/tickets.html
   <button data-close>       closes the dialog it is in
   <button data-go="name">   shows <section data-screen="name"> in the same sheet
   <button data-tip="words">  a hint on hover and keyboard focus. With class="term" it also opens by pressing, for phones
@@ -1093,10 +1094,15 @@
   });
   Object.assign(window, { haptic, createLiveFields });
   document.addEventListener("click", (event) => {
-    const id = closest(event, "[data-open]")?.dataset.open;
+    const opener = closest(event, "[data-open]");
+    const id = opener?.dataset.open;
     const next = id ? document.getElementById(id) : null;
     if (!(next instanceof HTMLDialogElement) || next.open) return;
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    if (next.matches(".panel")) {
+      for (const other of document.querySelectorAll(`[data-open="${id}"][aria-current]`)) other.removeAttribute("aria-current");
+      opener?.setAttribute("aria-current", "true");
+    }
     next.showModal();
   });
 })();
