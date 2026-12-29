@@ -1,0 +1,80 @@
+/* Menu: a glass panel that grows out of the button in the top corner */
+.menu {
+  inset: 12px auto auto 12px;
+  width: min(340px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  border-radius: 32px;
+  color: var(--text);
+  opacity: 0;
+  scale: 0.3;
+  transform-origin: 26px 26px;
+  transition:
+    scale 0.5s var(--spring),
+    opacity 0.2s ease-out,
+    display 0.5s allow-discrete,
+    overlay 0.5s allow-discrete;
+}
+
+.menu[open] {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .menu[open] {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.menu-top {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+/* A way to close for keyboards and screen readers. It shows only when it is focused (A13). */
+.menu-close:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.menu-close:focus-visible {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.menu nav {
+  margin-top: 12px;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding-inline: 12px;
+  border-radius: 20px;
+  color: inherit;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.menu a:hover {
+  background: var(--hover);
+}
+
+.menu a[aria-current="page"] {
+  background: var(--selected);
+}

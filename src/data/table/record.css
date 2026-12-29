@@ -1,0 +1,63 @@
+/* One record: every group on the same background, with the same line between its rows */
+.record {
+  display: grid;
+  gap: 16px;
+}
+
+.record h2 {
+  font-size: 17px;
+  text-align: center;
+}
+
+.record .form-card,
+.record-choices {
+  border-radius: 20px;
+  background: var(--glass-fill);
+}
+
+.record-choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin-inline: 20px;
+}
+
+.record-choices label + label {
+  border-top: 1px solid var(--line);
+}
+
+.record-choices input {
+  position: absolute;
+  inset: 0 -20px;
+  margin: 0;
+  border-radius: 20px;
+  appearance: none;
+}
+
+.record-choices input:checked::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 25px;
+  width: 7px;
+  height: 13px;
+  border: solid currentColor;
+  border-width: 0 1.75px 1.75px 0;
+  translate: 0 -60%;
+  rotate: 45deg;
+}
+
+.record .sheet-actions {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars .bar::before,
+  .table-bar,
+  .chart-point,
+  .data-table thead button svg {
+    transition: none;
+  }
+}

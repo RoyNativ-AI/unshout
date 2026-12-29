@@ -1,0 +1,54 @@
+/* The only colors on the screen, and always with the word beside them */
+[data-tone="new"] {
+  --dot: var(--chart);
+}
+[data-tone="wait"] {
+  --dot: #c98500;
+}
+[data-tone="done"] {
+  --dot: #2f8f5b;
+}
+
+.data-table .group-row td {
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.group-name {
+  position: sticky;
+  left: 14px;
+}
+
+.group-row .quiet {
+  margin-inline-start: 8px;
+  font-weight: 400;
+}
+
+.data-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-bottom: 0;
+  background: var(--surface);
+  color: var(--quiet);
+}
+
+.data-table tfoot .main-cell {
+  z-index: 3;
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom-width: 1px;
+}
+
+.choice-panel {
+  min-width: 200px;
+}
+
+.choice-panel .option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}

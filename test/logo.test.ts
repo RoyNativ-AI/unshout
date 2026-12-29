@@ -7,14 +7,16 @@ import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../skills/unshout/scripts/logo.mjs", import.meta.url));
-const run = (...args) =>
-  new Promise((done) => {
-    execFile(process.execPath, [script, ...args], (error, stdout, stderr) => done({ status: error ? error.code : 0, stdout, stderr }));
+type Output = { status: number; stdout: string; stderr: string };
+
+const run = (...args: string[]) =>
+  new Promise<Output>((done) => {
+    execFile(process.execPath, [script, ...args], (error, stdout, stderr) => done({ status: Number(error?.code ?? 0), stdout, stderr }));
   });
 
 // These use the real logo services, so they need a network connection.
 describe("logo.mjs", { concurrency: 3 }, () => {
-  let folder;
+  let folder: string;
   before(async () => (folder = await mkdtemp(join(tmpdir(), "logos-"))));
   after(() => rm(folder, { recursive: true }));
 

@@ -1,0 +1,255 @@
+/* File upload: press it or drop files on it. The states are ready (a file is over the page) and over (a file is above the field). */
+.upload {
+  display: grid;
+  gap: 8px;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 28px 20px;
+  border: 1.5px dashed var(--control-line);
+  border-radius: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease-out,
+    background-color 0.2s ease-out,
+    scale 0.5s var(--spring);
+}
+
+.drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop svg {
+  margin-bottom: 8px;
+  transition: translate 0.5s var(--spring);
+}
+
+.drop-title {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.drop > .quiet {
+  font-size: 14px;
+}
+
+.with-touch,
+.while-dragging,
+[data-drag] .with-mouse {
+  display: none;
+}
+
+[data-drag] .while-dragging {
+  display: inline;
+}
+
+/* The plus button, and the small menu it opens */
+.add {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload:has(.drop) .add {
+  display: none;
+}
+
+.add-menu {
+  position: fixed;
+  width: 232px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 32px;
+  color: var(--text);
+  opacity: 0;
+  scale: 0.3;
+  transition:
+    scale 0.5s var(--spring),
+    opacity 0.2s ease-out,
+    display 0.5s allow-discrete,
+    overlay 0.5s allow-discrete;
+}
+
+.add-menu:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .add-menu:popover-open {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.add-menu button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.add-menu button[hidden] {
+  display: none;
+}
+
+.add-menu button:active {
+  background: var(--glass-fill);
+}
+
+.add-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--glass-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-menu {
+    scale: 1;
+    transition: none;
+  }
+}
+
+/* A phone has nothing to drag: the plus button takes the place of the area. */
+@media (hover: none) {
+  .upload:has(.add) .drop {
+    display: none;
+  }
+
+  .upload:has(.drop) .add {
+    display: flex;
+  }
+
+  .with-mouse {
+    display: none;
+  }
+
+  .with-touch {
+    display: inline;
+  }
+}
+
+@media (hover: hover) {
+  .drop:hover {
+    background: var(--surface);
+  }
+}
+
+.drop:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+[data-drag] .drop {
+  border-color: var(--accent);
+}
+
+[data-drag="over"] .drop {
+  border-style: solid;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  scale: 1.02;
+}
+
+[data-drag="over"] .drop svg {
+  translate: 0 -4px;
+}
+
+.file {
+  position: relative;
+  transition:
+    opacity 0.25s ease-out,
+    translate 0.5s var(--spring);
+}
+
+@starting-style {
+  .file {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+.rows > .file {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.file .row-text {
+  flex: 1;
+}
+
+.file-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.file-picture:not(:has(img)) {
+  width: 24px; /* in line with the icons of other lists */
+}
+
+.file-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file[data-failed] .file-info {
+  color: var(--danger);
+}
+
+.file progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 2px;
+  border: 0;
+  appearance: none;
+  background: transparent;
+}
+
+.file progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.file progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.file progress::-moz-progress-bar {
+  background: var(--accent);
+}

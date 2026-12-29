@@ -1,0 +1,61 @@
+/* Charts and tables. Load it after starter.css. The color of the data is --chart. */
+
+:root {
+  --chart: #4865cc;
+  --chart-before: #a9a9b1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chart: #6680e0; /* one step deeper than the accent, so a line does not glow */
+    --chart-before: #6a6a73;
+  }
+}
+
+/* Summary cards: a press shows that number over time in the chart below */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.summary button {
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s;
+}
+
+.summary button[aria-pressed="true"] {
+  border-color: var(--chart);
+}
+
+.summary .quiet {
+  font-size: 14px;
+}
+
+.summary strong {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary button {
+    padding: 14px 16px;
+  }
+}

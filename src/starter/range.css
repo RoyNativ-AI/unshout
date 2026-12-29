@@ -1,0 +1,208 @@
+/* Time range: ready periods, and a calendar inside the same panel */
+.range-panel.range-panel {
+  max-height: calc(92dvh - 8px);
+}
+
+.range-panel .option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.range-panel .option:hover,
+.range-panel .option:focus-visible {
+  background: var(--hover);
+}
+
+.range-panel .option[aria-pressed="true"]::after {
+  border-color: currentColor;
+}
+
+.range-panel .range-open::after {
+  display: none;
+}
+
+.range-presets,
+.range-dates {
+  transition:
+    opacity 0.25s ease-out,
+    translate 0.5s var(--spring);
+}
+
+@starting-style {
+  .range-dates {
+    opacity: 0;
+    translate: 16px 0;
+  }
+
+  .range-presets {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+
+.range-dates:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding: 2px 8px 8px;
+}
+
+.range-panel:has(.range-dates:not([hidden]))::before {
+  /* biome-ignore lint/complexity/noImportantStyles: it has to win over the sheet, which draws its title here */
+  display: none !important;
+}
+
+/* Icons without a circle are pulled out, so the arrow itself sits on the start and end lines (A38). */
+.range-top {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  direction: ltr;
+  text-align: center;
+}
+
+.range-top .icon-button {
+  translate: -13px 0;
+}
+
+.month-top {
+  display: flex;
+  align-items: center;
+  margin-inline-end: -13px;
+}
+
+.range-dates .icon-button {
+  margin: 0;
+}
+
+.month-top .month-name {
+  flex: 1;
+}
+
+.range-dates .form-card {
+  background: var(--glass-fill);
+}
+
+.range-dates .form-row,
+.range-dates .form-row .input {
+  min-height: 48px;
+}
+
+.range-point {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.range-point .input {
+  width: auto;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-point .input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* The outer circles touch both lines: 7 equal columns, widened until the space beside a 40px circle is outside. */
+.month {
+  --overhang: calc(100% / 12 - 23.33px);
+  display: grid;
+  margin-inline: calc(-1 * var(--overhang));
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekday {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 28px;
+}
+
+.day {
+  position: relative;
+  z-index: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The round shape of the first and last day, above the band that joins them */
+.day::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  width: 40px;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+
+.day:hover:not(:disabled, [aria-pressed="true"])::before {
+  background: var(--hover);
+}
+
+.day[aria-pressed="true"] {
+  color: var(--on-accent);
+}
+
+.day[aria-pressed="true"]::before {
+  background: var(--accent);
+}
+
+.day:focus-visible {
+  outline: none;
+}
+
+.day:focus-visible::before {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.day[data-band]::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  z-index: -2;
+  background: var(--glass-fill);
+}
+
+.day[data-band="start"]::after {
+  inset-inline-start: 50%;
+}
+
+.day[data-band="end"]::after {
+  inset-inline-end: 50%;
+}
+
+/* A band that runs to the edge of the week stops at the line */
+.day[data-band][data-edge="start"]:not([data-band="start"])::after {
+  inset-inline-start: calc((100% - 40px) / 2);
+}
+
+.day[data-band][data-edge="end"]:not([data-band="end"])::after {
+  inset-inline-end: calc((100% - 40px) / 2);
+}
+
+.day[aria-current="date"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.range-apply {
+  min-height: 48px;
+}
