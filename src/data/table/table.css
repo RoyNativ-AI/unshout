@@ -171,7 +171,7 @@
   text-align: start;
 }
 
-.filter-panel .option:is(:hover, :focus-visible) {
+.filter-panel .option:is(:hover, :focus-visible, [data-marked]) {
   background: var(--hover);
 }
 
@@ -198,6 +198,19 @@
   position: absolute;
   inset: 0 auto auto -5px; /* the arrow itself sits on the line of the text */
   margin: 0;
+}
+
+/* The search and its list are together here, so the button under them stays in view */
+.filter-panel:has(.list-search) {
+  max-height: min(560px, calc(100dvh - 24px));
+}
+
+.filter-panel .list-search {
+  margin-bottom: 4px;
+}
+
+.filter-panel .list-options {
+  max-height: min(224px, 25dvh); /* the button under it stays in view in a low window too */
 }
 
 .filter-name {

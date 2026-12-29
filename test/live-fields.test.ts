@@ -53,6 +53,15 @@ describe("dropdowns that fill themselves", { concurrency: true }, () => {
     await choose("Base", "Store");
     await row("Table").locator(".select-trigger").click();
     await row("Table").locator(".select-search:focus").waitFor(); // the list is open and ready for typing
+    await page.keyboard.type("zzz");
+    await row("Table").getByText('Nothing found for "zzz"').waitFor();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("re");
+    const marked = row("Table").locator(".option[data-marked]");
+    assert.equal(await marked.textContent(), "Returns", "the first match is marked");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await marked.textContent(), "Reviews");
+    await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.type("gift");
     assert.deepEqual(await row("Table").locator(".option:visible").allTextContents(), ["Gift cards"]);
     await page.keyboard.press("Enter");

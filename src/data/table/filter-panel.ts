@@ -1,4 +1,5 @@
 import { need } from "../../shared/dom.ts";
+import { createListSearch, LONG } from "../../shared/list-search.ts";
 import { make } from "../make.ts";
 import type { TableColumn } from "../types.ts";
 import { BACK, CHOICE, DATE, FORWARD, MONEY, MONTH, SORT_DOWN, SORT_UP, TEXT, TODAY, WEEK } from "./icons.ts";
@@ -9,6 +10,7 @@ import type { Filter, TableState } from "./state.ts";
 const PHONE = matchMedia("(max-width: 767px)");
 const GAP = 6;
 const EDGE = 12;
+const TALLEST = 560; // the same as in table.css
 const SAME_PRESS = 300; // milliseconds
 const ORDER: Record<TableColumn["type"], [up: string, down: string]> = {
   text: ["A to Z", "Z to A"],
@@ -106,9 +108,18 @@ export function createFilterPanel(root: HTMLElement, columns: TableColumn[], sta
   };
 
   const showColumn = (column: TableColumn, hasBack: boolean) => {
+    // Drawn anew after every press, with the same words in the search and the same place in the list
     const again = (focused: number) => {
-      showColumn(column, hasBack);
-      panel.querySelectorAll<HTMLElement>(".option")[focused].focus({ focusVisible: false });
+      const isTyping = document.activeElement === search?.input;
+      const [text, scrolled] = [search?.input.value, search?.list.scrollTop ?? 0];
+      const next = showColumn(column, hasBack);
+      const option = panel.querySelectorAll<HTMLElement>(".option")[focused];
+      if (text) next?.search(text);
+      if (next) next.list.scrollTop = scrolled;
+      if (isTyping) {
+        next?.input.focus();
+        next?.mark(option);
+      } else option.focus({ focusVisible: false, preventScroll: Boolean(next) });
     };
     const clear = make("button", { className: "button", type: "button" }, make("span", {}, "Clear filter"));
     const updateClear = () => {
@@ -120,14 +131,25 @@ export function createFilterPanel(root: HTMLElement, columns: TableColumn[], sta
     });
     updateClear();
     const hasChoices = column.type === "choice" || column.type === "date";
+    const choices = hasChoices ? choicesFor(column, again) : [];
+    const search =
+      choices.length > LONG
+        ? createListSearch({
+            options: choices,
+            labelOf: ({ textContent }) => textContent ?? "",
+            choose: (option) => option.click(),
+            listProps: { role: "group" },
+          })
+        : null;
     panel.setAttribute("aria-label", `Sort and filter, ${column.label}`);
     panel.replaceChildren(
       make("div", { className: "filter-top" }, ...(hasBack ? [backButton()] : []), make("strong", {}, column.label)),
       ...sortingFor(column, again),
       make("span", { className: "filter-name" }, "Show only"),
-      ...(hasChoices ? choicesFor(column, again) : [inputsFor(column, updateClear)]),
+      ...(search?.parts ?? (hasChoices ? choices : [inputsFor(column, updateClear)])),
       clear,
     );
+    return search;
   };
 
   const showColumns = () => {
@@ -150,7 +172,10 @@ export function createFilterPanel(root: HTMLElement, columns: TableColumn[], sta
     if (!PHONE.matches) {
       const box = button.getBoundingClientRect();
       panel.style.left = `${Math.max(EDGE, Math.min(box.left, innerWidth - panel.offsetWidth - EDGE))}px`;
-      panel.style.top = `${box.bottom + GAP}px`;
+      const top = box.bottom + GAP;
+      panel.style.top = `${top}px`;
+      const room = innerHeight - top - EDGE;
+      if (room < TALLEST) panel.style.maxHeight = `${room}px`;
     }
     need(panel, "button").focus({ focusVisible: false });
   };

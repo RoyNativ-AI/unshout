@@ -689,7 +689,7 @@ A connected service already knows its own names. In a form for Airtable, `Table 
 - **One choice leads to the next.** The base decides the tables, and the table decides the views. All rows are there from the start, and a row that waits says so: `Choose a base first`. Changing a row clears the ones under it.
 - **Show names, save IDs.** People never see or paste an ID, so a table that was renamed keeps working.
 - **One choice is chosen alone.** What was saved before comes back chosen, and if it no longer exists the row asks again.
-- **More than 8 choices get a search** at the top of the list. With thousands, the search asks the server.
+- **More than 8 choices get a search** at the top of the list (A69).
 - **Loading, empty and failed are part of the row,** which keeps its height: `Loading`, `No tables yet`, or `Did not load` with `Try again`. When access was removed, the button is `Connect again`.
 - **Coming back to the page refreshes the lists,** since people go and add a table there.
 - Matching columns works the same way: the fields of the product on one side, a dropdown with the real columns on the other, already matched where the names are alike.
@@ -831,3 +831,18 @@ People refresh to see new data, not to start again. A refresh, the back button a
 - With real paths, the server answers every one of them. An address that works by pressing and gives 404 after a refresh is broken.
 - The ready tabs and sidebar in `starter.js` do this. In React, use the router and not `useState` for the current screen.
 - **Check:** the script goes to another screen from the navigation, refreshes, and reports when the person lands somewhere else.
+
+## A69. A long list starts with a search
+
+Nobody should scroll through 40 repos to find one. Every dropdown with more than 8 choices has a search at the top of the open list, in the style of Command K.
+
+- **How it looks:** a magnifier and the word `Search` in the first row, with no box around it, and one thin line under it. It stays in place, and only the list under it moves. The words of the search and of the choices start on one line.
+- **On a computer the cursor is already in it** when the list opens, so people open and type. On a phone the keyboard opens only after a press, since it would cover the list.
+- **The first match is marked.** The arrows move the mark while the cursor stays in the search, Enter chooses, and Escape closes.
+- **Good matches come first:** names that start with what was typed, then a word inside that starts with it, then the rest. Capital letters and accents do not matter, and `new store` finds `New York store`.
+- The panel keeps its size and place while the list gets shorter. When nothing is found it says so with the words that were typed: `Nothing found for "zzz"`.
+- A list where several can be chosen keeps the search and the place in the list after each choice.
+- With thousands of choices the search asks the server, and what was used lately comes first.
+- It is one part for the whole product (A45): the dropdown, the filter and the cell of a table. In `starter.js` and `data.js` it comes by itself above 8 choices. In React use the Combobox of shadcn/ui, or `cmdk`, in the style of the product. A short list has no search.
+- The browser's own `<select>` has no search, so it is only for short lists.
+- **Check:** the script opens the lists of the page, and reports a long one without a search.

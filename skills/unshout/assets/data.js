@@ -327,13 +327,118 @@
     return { focus, edit, keepReachable };
   }
 
+  // src/shared/icons.ts
+  var PATHS = {
+    base: "M128,26C75.29,26,34,49.72,34,80v96c0,30.28,41.29,54,94,54s94-23.72,94-54V80C222,49.72,180.71,26,128,26Zm0,12c44.45,0,82,19.23,82,42s-37.55,42-82,42S46,102.77,46,80,83.55,38,128,38Zm82,138c0,22.77-37.55,42-82,42s-82-19.23-82-42V154.79C62,171.16,92.37,182,128,182s66-10.84,82-27.21Zm0-48c0,22.77-37.55,42-82,42s-82-19.23-82-42V106.79C62,123.16,92.37,134,128,134s66-10.84,82-27.21Z",
+    table: "M224,50H32a6,6,0,0,0-6,6V192a14,14,0,0,0,14,14H216a14,14,0,0,0,14-14V56A6,6,0,0,0,224,50ZM38,110H82v36H38Zm56,0H218v36H94ZM218,62V98H38V62ZM38,192V158H82v36H40A2,2,0,0,1,38,192Zm178,2H94V158H218v34A2,2,0,0,1,216,194Z",
+    view: "M245.48,125.57c-.34-.78-8.66-19.23-27.24-37.81C201,70.54,171.38,50,128,50S55,70.54,37.76,87.76c-18.58,18.58-26.9,37-27.24,37.81a6,6,0,0,0,0,4.88c.34.77,8.66,19.22,27.24,37.8C55,185.47,84.62,206,128,206s73-20.53,90.24-37.75c18.58-18.58,26.9-37,27.24-37.8A6,6,0,0,0,245.48,125.57ZM128,194c-31.38,0-58.78-11.42-81.45-33.93A134.77,134.77,0,0,1,22.69,128,134.56,134.56,0,0,1,46.55,95.94C69.22,73.42,96.62,62,128,62s58.78,11.42,81.45,33.94A134.56,134.56,0,0,1,233.31,128C226.94,140.21,195,194,128,194Zm0-112a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162Z",
+    card: "M224,50H32A14,14,0,0,0,18,64V192a14,14,0,0,0,14,14H224a14,14,0,0,0,14-14V64A14,14,0,0,0,224,50ZM32,62H224a2,2,0,0,1,2,2V90H30V64A2,2,0,0,1,32,62ZM224,194H32a2,2,0,0,1-2-2V102H226v90A2,2,0,0,1,224,194Zm-18-26a6,6,0,0,1-6,6H168a6,6,0,0,1,0-12h32A6,6,0,0,1,206,168Zm-64,0a6,6,0,0,1-6,6H120a6,6,0,0,1,0-12h16A6,6,0,0,1,142,168Z",
+    bill: "M182,104a6,6,0,0,1-6,6H80a6,6,0,0,1,0-12h96A6,6,0,0,1,182,104Zm-6,26H80a6,6,0,0,0,0,12h96a6,6,0,0,0,0-12Zm54-74V208a6,6,0,0,1-2.85,5.1,5.93,5.93,0,0,1-3.15.9,6,6,0,0,1-2.68-.63L192,198.71l-29.32,14.66a6,6,0,0,1-5.36,0L128,198.71,98.68,213.37a6,6,0,0,1-5.36,0L64,198.71,34.68,213.37A6,6,0,0,1,26,208V56A14,14,0,0,1,40,42H216A14,14,0,0,1,230,56Zm-12,0a2,2,0,0,0-2-2H40a2,2,0,0,0-2,2V198.29l23.32-11.66a6,6,0,0,1,5.36,0L96,201.29l29.32-14.66a6,6,0,0,1,5.36,0L160,201.29l29.32-14.66a6,6,0,0,1,5.36,0L218,198.29Z",
+    plan: "M237.28,97.87A14.18,14.18,0,0,0,224.76,88l-60.25-4.87-23.22-56.2a14.37,14.37,0,0,0-26.58,0L91.49,83.11,31.24,88a14.18,14.18,0,0,0-12.52,9.89A14.43,14.43,0,0,0,23,113.32L69,152.93l-14,59.25a14.4,14.4,0,0,0,5.59,15,14.1,14.1,0,0,0,15.91.6L128,196.12l51.58,31.71a14.1,14.1,0,0,0,15.91-.6,14.4,14.4,0,0,0,5.59-15l-14-59.25L233,113.32A14.43,14.43,0,0,0,237.28,97.87Zm-12.14,6.37-48.69,42a6,6,0,0,0-1.92,5.92l14.88,62.79a2.35,2.35,0,0,1-.95,2.57,2.24,2.24,0,0,1-2.6.1L131.14,184a6,6,0,0,0-6.28,0L70.14,217.61a2.24,2.24,0,0,1-2.6-.1,2.35,2.35,0,0,1-1-2.57l14.88-62.79a6,6,0,0,0-1.92-5.92l-48.69-42a2.37,2.37,0,0,1-.73-2.65,2.28,2.28,0,0,1,2.07-1.65l63.92-5.16a6,6,0,0,0,5.06-3.69l24.63-59.6a2.35,2.35,0,0,1,4.38,0l24.63,59.6a6,6,0,0,0,5.06,3.69l63.92,5.16a2.28,2.28,0,0,1,2.07,1.65A2.37,2.37,0,0,1,225.14,104.24Z",
+    plus: "M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z",
+    minus: "M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128Z",
+    search: "M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z",
+    check: "M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z",
+    next: "M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z",
+    back: "M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z",
+    down: "M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z",
+    close: "M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z",
+    bag: "M234.47,70.73A14.09,14.09,0,0,0,223.92,66H174V64a46,46,0,0,0-92,0v2H32.08a14,14,0,0,0-14,15.64l14.25,120a14.06,14.06,0,0,0,14,12.36H209.67a14.06,14.06,0,0,0,14-12.36l14.25-120A14,14,0,0,0,234.47,70.73ZM94,64a34,34,0,0,1,68,0v2H94ZM211.73,200.23a2,2,0,0,1-2.06,1.77H46.33a2,2,0,0,1-2.06-1.77L30,80.23a1.92,1.92,0,0,1,.49-1.53,2.07,2.07,0,0,1,1.58-.7H223.92a2.07,2.07,0,0,1,1.58.7,1.92,1.92,0,0,1,.49,1.53Z",
+    trash: "M216,50H174V40a22,22,0,0,0-22-22H104A22,22,0,0,0,82,40V50H40a6,6,0,0,0,0,12H50V208a14,14,0,0,0,14,14H192a14,14,0,0,0,14-14V62h10a6,6,0,0,0,0-12ZM94,40a10,10,0,0,1,10-10h48a10,10,0,0,1,10,10V50H94ZM194,208a2,2,0,0,1-2,2H64a2,2,0,0,1-2-2V62H194ZM110,104v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Zm48,0v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Z"
+  };
+  var drawIcon = (path, size = 24) => draw(
+    "svg",
+    { width: size, height: size, viewBox: "0 0 256 256", fill: "currentColor", "aria-hidden": "true" },
+    draw("path", { d: path })
+  );
+  var icon = (name, size = 24) => drawIcon(PATHS[name], size);
+
+  // src/shared/list-search.ts
+  var LONG = 8;
+  var plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  function rank(label, wanted) {
+    if (label.startsWith(wanted)) return 0;
+    const parts = wanted.split(/\s+/);
+    if (!parts.every((part) => label.includes(part))) return -1;
+    const words = label.split(/[^\p{L}\p{N}]+/u);
+    return parts.every((part) => words.some((word) => word.startsWith(part))) ? 1 : 2;
+  }
+  function createListSearch({ options, labelOf, choose, listProps = {}, name = "Search" }) {
+    const id = `list-${crypto.randomUUID()}`;
+    const list = make("div", { className: "list-options", id, role: "listbox", ...listProps }, ...options);
+    const input = make("input", {
+      className: "select-search",
+      type: "search",
+      placeholder: "Search",
+      autocomplete: "off",
+      spellcheck: false,
+      enterKeyHint: "done",
+      role: "combobox",
+      "aria-label": name,
+      "aria-controls": id,
+      "aria-expanded": "true",
+      "aria-autocomplete": "list"
+    });
+    const box = make("label", { className: "list-search" }, icon("search", 20), input);
+    const nothing = make("p", { className: "select-nothing quiet", role: "status" });
+    const labels = new Map(options.map((option) => [option, plain(labelOf(option))]));
+    let marked = null;
+    const mark = (option) => {
+      marked?.removeAttribute("data-marked");
+      marked = option;
+      if (!option) return input.removeAttribute("aria-activedescendant");
+      option.id ||= `${id}-${options.indexOf(option)}`;
+      option.dataset.marked = "";
+      input.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    };
+    const shown = () => [...list.children].filter((option) => !option.hidden && option.ariaDisabled !== "true");
+    const filter = () => {
+      const wanted = plain(input.value);
+      const ranks = new Map(options.map((option) => [option, wanted ? rank(labels.get(option) ?? "", wanted) : 0]));
+      for (const option of options) option.hidden = ranks.get(option) === -1;
+      list.append(...options.toSorted((a, b) => (ranks.get(a) ?? 0) - (ranks.get(b) ?? 0)));
+      const [first] = shown();
+      nothing.textContent = options.every(({ hidden }) => hidden) ? `Nothing found for "${input.value.trim()}"` : "";
+      list.scrollTop = 0;
+      mark(wanted ? first ?? null : null);
+    };
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      const items = shown();
+      const at = marked ? items.indexOf(marked) : -1;
+      if (event.key === "ArrowDown") mark(items[at + 1] ?? items[0] ?? null);
+      else if (event.key === "ArrowUp") mark(items.at(at < 1 ? -1 : at - 1) ?? null);
+      else if (event.key === "Enter") {
+        if (marked) choose(marked);
+      } else {
+        if (event.key !== "Tab" && event.key !== "Escape") event.stopPropagation();
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    return {
+      parts: [box, nothing, list],
+      list,
+      input,
+      mark,
+      // Shows everything again, or what was found before the list was drawn anew
+      search(text = "") {
+        input.value = text;
+        filter();
+      }
+    };
+  }
+
   // src/data/table/option-label.ts
   var textOf = (text) => make("span", { className: "option-label" }, text);
   function labelWithIcon(text, svg = "") {
     if (!svg) return [textOf(text)];
-    const icon2 = make("span", { className: "option-icon", "aria-hidden": "true" });
-    icon2.innerHTML = svg;
-    return [icon2, textOf(text)];
+    const icon3 = make("span", { className: "option-icon", "aria-hidden": "true" });
+    icon3.innerHTML = svg;
+    return [icon3, textOf(text)];
   }
   function labelOfChoice(name, { tones, icons }) {
     if (!tones) return labelWithIcon(name, icons?.[name]);
@@ -344,6 +449,7 @@
   // src/data/table/choice-list.ts
   var GAP = 6;
   var EDGE = 12;
+  var PHONE = matchMedia("(max-width: 767px)");
   function createChoiceList(root) {
     const panel = make("div", { className: "select-panel choice-panel", popover: "auto", role: "listbox" });
     panel.dataset.attached = "";
@@ -360,23 +466,35 @@
     };
     const open = (beside, column, current, done) => {
       anchor = beside;
-      panel.replaceChildren(
-        ...(column.choices ?? []).map((name) => {
-          const option = make(
-            "div",
-            { className: "option", role: "option", tabIndex: -1, "aria-selected": name === current },
-            ...labelOfChoice(name, column)
-          );
-          option.addEventListener("click", () => {
-            panel.hidePopover();
-            done(name);
-          });
-          return option;
-        })
-      );
+      const options = (column.choices ?? []).map((name) => {
+        const option = make(
+          "div",
+          { className: "option", role: "option", tabIndex: -1, "aria-selected": name === current },
+          ...labelOfChoice(name, column)
+        );
+        option.addEventListener("click", () => {
+          panel.hidePopover();
+          done(name);
+        });
+        return option;
+      });
+      const isLong = options.length > LONG;
+      const search = isLong ? createListSearch({
+        options,
+        labelOf: ({ textContent }) => textContent ?? "",
+        choose: (option) => option.click(),
+        listProps: { "aria-label": column.label }
+      }) : null;
+      panel.setAttribute("role", search ? "dialog" : "listbox");
+      panel.toggleAttribute("data-long", isLong);
+      panel.replaceChildren(...search?.parts ?? options);
+      panel.style.minHeight = "";
       panel.showPopover();
       place(beside);
-      (panel.querySelector("[aria-selected='true']") ?? need(panel, ".option")).focus({ focusVisible: false });
+      if (search) panel.style.minHeight = `${panel.offsetHeight}px`;
+      const chosen = panel.querySelector("[aria-selected='true']");
+      search?.mark(chosen);
+      (search && !PHONE.matches ? search.input : chosen ?? need(panel, ".option")).focus({ focusVisible: false });
     };
     panel.addEventListener("keydown", (event) => {
       const options = [...panel.querySelectorAll(".option")];
@@ -395,49 +513,49 @@
   }
 
   // src/data/table/icons.ts
-  var icon = (size, path) => `<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
-  var ARROW_UP = icon(
+  var icon2 = (size, path) => `<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
+  var ARROW_UP = icon2(
     12,
     "M204.24,116.24a6,6,0,0,1-8.48,0L134,54.49V216a6,6,0,0,1-12,0V54.49L60.24,116.24a6,6,0,0,1-8.48-8.48l72-72a6,6,0,0,1,8.48,0l72,72A6,6,0,0,1,204.24,116.24Z"
   );
-  var BACK = icon(18, "M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z");
-  var FORWARD = icon(
+  var BACK = icon2(18, "M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z");
+  var FORWARD = icon2(
     18,
     "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"
   );
-  var SORT_UP = icon(
+  var SORT_UP = icon2(
     24,
     "M126,128a6,6,0,0,1-6,6H48a6,6,0,0,1,0-12h72A6,6,0,0,1,126,128ZM48,70H184a6,6,0,0,0,0-12H48a6,6,0,0,0,0,12Zm56,116H48a6,6,0,0,0,0,12h56a6,6,0,0,0,0-12Zm124.24-22.24a6,6,0,0,0-8.48,0L190,193.51V112a6,6,0,0,0-12,0v81.51l-29.76-29.75a6,6,0,0,0-8.48,8.48l40,40a6,6,0,0,0,8.48,0l40-40A6,6,0,0,0,228.24,163.76Z"
   );
-  var SORT_DOWN = icon(
+  var SORT_DOWN = icon2(
     24,
     "M42,128a6,6,0,0,1,6-6h72a6,6,0,0,1,0,12H48A6,6,0,0,1,42,128Zm6-58h56a6,6,0,0,0,0-12H48a6,6,0,0,0,0,12ZM184,186H48a6,6,0,0,0,0,12H184a6,6,0,0,0,0-12ZM228.24,83.76l-40-40a6,6,0,0,0-8.48,0l-40,40a6,6,0,0,0,8.48,8.48L178,62.49V144a6,6,0,0,0,12,0V62.49l29.76,29.75a6,6,0,0,0,8.48-8.48Z"
   );
-  var TEXT = icon(
+  var TEXT = icon2(
     24,
     "M206,56V88a6,6,0,0,1-12,0V62H134V194h26a6,6,0,0,1,0,12H96a6,6,0,0,1,0-12h26V62H62V88a6,6,0,0,1-12,0V56a6,6,0,0,1,6-6H200A6,6,0,0,1,206,56Z"
   );
-  var CHOICE = icon(
+  var CHOICE = icon2(
     24,
     "M82,64a6,6,0,0,1,6-6H216a6,6,0,0,1,0,12H88A6,6,0,0,1,82,64Zm134,58H88a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Zm0,64H88a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12ZM44,54A10,10,0,1,0,54,64,10,10,0,0,0,44,54Zm0,128a10,10,0,1,0,10,10A10,10,0,0,0,44,182Zm0-64a10,10,0,1,0,10,10A10,10,0,0,0,44,118Z"
   );
-  var MONEY2 = icon(
+  var MONEY2 = icon2(
     24,
     "M152,122H134V54h10a34,34,0,0,1,34,34,6,6,0,0,0,12,0,46.06,46.06,0,0,0-46-46H134V24a6,6,0,0,0-12,0V42H112a46,46,0,0,0,0,92h10v68H104a34,34,0,0,1-34-34,6,6,0,0,0-12,0,46.06,46.06,0,0,0,46,46h18v18a6,6,0,0,0,12,0V214h18a46,46,0,0,0,0-92Zm-40,0a34,34,0,0,1,0-68h10v68Zm40,80H134V134h18a34,34,0,0,1,0,68Z"
   );
-  var DATE2 = icon(
+  var DATE2 = icon2(
     24,
     "M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Z"
   );
-  var TODAY = icon(
+  var TODAY = icon2(
     24,
     "M122,40V16a6,6,0,0,1,12,0V40a6,6,0,0,1-12,0Zm68,88a62,62,0,1,1-62-62A62.07,62.07,0,0,1,190,128Zm-12,0a50,50,0,1,0-50,50A50.06,50.06,0,0,0,178,128ZM59.76,68.24a6,6,0,1,0,8.48-8.48l-16-16a6,6,0,0,0-8.48,8.48Zm0,119.52-16,16a6,6,0,1,0,8.48,8.48l16-16a6,6,0,1,0-8.48-8.48ZM192,70a6,6,0,0,0,4.24-1.76l16-16a6,6,0,0,0-8.48-8.48l-16,16A6,6,0,0,0,192,70Zm4.24,117.76a6,6,0,0,0-8.48,8.48l16,16a6,6,0,0,0,8.48-8.48ZM46,128a6,6,0,0,0-6-6H16a6,6,0,0,0,0,12H40A6,6,0,0,0,46,128Zm82,82a6,6,0,0,0-6,6v24a6,6,0,0,0,12,0V216A6,6,0,0,0,128,210Zm112-88H216a6,6,0,0,0,0,12h24a6,6,0,0,0,0-12Z"
   );
-  var WEEK = icon(
+  var WEEK = icon2(
     24,
     "M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-70-78a10,10,0,1,1-10-10A10,10,0,0,1,138,132Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,132ZM94,172a10,10,0,1,1-10-10A10,10,0,0,1,94,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,138,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,172Z"
   );
-  var MONTH = icon(
+  var MONTH = icon2(
     24,
     "M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-98-90v64a6,6,0,0,1-12,0V129.71l-7.32,3.66a6,6,0,1,1-5.36-10.74l16-8A6,6,0,0,1,110,120Zm59.57,29.25L148,178h20a6,6,0,0,1,0,12H136a6,6,0,0,1-4.8-9.6L160,142a10,10,0,1,0-16.65-11A6,6,0,1,1,133,125a22,22,0,1,1,36.62,24.26Z"
   );
@@ -458,8 +576,8 @@
   }
   function compare(a, b, columns, { key, isDown }) {
     const { type, choices = [] } = columnOf(columns, key);
-    const rank = (row) => type === "choice" ? choices.indexOf(textIn(row, key)) : amountIn(row, key);
-    return (type === "text" ? textIn(a, key).localeCompare(textIn(b, key)) : rank(a) - rank(b)) * (isDown ? -1 : 1);
+    const rank2 = (row) => type === "choice" ? choices.indexOf(textIn(row, key)) : amountIn(row, key);
+    return (type === "text" ? textIn(a, key).localeCompare(textIn(b, key)) : rank2(a) - rank2(b)) * (isDown ? -1 : 1);
   }
   function findRows(rows, columns, { words, filters, sort }) {
     const wanted = words.trim().toLowerCase();
@@ -479,9 +597,10 @@
   }
 
   // src/data/table/filter-panel.ts
-  var PHONE = matchMedia("(max-width: 767px)");
+  var PHONE2 = matchMedia("(max-width: 767px)");
   var GAP2 = 6;
   var EDGE2 = 12;
+  var TALLEST = 560;
   var SAME_PRESS = 300;
   var ORDER = {
     text: ["A to Z", "Z to A"],
@@ -568,8 +687,16 @@
     };
     const showColumn = (column, hasBack) => {
       const again = (focused) => {
-        showColumn(column, hasBack);
-        panel.querySelectorAll(".option")[focused].focus({ focusVisible: false });
+        const isTyping = document.activeElement === search?.input;
+        const [text, scrolled] = [search?.input.value, search?.list.scrollTop ?? 0];
+        const next = showColumn(column, hasBack);
+        const option = panel.querySelectorAll(".option")[focused];
+        if (text) next?.search(text);
+        if (next) next.list.scrollTop = scrolled;
+        if (isTyping) {
+          next?.input.focus();
+          next?.mark(option);
+        } else option.focus({ focusVisible: false, preventScroll: Boolean(next) });
       };
       const clear = make("button", { className: "button", type: "button" }, make("span", {}, "Clear filter"));
       const updateClear = () => {
@@ -581,14 +708,22 @@
       });
       updateClear();
       const hasChoices = column.type === "choice" || column.type === "date";
+      const choices = hasChoices ? choicesFor(column, again) : [];
+      const search = choices.length > LONG ? createListSearch({
+        options: choices,
+        labelOf: ({ textContent }) => textContent ?? "",
+        choose: (option) => option.click(),
+        listProps: { role: "group" }
+      }) : null;
       panel.setAttribute("aria-label", `Sort and filter, ${column.label}`);
       panel.replaceChildren(
         make("div", { className: "filter-top" }, ...hasBack ? [backButton()] : [], make("strong", {}, column.label)),
         ...sortingFor(column, again),
         make("span", { className: "filter-name" }, "Show only"),
-        ...hasChoices ? choicesFor(column, again) : [inputsFor(column, updateClear)],
+        ...search?.parts ?? (hasChoices ? choices : [inputsFor(column, updateClear)]),
         clear
       );
+      return search;
     };
     const showColumns = () => {
       const options = columns.map((column) => {
@@ -606,10 +741,13 @@
     const open = (button) => {
       panel.showPopover({ source: button });
       panel.style.cssText = "";
-      if (!PHONE.matches) {
+      if (!PHONE2.matches) {
         const box = button.getBoundingClientRect();
         panel.style.left = `${Math.max(EDGE2, Math.min(box.left, innerWidth - panel.offsetWidth - EDGE2))}px`;
-        panel.style.top = `${box.bottom + GAP2}px`;
+        const top = box.bottom + GAP2;
+        panel.style.top = `${top}px`;
+        const room = innerHeight - top - EDGE2;
+        if (room < TALLEST) panel.style.maxHeight = `${room}px`;
       }
       need(panel, "button").focus({ focusVisible: false });
     };
@@ -741,7 +879,7 @@
   }
 
   // src/data/table/table.ts
-  var PHONE2 = matchMedia("(max-width: 767px)");
+  var PHONE3 = matchMedia("(max-width: 767px)");
   function emptyValue({ type, choices = [] }) {
     if (type === "money") return 0;
     if (type === "date") return /* @__PURE__ */ new Date();
@@ -809,7 +947,7 @@
       choiceList,
       change,
       open: (row, key) => {
-        if (!openRecord || key !== main.key || !PHONE2.matches) return false;
+        if (!openRecord || key !== main.key || !PHONE3.matches) return false;
         openRecord(row);
         return true;
       }

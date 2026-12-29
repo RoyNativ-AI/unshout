@@ -55,6 +55,7 @@
     plan: "M237.28,97.87A14.18,14.18,0,0,0,224.76,88l-60.25-4.87-23.22-56.2a14.37,14.37,0,0,0-26.58,0L91.49,83.11,31.24,88a14.18,14.18,0,0,0-12.52,9.89A14.43,14.43,0,0,0,23,113.32L69,152.93l-14,59.25a14.4,14.4,0,0,0,5.59,15,14.1,14.1,0,0,0,15.91.6L128,196.12l51.58,31.71a14.1,14.1,0,0,0,15.91-.6,14.4,14.4,0,0,0,5.59-15l-14-59.25L233,113.32A14.43,14.43,0,0,0,237.28,97.87Zm-12.14,6.37-48.69,42a6,6,0,0,0-1.92,5.92l14.88,62.79a2.35,2.35,0,0,1-.95,2.57,2.24,2.24,0,0,1-2.6.1L131.14,184a6,6,0,0,0-6.28,0L70.14,217.61a2.24,2.24,0,0,1-2.6-.1,2.35,2.35,0,0,1-1-2.57l14.88-62.79a6,6,0,0,0-1.92-5.92l-48.69-42a2.37,2.37,0,0,1-.73-2.65,2.28,2.28,0,0,1,2.07-1.65l63.92-5.16a6,6,0,0,0,5.06-3.69l24.63-59.6a2.35,2.35,0,0,1,4.38,0l24.63,59.6a6,6,0,0,0,5.06,3.69l63.92,5.16a2.28,2.28,0,0,1,2.07,1.65A2.37,2.37,0,0,1,225.14,104.24Z",
     plus: "M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z",
     minus: "M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128Z",
+    search: "M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z",
     check: "M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z",
     next: "M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z",
     back: "M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z",
@@ -139,6 +140,85 @@
   var byKey = (event, actions) => actions[event.key];
   var indexOfFocused = (items) => items.findIndex((item) => item.matches(":focus"));
 
+  // src/shared/list-search.ts
+  var LONG = 8;
+  var plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  function rank(label, wanted) {
+    if (label.startsWith(wanted)) return 0;
+    const parts = wanted.split(/\s+/);
+    if (!parts.every((part) => label.includes(part))) return -1;
+    const words = label.split(/[^\p{L}\p{N}]+/u);
+    return parts.every((part) => words.some((word) => word.startsWith(part))) ? 1 : 2;
+  }
+  function createListSearch({ options, labelOf: labelOf2, choose, listProps = {}, name = "Search" }) {
+    const id = `list-${crypto.randomUUID()}`;
+    const list = make("div", { className: "list-options", id, role: "listbox", ...listProps }, ...options);
+    const input = make("input", {
+      className: "select-search",
+      type: "search",
+      placeholder: "Search",
+      autocomplete: "off",
+      spellcheck: false,
+      enterKeyHint: "done",
+      role: "combobox",
+      "aria-label": name,
+      "aria-controls": id,
+      "aria-expanded": "true",
+      "aria-autocomplete": "list"
+    });
+    const box = make("label", { className: "list-search" }, icon("search", 20), input);
+    const nothing = make("p", { className: "select-nothing quiet", role: "status" });
+    const labels = new Map(options.map((option) => [option, plain(labelOf2(option))]));
+    let marked = null;
+    const mark = (option) => {
+      marked?.removeAttribute("data-marked");
+      marked = option;
+      if (!option) return input.removeAttribute("aria-activedescendant");
+      option.id ||= `${id}-${options.indexOf(option)}`;
+      option.dataset.marked = "";
+      input.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    };
+    const shown = () => [...list.children].filter((option) => !option.hidden && option.ariaDisabled !== "true");
+    const filter = () => {
+      const wanted = plain(input.value);
+      const ranks = new Map(options.map((option) => [option, wanted ? rank(labels.get(option) ?? "", wanted) : 0]));
+      for (const option of options) option.hidden = ranks.get(option) === -1;
+      list.append(...options.toSorted((a, b) => (ranks.get(a) ?? 0) - (ranks.get(b) ?? 0)));
+      const [first] = shown();
+      nothing.textContent = options.every(({ hidden }) => hidden) ? `Nothing found for "${input.value.trim()}"` : "";
+      list.scrollTop = 0;
+      mark(wanted ? first ?? null : null);
+    };
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      const items = shown();
+      const at = marked ? items.indexOf(marked) : -1;
+      if (event.key === "ArrowDown") mark(items[at + 1] ?? items[0] ?? null);
+      else if (event.key === "ArrowUp") mark(items.at(at < 1 ? -1 : at - 1) ?? null);
+      else if (event.key === "Enter") {
+        if (marked) choose(marked);
+      } else {
+        if (event.key !== "Tab" && event.key !== "Escape") event.stopPropagation();
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    return {
+      parts: [box, nothing, list],
+      list,
+      input,
+      mark,
+      // Shows everything again, or what was found before the list was drawn anew
+      search(text = "") {
+        input.value = text;
+        filter();
+      }
+    };
+  }
+
   // src/starter/place.ts
   var PHONE = matchMedia("(max-width: 767px)");
   var GAP = 8;
@@ -169,7 +249,6 @@
   }
 
   // src/starter/select.ts
-  var LONG = 8;
   var labelOf = (option) => need(option, ".option-label").textContent.trim();
   function setUpSelect(root) {
     const trigger = need(root, ".select-trigger");
@@ -179,7 +258,6 @@
     const options = [...panel.querySelectorAll(".option")];
     const enabled = options.filter((option) => option.getAttribute("aria-disabled") !== "true");
     panel.dataset.title = root.querySelector(".label")?.textContent.trim() ?? "";
-    const search = options.length > LONG ? addSearch(panel, options, trigger) : null;
     const shown = () => enabled.filter((option) => !option.hidden);
     let typed = "";
     let typedAt = 0;
@@ -193,19 +271,18 @@
       }
       panel.hidePopover();
     };
+    const search = options.length > LONG ? addSearch(panel, options, trigger, choose) : null;
     const move = (event) => {
       const items = shown();
       const now = indexOfFocused(items);
       const last = items.length - 1;
-      const isTyping = event.target === search;
-      if (isTyping && !["ArrowDown", "Enter", "Tab"].includes(event.key)) return;
       const target = byKey(event, { ArrowDown: Math.min(now + 1, last), ArrowUp: Math.max(now - 1, 0), Home: 0, End: last });
       if (target !== void 0) {
         event.preventDefault();
         items[target]?.focus();
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        choose(isTyping ? items[0] ?? null : document.activeElement);
+        choose(document.activeElement);
       } else if (event.key === "Tab") {
         panel.hidePopover();
       } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
@@ -216,16 +293,18 @@
     };
     const enter = () => {
       if (search) {
-        search.value = "";
-        search.dispatchEvent(new Event("input"));
+        search.search();
         panel.style.minHeight = "";
       }
       if (panel.contains(document.activeElement)) return;
       place(panel, trigger);
       if (search) panel.style.minHeight = `${panel.offsetHeight}px`;
       const chosen = enabled.find((option) => option.getAttribute("aria-selected") === "true");
-      if (search && chosen) chosen.scrollIntoView({ block: "center" });
-      (search && !PHONE.matches ? search : chosen ?? enabled[0])?.focus({ preventScroll: true });
+      if (search && chosen) {
+        search.mark(chosen);
+        chosen.scrollIntoView({ block: "center" });
+      }
+      (search && !PHONE.matches ? search.input : chosen ?? enabled[0])?.focus({ preventScroll: true });
     };
     for (const option of options) option.tabIndex = -1;
     trigger.popoverTargetElement = panel;
@@ -244,26 +323,14 @@
     panel.addEventListener("click", (event) => choose(closest(event, ".option")));
     follow(panel, trigger);
   }
-  function addSearch(panel, options, trigger) {
-    const input = make("input", {
-      className: "select-search",
-      type: "search",
-      placeholder: "Search",
-      autocomplete: "off",
-      "aria-label": "Search"
-    });
-    const nothing = make("p", { className: "select-nothing quiet", role: "status" });
-    const name = panel.getAttribute("aria-labelledby");
-    const list = make("div", { role: "listbox", ...name ? { "aria-labelledby": name } : {} }, ...options);
+  function addSearch(panel, options, trigger, choose) {
+    const named = panel.getAttribute("aria-labelledby");
+    const search = createListSearch({ options, labelOf, choose, listProps: named ? { "aria-labelledby": named } : {} });
     panel.setAttribute("role", "dialog");
+    panel.dataset.long = "";
     trigger.setAttribute("aria-haspopup", "dialog");
-    panel.replaceChildren(input, list, nothing);
-    input.addEventListener("input", () => {
-      const wanted = input.value.trim().toLowerCase();
-      for (const option of options) option.hidden = !labelOf(option).toLowerCase().includes(wanted);
-      nothing.textContent = options.some((option) => !option.hidden) ? "" : "Nothing found";
-    });
-    return input;
+    panel.replaceChildren(...search.parts);
+    return search;
   }
 
   // src/billing/card-picker.ts

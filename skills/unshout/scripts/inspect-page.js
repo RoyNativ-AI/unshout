@@ -116,7 +116,7 @@ var unshout = (() => {
   }
 
   // src/checker/page/jobs.ts
-  var CHOOSER = "select, [role='combobox'], button[aria-haspopup]:not([aria-haspopup='dialog']), [role='button'][aria-haspopup], button[aria-expanded]";
+  var CHOOSER = "select, [role='combobox'], button[aria-haspopup]:not([aria-haspopup='dialog'], [aria-haspopup='false']), [role='button'][aria-haspopup], button[aria-expanded]";
   var ALL = /^(all|any|every)\s+\p{L}/iu;
   var FILLER = /^(all|any|every|select|choose|pick|filter|by|the|a|an|your|of|list)$/;
   var MARK = "data-unshout-job";
@@ -190,14 +190,16 @@ var unshout = (() => {
     const rows = [...panel.querySelectorAll("[role='option'], [role^='menuitem'], li, button")].filter(isVisible);
     if (!rows.length) return null;
     const search = panel.querySelector("input:not([type='checkbox'], [type='radio'], [type='hidden'])");
+    const hasSearch = Boolean(search && isVisible(search) || button?.matches("input"));
     const { fontSize } = getComputedStyle(rows[0]);
     const look = [
       `${round(getComputedStyle(panel).borderTopLeftRadius)}px corners`,
       `rows ${Math.round(rows[0].getBoundingClientRect().height)}px high`,
       `${round(fontSize)}px text`,
-      search && isVisible(search) ? "with search" : "no search"
+      hasSearch ? "with search" : "no search"
     ];
-    return { look: look.join(", "), options: rows.map((row) => row.innerText.trim().split("\n")[0]).filter(Boolean) };
+    const count = panel.querySelectorAll("[role='option'], [role='menuitemradio'], [role='menuitemcheckbox']").length;
+    return { look: look.join(", "), count, hasSearch, options: rows.map((row) => row.innerText.trim().split("\n")[0]).filter(Boolean) };
   }
 
   // src/checker/page/parts.ts
@@ -654,6 +656,19 @@ var unshout = (() => {
       const around = field.closest("form, dialog, section")?.querySelector("h1, h2, h3, [type='submit']")?.textContent ?? "";
       if (MAKES_NEW.test(`${name} ${around}`)) continue;
       add("warning", "A55", field, `"${name.trim().slice(0, 40)}" is typed by hand, show the real ones in a dropdown`);
+    }
+  }
+  var LONG = 8;
+  function checkLongLists({ visible, add }) {
+    const report = (element, count) => add("error", "A69", element, `${count} choices and no search, put a search at the top of the list`);
+    for (const element of visible) {
+      if (element instanceof HTMLSelectElement && element.options.length > LONG) report(element, element.options.length);
+      if (!element.matches("[role='listbox']")) continue;
+      const count = element.querySelectorAll("[role='option']").length;
+      const around = element.closest("[role='dialog'], dialog, [popover]") ?? element.parentElement ?? element;
+      const isTyped = element.id && document.querySelector(`input[aria-controls="${CSS.escape(element.id)}"]`);
+      if (count > LONG && !isTyped && !around.querySelector("input:not([type='hidden'], [type='checkbox'], [type='radio'])"))
+        report(element, count);
     }
   }
   function checkConnectedFields({ visible, add }) {
@@ -1395,6 +1410,7 @@ var unshout = (() => {
     checkTypedChoices,
     checkConnectedFields,
     checkDropdownWidth,
+    checkLongLists,
     checkRepeatedTitles,
     checkChatWidth,
     checkChatLines,

@@ -94,9 +94,12 @@ export async function checkWidth(browser: Browser, options: Options, target: Tar
       });
       looks.push(await page.evaluate(readColors));
     }
-    if (options.targets.length > 1) {
+    if (!options.steps.length && !options.filter.length) {
       const jobs = await page.evaluate<Job[]>(collectJobs);
-      if (width === Math.max(...options.widths)) await openLists(page, jobs, readOpenList);
+      if (width === Math.max(...options.widths)) {
+        const long = await openLists(page, jobs, readOpenList);
+        for (const { findings } of results) findings.push(...long);
+      }
       for (const result of results) result.jobs = jobs;
     }
     if (looks[0] === looks[1]) results[0].findings.push(SAME_IN_BOTH);

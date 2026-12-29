@@ -2,7 +2,7 @@ import type { Job } from "../types.ts";
 import { describe, isDecorative, isVisible } from "./dom.ts";
 
 const CHOOSER =
-  "select, [role='combobox'], button[aria-haspopup]:not([aria-haspopup='dialog']), [role='button'][aria-haspopup], button[aria-expanded]";
+  "select, [role='combobox'], button[aria-haspopup]:not([aria-haspopup='dialog'], [aria-haspopup='false']), [role='button'][aria-haspopup], button[aria-expanded]";
 const ALL = /^(all|any|every)\s+\p{L}/iu; // "All repos" is a choice, also when the button says nothing about a list
 const FILLER = /^(all|any|every|select|choose|pick|filter|by|the|a|an|your|of|list)$/;
 const MARK = "data-unshout-job";
@@ -97,12 +97,15 @@ export function readOpenList(index: number) {
   const rows = [...panel.querySelectorAll<HTMLElement>("[role='option'], [role^='menuitem'], li, button")].filter(isVisible);
   if (!rows.length) return null;
   const search = panel.querySelector("input:not([type='checkbox'], [type='radio'], [type='hidden'])");
+  const hasSearch = Boolean((search && isVisible(search)) || button?.matches("input"));
   const { fontSize } = getComputedStyle(rows[0]);
   const look = [
     `${round(getComputedStyle(panel).borderTopLeftRadius)}px corners`,
     `rows ${Math.round(rows[0].getBoundingClientRect().height)}px high`,
     `${round(fontSize)}px text`,
-    search && isVisible(search) ? "with search" : "no search",
+    hasSearch ? "with search" : "no search",
   ];
-  return { look: look.join(", "), options: rows.map((row) => row.innerText.trim().split("\n")[0]).filter(Boolean) };
+  // A menu of actions is not a list to choose from
+  const count = panel.querySelectorAll("[role='option'], [role='menuitemradio'], [role='menuitemcheckbox']").length;
+  return { look: look.join(", "), count, hasSearch, options: rows.map((row) => row.innerText.trim().split("\n")[0]).filter(Boolean) };
 }
