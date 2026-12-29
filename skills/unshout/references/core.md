@@ -28,6 +28,8 @@ Never make a second version for another page. A fix in one place must reach ever
 Cards in one group have the same number of lines in the title and in the text, at every width.
 Fix it by rewriting the copy, not by cutting it off or forcing a height. Prefer few words. AI tends to over-explain.
 
+**Cards beside each other end on the same line,** also when one holds a form and the other holds one number. Let the row stretch them (`align-items: stretch`), and keep the button of each at its bottom. When one card is left almost empty, it is not a card: put its number in the header, or give it the full width. The script reports different heights.
+
 ## A6. The menu icon is two lines, not three
 Two horizontal lines, the lower one shorter.
 
@@ -803,3 +805,26 @@ No part is designed alone. Before placing or changing one, look at what stands a
 - **After each change, look at the whole screen,** not only at the part that changed, on a phone and on a wide screen, and compare the left and the right edges from top to bottom.
 - This is done in the same change, without waiting to be asked. When the neighbor belongs to a design that should stay, take its line and leave it as it is.
 - **Check:** the script reports wide parts, and round buttons at the top, that stand a little off the line of the page.
+
+## A67. No control is left unfinished
+
+One field without a design makes the whole page look unfinished. Look at every field, not only at the first one.
+
+- **Every field, number field, dropdown and button has the design of the product.** The browser's own box, with its square corners, small text and tiny arrows, never shows. A number field is the one that is forgotten most. Use `inputmode="numeric"`, or hide the arrows of the browser and add designed plus and minus buttons when people really change it step by step.
+- **Fields beside each other are one set:** the same height, corners and text size, and their names on one line.
+- **The arrow of a dropdown stands at the end of its field,** in the same place in all of them, and never right after the word.
+- **A sign such as `$` or `%` lives inside the field.** Outside, it pushes the field off the line of its name.
+- **An icon beside a title has 6 to 8px of air,** and stands in the middle of the line.
+- **Check:** the script reports a control without a design, an arrow after the word, a sign outside its field, and an icon that touches a title.
+
+## A68. A refresh stays on the same screen
+
+People refresh to see new data, not to start again. A refresh, the back button and a shared link all open the screen that the person was on.
+
+- **The screen is in the address,** as a path or after `#`. Never keep it only in the memory of the page. That includes the chosen tab, an open chat, an open customer and a page of settings.
+- **After a refresh the screen starts at its top.** Do not jump to the old place in the middle.
+- **Going to another screen adds a step to the history,** so the back button returns to the last screen and does not leave the product.
+- Filters, search and the period belong in the address too, when a person would want to share or return to them. What was typed in a form, and private details, do not.
+- With real paths, the server answers every one of them. An address that works by pressing and gives 404 after a refresh is broken.
+- The ready tabs and sidebar in `starter.js` do this. In React, use the router and not `useState` for the current screen.
+- **Check:** the script goes to another screen from the navigation, refreshes, and reports when the person lands somewhere else.

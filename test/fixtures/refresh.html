@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refresh</title>
+</head>
+<body>
+<nav aria-label="Main"><button type="button" aria-current="page">Overview</button> <button type="button">Orders</button> <button type="button">Log out</button></nav>
+<main><h1>Overview</h1></main>
+<script>
+  // ?keep=yes writes the screen in the address, and without it a refresh forgets the screen
+  const isKept = new URLSearchParams(location.search).has("keep");
+  const buttons = [...document.querySelectorAll("nav button")];
+  const show = (name) => {
+    document.querySelector("h1").textContent = name;
+    for (const button of buttons) button.toggleAttribute("aria-current", button.textContent === name);
+  };
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      if (isKept) history.pushState(null, "", `#${button.textContent}`);
+      show(button.textContent);
+    });
+  if (isKept && location.hash) show(location.hash.slice(1));
+</script>
+</body>
+</html>

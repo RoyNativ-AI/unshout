@@ -65,8 +65,16 @@ export function setUpTabs(tabs: HTMLElement) {
     const screen = link instanceof HTMLAnchorElement ? screenOf(link) : null;
     if (!screen || !screens.includes(screen)) return;
     event.preventDefault();
-    history.replaceState(null, "", `#${screen.id}`);
+    if (screen.hidden) history.pushState(null, "", `#${screen.id}`);
     show(screen);
+  });
+
+  // The address says which screen is open, so a refresh, a shared link and the back button all find it
+  const first = screens.find(({ hidden }) => !hidden);
+  const linked = () => screens.find(({ id }) => id === location.hash.slice(1)) ?? first;
+  addEventListener("popstate", () => {
+    const screen = linked();
+    if (screen?.hidden) show(screen);
   });
 
   // The pill can be dragged from tab to tab
@@ -110,6 +118,12 @@ export function setUpTabs(tabs: HTMLElement) {
   tabs.addEventListener("pointerup", finish);
   tabs.addEventListener("pointercancel", finish);
 
-  const linked = screens.find(({ id }) => id === location.hash.slice(1));
-  if (linked?.hidden) show(linked);
+  // A refresh stays on the screen and starts at its top
+  if (!screens.length) return;
+  history.scrollRestoration = "manual";
+  const opened = linked();
+  if (opened?.hidden) show(opened);
+  const toTop = () => scrollTo({ top: 0, behavior: "instant" });
+  if (document.readyState === "complete") toTop();
+  else addEventListener("load", () => requestAnimationFrame(toTop), { once: true });
 }

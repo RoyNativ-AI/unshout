@@ -48,6 +48,24 @@ When the request can be read both ways and there is a real design to lose, use F
 
 ## Work
 
+**Show the progress.** The user should always know what is happening, also while agents work in the background. When the work has more than one step, keep a task list with the tool that the app gives you:
+- Write the whole list first, in short words that say the screen and the job, such as "Fix the spacing on Orders". One step is active at a time, and it is marked as done when it is done.
+- After the first check add the number of problems that were found, and after the last one say how many are left.
+- An agent in the background gets a description of its own screen, such as "Reports page", and not "Fix design".
+
+With the plugin installed, a panel beside the chat shows this list, the results of the checker and the agents. `/unshout-progress` opens it again.
+
+**Do not make people wait.** Do everything that does not depend on something else at the same time:
+- Read files, open screens and search in one message with parallel tool calls, not one after another.
+- Give the checker all pages in one command. It opens them together. Commands with `--click`, `--type` or `--filter` take one page each, so start several of them in the same message.
+- While fixing, check only the page and the widths that changed, such as `--widths 375,1440`. Run everything once at the end.
+- Start the dev server in the background, and keep it for the whole work.
+- **One or two screens:** work alone. An agent has to learn everything again, so it is slower for small work.
+- **Three independent screens or more:** first agree on the direction, and finish the shared parts, such as colors, buttons and fields, yourself. Then start one agent for each screen or group of close screens, all in one message, and up to about five.
+- Each agent gets: its screen and address, its own files and the shared files that it must not change, the mode (Fix or Redesign), the list of problems, the rules by number and the path of this skill, the command to check with, and what to send back: what was fixed, what is left, and which shared part should change, in a few lines.
+- Two agents never write to the same file. When they must, use separate worktrees, or do that file yourself.
+- Then change the shared parts that they asked for, and run the checker on all pages together, since one screen can be right alone and different from the others (A45).
+
 1. **Look.** Open the screen at phone and desktop width. Read the project's `DESIGN.md` if it has one, and find the components it already has on every page, not only on this one. A new component is the last resort (A45).
 2. **List.** Write the problems, one line each with its place. If the screen is already good, say so and suggest at most three small changes.
 3. **Agree on a direction.** In Fix mode, show the list and skip this step. Otherwise say in three lines what the product is, what the one main thing on this screen is, and which font and accent it uses. Wait for the user's answer unless they said to go ahead.

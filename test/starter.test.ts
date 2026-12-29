@@ -176,6 +176,24 @@ describe("starter components", { concurrency: 3 }, () => {
     await page.close();
   });
 
+  test("a refresh stays on the screen, at its top, and the back button returns", async () => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 600 } });
+    await page.goto(new URL("../examples/tabs.html", import.meta.url).href);
+    const shown = () => page.evaluate(() => [...document.querySelectorAll("main")].find((screen) => screen.offsetHeight > 0)?.id);
+    await page.locator(".tabs").getByRole("link", { name: "Orders" }).click();
+    await page.evaluate(() => scrollTo(0, 120));
+    await page.reload();
+    await page.waitForTimeout(200);
+    assert.equal(await shown(), "orders");
+    assert.equal(await page.evaluate(() => scrollY), 0, "it opened in the middle");
+    await page.locator(".tabs").getByRole("link", { name: "Settings" }).click();
+    await page.goBack();
+    assert.equal(await shown(), "orders");
+    await page.goBack();
+    assert.equal(await shown(), "overview");
+    await page.close();
+  });
+
   test("a long drag closes the sheet and a short one does not", async () => {
     const page = await open(375);
     await page.locator("[data-open=delete]").click();

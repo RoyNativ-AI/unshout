@@ -687,8 +687,14 @@
       const screen = link instanceof HTMLAnchorElement ? screenOf(link) : null;
       if (!screen || !screens.includes(screen)) return;
       event.preventDefault();
-      history.replaceState(null, "", `#${screen.id}`);
+      if (screen.hidden) history.pushState(null, "", `#${screen.id}`);
       show(screen);
+    });
+    const first = screens.find(({ hidden }) => !hidden);
+    const linked = () => screens.find(({ id }) => id === location.hash.slice(1)) ?? first;
+    addEventListener("popstate", () => {
+      const screen = linked();
+      if (screen?.hidden) show(screen);
     });
     let start = null;
     let isDragging = false;
@@ -707,9 +713,9 @@
         tabs.setPointerCapture(event.pointerId);
         tabs.dataset.lifted = "";
       }
-      const [first, last] = [middleOf(links[0]), middleOf(links[links.length - 1])];
+      const [first2, last] = [middleOf(links[0]), middleOf(links[links.length - 1])];
       const current = links.find((link) => link.getAttribute("aria-current") === "page") ?? links[0];
-      const at = Math.min(Math.max(event.clientX, first), last);
+      const at = Math.min(Math.max(event.clientX, first2), last);
       pill.style.translate = `${at - middleOf(current)}px 0`;
       const next = links.reduce((best, link) => Math.abs(middleOf(link) - at) < Math.abs(middleOf(best) - at) ? link : best);
       if (next !== (under ?? current)) haptic("tick");
@@ -730,8 +736,13 @@
     };
     tabs.addEventListener("pointerup", finish);
     tabs.addEventListener("pointercancel", finish);
-    const linked = screens.find(({ id }) => id === location.hash.slice(1));
-    if (linked?.hidden) show(linked);
+    if (!screens.length) return;
+    history.scrollRestoration = "manual";
+    const opened = linked();
+    if (opened?.hidden) show(opened);
+    const toTop = () => scrollTo({ top: 0, behavior: "instant" });
+    if (document.readyState === "complete") toTop();
+    else addEventListener("load", () => requestAnimationFrame(toTop), { once: true });
   }
 
   // src/starter/tip.ts
